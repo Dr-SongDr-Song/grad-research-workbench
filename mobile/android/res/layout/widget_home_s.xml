@@ -1,0 +1,30 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="ltr" android:forceDarkAllowed="false">
+    <ImageView android:id="@+id/artwork" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="420">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="164" android:orientation="horizontal" android:weightSum="960">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="480"/>
+            <FrameLayout android:id="@+id/visibility_toggle" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="96" android:importantForAccessibility="yes"/>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="384"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="102" android:orientation="horizontal" android:weightSum="960">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="359"/>
+            <FrameLayout android:id="@+id/budget_week" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="601" android:importantForAccessibility="yes"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12"/>
+        <FrameLayout android:id="@+id/agenda_open" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="44" android:importantForAccessibility="yes"/>
+        <FrameLayout android:id="@+id/agenda_row_one" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="62" android:importantForAccessibility="yes"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12"/>
+    </LinearLayout>
+</FrameLayout>

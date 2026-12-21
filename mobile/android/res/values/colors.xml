@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 日间配色；夜间同名覆盖见 values-night/colors.xml -->
+<resources>
+    <!-- 兼容旧 token：名称与语义保持不变 -->
+    <color name="w_label">#FF435471</color>
+    <color name="w_value">#FF304F73</color>
+    <color name="w_up">#FFB12A3B</color>
+    <color name="w_down">#FF177053</color>
+    <color name="w_zero">#FF8A94A6</color>
+    <color name="w_blue">#FF1D6FB8</color>
+    <color name="w_divider">#FFE1E5EB</color>
+
+    <color name="brand_primary">#FF225BA8</color>
+    <color name="brand_primary_dark">#FF183B69</color>
+    <color name="brand_tint">#FFE5EEFD</color>
+    <color name="page_bg">#FFF1F5FC</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="ink_primary">#FF18243A</color>
+    <color name="ink_secondary">#FF526079</color>
+    <color name="divider">#FFDCE6F5</color>
+    <color name="up_red">#FFB12A3B</color>
+    <color name="down_green">#FF177053</color>
+    <color name="zero_gray">#FF8A94A6</color>
+    <color name="save_blue">#FF1D6FB8</color>
+    <color name="on_primary">#FFFFFFFF</color>
+
+    <!-- 小组件画布 token：沿用 v2.4 实测色值，仅改为资源引用 -->
+    <color name="widget_canvas_bg">#FFE3EBFB</color>
+    <color name="widget_card_bg">#FFF0F5FF</color>
+    <color name="widget_agenda_bg">#FFEAF0FC</color>
+</resources>

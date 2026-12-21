@@ -1,0 +1,81 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:contentDescription="天天基金资产小组件，点击打开连接设置">
+
+    <ImageView
+        android:id="@+id/surface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/card_bg"
+        android:importantForAccessibility="no"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="9dp">
+
+        <FrameLayout
+            android:id="@+id/slot0"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="149">
+            <ImageView
+                android:id="@+id/tile0"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no"/>
+            <FrameLayout
+                android:id="@+id/status_bar"
+                android:layout_width="60dp"
+                android:layout_height="23dp"
+                android:layout_gravity="end|top"
+                android:contentDescription="同步状态"/>
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/slot1"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="232">
+            <ImageView
+                android:id="@+id/tile1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no"/>
+            <FrameLayout
+                android:id="@+id/progress_box"
+                android:layout_width="58dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:contentDescription="本月攒钱进度"/>
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/slot2"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="126">
+            <ImageView
+                android:id="@+id/tile2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no"/>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- fitCenter：保持 348:374 比例居中，卡片偏高时上下留白，文字不再被纵向拉长 -->
+    <ImageView
+        android:id="@+id/artwork"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+</FrameLayout>

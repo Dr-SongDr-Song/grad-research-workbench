@@ -1,0 +1,49 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="天天基金资产小组件，点击打开连接设置">
+<ImageView android:id="@+id/surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/card_bg" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingHorizontal="10dp" android:paddingVertical="9dp">
+
+<!-- 第一排：账户总资产 + 更新时间（weight 44） -->
+<FrameLayout android:id="@+id/slot0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="44">
+<ImageView android:id="@+id/tile0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="2dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/label0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="14sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<LinearLayout android:id="@+id/status_bar" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="end|center_vertical" android:paddingStart="6dp" android:contentDescription="同步状态">
+<TextView android:id="@+id/status_dot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:textSize="11sp" android:paddingEnd="2dp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/status_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="12sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</LinearLayout>
+<TextView android:id="@+id/value0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="40sp" android:textStyle="bold" android:textColor="@color/w_value" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="40sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+
+<!-- 下半区：两排；右侧进度块放在第二排的同一个 FrameLayout 里，逐行对齐 -->
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="106" android:orientation="vertical">
+
+<!-- 第二排：本月攒下（左） + 攒钱进度（右）；右留 68dp，进度块宽 58dp，中间 10dp 间隙 -->
+<FrameLayout android:id="@+id/slot1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="70">
+<ImageView android:id="@+id/tile1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="68dp">
+<TextView android:id="@+id/label1" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="14sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/value1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/w_blue" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+<LinearLayout android:id="@+id/progress_box" android:layout_width="58dp" android:layout_height="match_parent" android:layout_gravity="end" android:orientation="vertical" android:gravity="center_vertical" android:contentDescription="本月攒钱进度">
+<TextView android:id="@+id/progress_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:includeFontPadding="false" android:text="攒钱进度" android:textSize="14sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:gravity="end" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/progress_text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="end|center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/w_blue" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+
+<!-- 第三排：右侧本来就是留白，不再留 68dp，让余额数字占满整行、不再被 autoSize 压小 -->
+<FrameLayout android:id="@+id/slot2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="36">
+<ImageView android:id="@+id/tile2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="2dp">
+<TextView android:id="@+id/label2" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="14sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/value2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/w_value" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+
+</LinearLayout>
+
+</LinearLayout>
+
+</FrameLayout>

@@ -1,0 +1,58 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="天天基金资产小组件，点击打开连接设置">
+<ImageView android:id="@+id/surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/card_bg" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="8dp">
+
+<!-- 第一排：目前资产 + 同步状态（weight 32） -->
+<FrameLayout android:id="@+id/slot0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="32">
+<ImageView android:id="@+id/tile0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="4dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/label0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="10sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<LinearLayout android:id="@+id/status_bar" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="end|center_vertical" android:paddingStart="6dp" android:contentDescription="同步状态">
+<TextView android:id="@+id/status_dot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:textSize="9sp" android:paddingEnd="2dp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/status_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="9sp" android:textColor="@color/w_label" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</LinearLayout>
+<TextView android:id="@+id/value0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="32sp" android:textStyle="bold" android:textColor="@color/w_value" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="13sp" android:autoSizeMaxTextSize="32sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+
+<!-- 第二排：本月转入（通栏；weight 24） -->
+<FrameLayout android:id="@+id/slot1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="24">
+<ImageView android:id="@+id/tile1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="4dp">
+<TextView android:id="@+id/label1" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="10sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/value1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="27sp" android:textStyle="bold" android:textColor="@color/w_value" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="27sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+
+<!-- 第三排：活期宝资金（通栏；weight 22） -->
+<FrameLayout android:id="@+id/slot2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22">
+<ImageView android:id="@+id/tile2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="4dp">
+<TextView android:id="@+id/label2" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="10sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="10sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/value2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/w_value" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+
+<!-- 第四排：收益 活期宝 | 基金（字号收小；weight 22） -->
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22" android:orientation="horizontal">
+<FrameLayout android:id="@+id/slot3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+<ImageView android:id="@+id/tile3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="4dp">
+<TextView android:id="@+id/label3" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="9sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/value3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/w_value" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+<FrameLayout android:id="@+id/slot4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+<ImageView android:id="@+id/tile4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="4dp">
+<TextView android:id="@+id/label4" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="9sp" android:textColor="@color/w_label" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="9sp" android:autoSizeStepGranularity="1sp" android:importantForAccessibility="no"/>
+<TextView android:id="@+id/value4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/w_value" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:fontFeatureSettings="tnum" android:importantForAccessibility="no"/>
+</LinearLayout>
+</FrameLayout>
+</LinearLayout>
+
+</LinearLayout>
+
+</FrameLayout>

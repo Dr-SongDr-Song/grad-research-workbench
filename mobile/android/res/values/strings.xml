@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P2-01：appwidget-provider 的 android:description 属性类型为 reference，
+     必须指向 string 资源（字面量无法通过 aapt2 link）。纯前端资源，无外部依赖。 -->
+<resources>
+    <string name="widget_description">在桌面查看资产、预算与科研日程</string>
+  <string name="bank_accessibility_description">仅在用户主动打开微信银行动账卡片时读取卡尾号与余额，保存到本机，不上传微信内容。</string>
+</resources>

@@ -1,0 +1,377 @@
+/* ==========================================================================
+   顶栏布局（全部展开版）
+   - 把原来的左侧栏整体改为顶部横向导航
+   - 不收纳、不折叠、不下拉：所有功能入口全部直接显示，超宽自然换行
+   - 分组标题变成行内小标签，紧随其后的同组入口继续横排
+   - 加载顺序放在所有样式表之后，用更高特异性 + !important 覆盖各主题
+   ========================================================================== */
+
+/* 整体：上下结构 */
+#wb-root .app,
+#wb-root .app.sidebar-collapsed {
+  --sidebar-width: 0px;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+/* 顶栏本体 */
+#wb-root .app .sidebar {
+  width: 100% !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 56px;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 0 6px;
+  padding: 0 14px !important;
+  position: relative !important;
+  z-index: 80 !important;
+  overflow: visible !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid var(--line, #e5e7eb) !important;
+  background: rgba(255, 255, 255, .96) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  color: var(--ink, #111827) !important;
+  transition: none !important;
+}
+#wb-root .app .sidebar::before,
+#wb-root .app .sidebar::after { display: none !important; }
+
+/* 品牌区：顶栏最左，独立一列高度 56 */
+#wb-root .app .sidebar .brand,
+#wb-root .app.sidebar-collapsed .sidebar .brand {
+  flex: 0 0 auto !important;
+  align-self: flex-start !important;
+  min-height: 0 !important;
+  height: 56px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 12px 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#wb-root .app .sidebar .brand-mark,
+#wb-root .app.sidebar-collapsed .sidebar .brand-mark {
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  border-radius: 8px !important;
+  display: block !important;
+}
+#wb-root .app .sidebar .brand::after,
+#wb-root .app.sidebar-collapsed .sidebar .brand::after {
+  content: "科研工作台" !important;
+  display: block !important;
+  position: static !important;
+  color: var(--ink, #111827) !important;
+  font: 650 14px/1.2 var(--sans, "Segoe UI", "Microsoft YaHei UI", sans-serif) !important;
+  letter-spacing: -.01em !important;
+  white-space: nowrap !important;
+}
+#wb-root .app .sidebar .sidebar-toggle { display: none !important; }
+
+/* 导航容器：横向流式排列，全部展示，自然换行 */
+#wb-root .app .sidebar .nav {
+  flex: 1 1 600px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 56px;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  align-content: center !important;
+  gap: 2px 3px !important;
+  margin: 0 !important;
+  padding: 5px 0 !important;
+  position: relative !important;
+  overflow: visible !important;
+  perspective: none !important;
+  transform-style: flat !important;
+}
+
+/* 单个导航项：紧凑胶囊按钮 */
+#wb-root .app .sidebar .nav-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  gap: 5px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 9px !important;
+  grid-template-columns: none !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--muted, #4b5563) !important;
+  font-family: var(--sans, system-ui, "Microsoft YaHei UI", sans-serif) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  will-change: auto !important;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease !important;
+}
+#wb-root .app .sidebar .nav-item::before,
+#wb-root .app .sidebar .nav-item::after { display: none !important; content: none !important; }
+#wb-root .app .sidebar .nav-item:hover {
+  background: var(--surface-2, #f3f4f6) !important;
+  color: var(--ink, #111827) !important;
+  border-color: transparent !important;
+  transform: none !important;
+}
+#wb-root .app .sidebar .nav-item.active,
+#wb-root .app .sidebar .nav-item.hologram {
+  background: var(--brand-soft, #eef2ff) !important;
+  color: var(--brand-hover, #1d4ed8) !important;
+  border-color: var(--brand-border, #c7d7fe) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+}
+#wb-root .app .sidebar .nav-item.projection-muted {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#wb-root .app .sidebar .nav-item.departing { animation: none !important; }
+#wb-root .app .sidebar .nav-item small { display: none !important; }
+#wb-root .app .sidebar .nav-item .nav-ico {
+  width: 16px !important;
+  height: 16px !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: currentColor !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  opacity: .9 !important;
+  filter: none !important;
+  text-indent: 0 !important;
+  overflow: visible !important;
+}
+#wb-root .app .sidebar .nav-item .nav-ico svg,
+#wb-root .app .sidebar .nav-item .nav-ico .ico,
+#wb-root .app .sidebar .nav-item .nav-ico .nav-ico-svg {
+  width: 16px !important;
+  height: 16px !important;
+  display: block !important;
+}
+
+/* 分组：不折叠，标题作为行内小标签，条目全部平铺 */
+#wb-root .app .sidebar .nav .nav-group {
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 2px 3px !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+#wb-root .app .sidebar .nav .nav-group + .nav-group { margin-top: 0 !important; }
+#wb-root .app .sidebar .nav .nav-group.is-empty { display: none !important; }
+#wb-root .app .sidebar .nav .nav-group-head {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  width: auto !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 0 0 5px !important;
+  padding: 0 6px 0 10px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--line, #e5e7eb) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--muted, #9ca3af) !important;
+  font: 600 10.5px/1 var(--sans, system-ui, "Microsoft YaHei UI", sans-serif) !important;
+  letter-spacing: .04em !important;
+  white-space: nowrap !important;
+  cursor: default !important;
+  pointer-events: none !important;
+}
+#wb-root .app .sidebar .nav .nav-group-head:hover { background: transparent !important; color: var(--muted, #9ca3af) !important; }
+#wb-root .app .sidebar .nav .nav-group-head span { flex: 0 0 auto !important; }
+#wb-root .app .sidebar .nav .nav-group-head svg { display: none !important; }
+
+#wb-root .app .sidebar .nav .nav-group-body,
+#wb-root .app .sidebar .nav .nav-group.is-collapsed .nav-group-body {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 2px 3px !important;
+  position: static !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* 顶栏右侧：后台任务卡 + 重启按钮，紧凑胶囊 */
+#wb-root .app .sidebar .sidebar-foot {
+  flex: 0 0 auto !important;
+  align-self: flex-start !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  height: 56px !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 0 0 10px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--line, #e5e7eb) !important;
+}
+#wb-root .app .sidebar .sidebar-foot::before { display: none !important; }
+#wb-root .app .sidebar .agent-task-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 0 !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--line, #e5e7eb) !important;
+  border-left: 1px solid var(--line, #e5e7eb) !important;
+  border-radius: 999px !important;
+  background: var(--surface, #f9fafb) !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  transform: none !important;
+}
+#wb-root .app .sidebar .agent-task-card.running { background: var(--brand-softer, #f5f9ff) !important; border-color: var(--brand-border, #bfdcff) !important; }
+#wb-root .app .sidebar .agent-task-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--muted, #6b7280) !important;
+  font-size: 10px !important;
+  letter-spacing: .04em !important;
+}
+#wb-root .app .sidebar .agent-task-head b {
+  min-width: 20px !important;
+  padding: 2px 5px !important;
+  border-radius: 999px !important;
+  background: var(--surface-2, #eef1f6) !important;
+  color: var(--muted, #4b5563) !important;
+  font-size: 10px !important;
+  text-align: center !important;
+}
+#wb-root .app .sidebar .agent-task-card > strong,
+#wb-root .app .sidebar .agent-task-card > small,
+#wb-root .app .sidebar .agent-task-progress { display: none !important; }
+#wb-root .app .sidebar .app-restart-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid var(--line, #e5e7eb) !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: var(--muted, #64748b) !important;
+  box-shadow: none !important;
+}
+#wb-root .app .sidebar .app-restart-btn:hover { background: var(--surface-2, #eef4ff) !important; color: var(--brand-hover, #2552ad) !important; }
+#wb-root .app .sidebar .app-restart-label { display: none !important; }
+
+/* 主内容区：顶栏下方，占满剩余高度 */
+#wb-root .app .main,
+#wb-root .app .main.workspace-light,
+#wb-root .app .main[data-workspace] {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 22px 32px 48px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+#wb-root .app .main .system-bar { display: none !important; }
+
+@media (max-width: 1280px) {
+  #wb-root .app .sidebar { padding: 0 10px !important; }
+  #wb-root .app .sidebar .brand::after { display: none !important; }
+  #wb-root .app .sidebar .brand { padding-right: 6px !important; }
+  #wb-root .app .sidebar .nav-item { padding: 0 7px !important; font-size: 12px !important; }
+  #wb-root .app .sidebar .agent-task-card { display: none !important; }
+  #wb-root .app .main,
+  #wb-root .app .main.workspace-light,
+  #wb-root .app .main[data-workspace] { padding: 20px 22px 40px !important; }
+}
+
+@media (max-width: 820px) {
+  #wb-root .app .sidebar { padding: 0 8px !important; }
+  #wb-root .app .sidebar .nav-item { height: 30px !important; min-height: 30px !important; padding: 0 6px !important; font-size: 12px !important; }
+  #wb-root .app .sidebar .nav-item .nav-ico { display: none !important; }
+  #wb-root .app .main,
+  #wb-root .app .main.workspace-light,
+  #wb-root .app .main[data-workspace] { padding: 16px 16px 32px !important; }
+}
+
+/* 设置页「显示项」控制：隐藏的导航项必须真正隐藏（优先级要压过上面的 .nav-item 显示规则） */
+#wb-root .app .sidebar .nav .nav-item.nav-hidden,
+#wb-root .app .sidebar .nav .nav-item[hidden],
+#wb-root .app .sidebar .nav .nav-group-body .nav-item.nav-hidden,
+#wb-root .app .sidebar .nav .nav-group-body .nav-item[hidden] {
+  display: none !important;
+}
+
+/* 按分类换行：每个分组独占一行（分组内条目放不下再行内换行） */
+#wb-root .app .sidebar .nav .nav-group {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+}
+#wb-root .app .sidebar .nav .nav-group-head {
+  flex: 0 0 auto !important;
+  margin: 0 2px 0 0 !important;
+  padding: 0 6px 0 0 !important;
+  border-left: 0 !important;
+}
+#wb-root .app .sidebar .nav .nav-group-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  align-content: center !important;
+}

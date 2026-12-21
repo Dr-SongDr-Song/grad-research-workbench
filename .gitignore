@@ -1,0 +1,32 @@
+# Dependencies & local runtimes
+node_modules/
+main/asset-center/python/
+main/asset-center/ttskill/
+main/asset-center/ngrok.exe
+**/__pycache__/
+*.pyc
+
+# Build outputs & portable user data
+Profile/
+dist/
+out/
+build/
+mobile/build/
+*.apk
+
+# Signing keys & secrets
+mobile/signing/
+*.p12
+*.jks
+*.keystore
+*password*.txt
+.env
+.env.*
+*.key
+
+# Backups, logs & OS files
+*.bak
+*.bak-*
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNS Paper Figure Gallery · Cell / Nature / Science 论文主图与实验结果图灵感画廊</title>
+<meta name="description" content="全学科 Cell、Nature、Science 正刊及子刊论文主图（Fig. 1 / GA）与实验结果大图（Fig. 2–6）灵感画廊，支持整版视觉范式检索、按色系筛选、同篇论文大图串看与 AI 绘图配色一键提取。">
+<meta property="og:title" content="CNS Paper Figure Gallery · 顶刊论文主图与结果图灵感画廊">
+<meta property="og:description" content="全学科 Cell / Nature / Science 正刊及子刊论文主图（Fig. 1 / GA）与实验结果大图（Fig. 2–6）与实测配色画廊。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/">
+<meta property="og:image" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/docs/banner.png">
+<meta name="ai-agent-api" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json">
+<link rel="canonical" href="https://daydayup-xq.github.io/cns-paper-figure-gallery/">
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLM Auto-Discovery Guide">
+<link rel="alternate" type="application/json" href="api/v1/manifest.json" title="Static Agent Search Manifest">
+<link rel="preconnect" href="https://media.springernature.com" crossorigin>
+<link rel="preconnect" href="https://ars.els-cdn.com" crossorigin>
+<link rel="preconnect" href="https://pmc-oa-opendata.s3.amazonaws.com" crossorigin>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/style.css?v=20261219a">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"CNS Paper Figure Gallery","url":"https://daydayup-xq.github.io/cns-paper-figure-gallery/","potentialAction":{"@type":"SearchAction","target":"https://daydayup-xq.github.io/cns-paper-figure-gallery/agent.html?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"Dataset","name":"CNS Paper Figure Gallery Dataset","description":"Cell, Nature, Science Hero (Fig. 1 / GA) and Experimental Result (Fig. 2-4) figure metadata, visual paradigms, and extracted color palettes.","url":"https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json","distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json"},{"@type":"DataDownload","encodingFormat":"text/plain","contentUrl":"https://daydayup-xq.github.io/cns-paper-figure-gallery/llms.txt"}]}]}
+</script>
+</head>
+<body>
+
+<!-- Compact Editorial Header -->
+<header class="hero-header">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <a class="brand-link" href="./index.html" aria-label="CNS Paper Figure Gallery Home">
+        <img class="brand-logo" src="assets/logo.png" alt="CNS Paper Figure Gallery Logo" width="52" height="52">
+      </a>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>CNS Paper Figure Gallery</h1>
+          <span class="oa-pill" data-i18n="header.coveragePill">CNS 正刊全量 + OA · 月更</span>
+          <a class="repo-star-link" href="https://github.com/daydayup-xq/cns-paper-figure-gallery" target="_blank" rel="noopener noreferrer" data-i18n="repo.star">觉得有用？欢迎点 Star ⭐</a>
+        </div>
+        <p class="tagline" data-i18n="tagline.short">Cell · Nature · Science 全学科论文主图与实验结果大图灵感库（Fig. 1–6 · 配色直取）</p>
+        <a class="partner-pill" href="https://xqai.top" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">🤝</span>
+          <span data-i18n="partner.pillText">赞助伙伴 · XQAI (xqai.top)：ChatGPT Plus / Pro 24h 自助充值（无需密码）↗</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="topbar-actions">
+        <button id="palette-studio-btn" class="action-btn accent-btn" type="button" data-i18n="btn.paletteStudio">✨ 精选色系 · Agent</button>
+        <button id="saved-board-btn" class="action-btn saved-nav-btn" type="button" aria-haspopup="dialog" aria-controls="saved-modal">
+          <span data-i18n="btn.savedBoard">★ 收藏夹</span>
+          <span id="saved-count" class="saved-count-badge" hidden>0</span>
+        </button>
+        <button id="support-btn" class="action-btn support-btn" type="button" aria-haspopup="dialog" aria-controls="support-modal" data-i18n="btn.support">♡ 支持作者</button>
+        <button id="theme-toggle" class="action-btn icon-btn" type="button" title="切换深浅色 / Toggle Theme">🌙</button>
+        <button id="lang-toggle" class="action-btn" type="button" title="Switch language">中 / EN</button>
+        <a class="action-btn github-btn" href="https://github.com/daydayup-xq/cns-paper-figure-gallery" target="_blank" rel="noopener noreferrer" id="repo-link">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1.01 1.72 2.65 1.22 3.3.93.1-.73.39-1.22.72-1.5-2.5-.29-5.12-1.25-5.12-5.57 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.15A10.77 10.77 0 0 1 12 6.15c.96 0 1.92.13 2.82.38 2.14-1.45 3.08-1.15 3.08-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+
+      <!-- Clickable C·N·S Quick-Filter Stat Pills -->
+      <div class="quick-stats" id="hero-stats" role="group" aria-label="Quick CNS publisher stats">
+        <button type="button" class="stat-pill stat-all active" data-quick-family="all">
+          <span data-i18n="quick.allStat">全部</span>&nbsp;<b id="stat-total">0</b>&nbsp;<span id="stat-total-label" data-i18n="stat.total">主图</span>
+        </button>
+        <button type="button" class="stat-pill stat-cell" data-quick-family="cell">
+          <i class="dot-sm"></i><b id="stat-cell">0</b>&nbsp;Cell
+        </button>
+        <button type="button" class="stat-pill stat-nature" data-quick-family="nature">
+          <i class="dot-sm"></i><b id="stat-nature">0</b>&nbsp;Nature
+        </button>
+        <button type="button" class="stat-pill stat-science" data-quick-family="science">
+          <i class="dot-sm"></i><b id="stat-science">0</b>&nbsp;Science
+        </button>
+        <button type="button" class="stat-pill stat-flagship" data-quick-tier="flagship">
+          ★&nbsp;<b id="stat-flagship">0</b>&nbsp;<span data-i18n="stat.flagship">三大正刊</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Sticky Top Filter Console -->
+<div class="top-filter-console" id="top-filter-console">
+  <div class="console-inner">
+    <!-- Primary Section Switcher: Hero vs Experimental Results -->
+    <div class="section-switcher-row" id="section-switcher-row">
+      <div class="section-tabs" id="section-tabs" role="tablist" aria-label="Figure gallery sections">
+        <button type="button" class="section-tab active" role="tab" aria-selected="true" data-section="hero">
+          <span class="sec-icon" aria-hidden="true">📐</span>
+          <span data-i18n="section.hero">论文主图 (Fig. 1 / GA)</span>
+          <span class="sec-cnt" id="sec-cnt-hero">0</span>
+        </button>
+        <button type="button" class="section-tab" role="tab" aria-selected="false" data-section="results">
+          <span class="sec-icon" aria-hidden="true">📊</span>
+          <span data-i18n="section.results">实验结果图 (Fig. 2–6)</span>
+          <span class="sec-cnt" id="sec-cnt-results">0</span>
+        </button>
+      </div>
+      <span class="section-hint" id="section-hint" data-i18n="section.heroHint">开篇总览：概念框架、技术路线与核心发现多面板大图</span>
+      <button type="button" id="shuffle-btn" class="shuffle-btn" data-i18n="btn.shuffle" title="Shuffle order for fresh inspiration">🎲 随机灵感</button>
+    </div>
+
+    <!-- Control Strip: Search + Journal Dropdown + Sort + Views + Collapse -->
+    <div class="console-controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21 21l-4.3-4.3M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg>
+        <input id="search" type="search" data-i18n-ph="search.ph" placeholder="搜论文标题、期刊、图注、作者或 DOI… (按 / 聚焦)" autocomplete="off">
+        <kbd class="kbd-hint" title="Press / to search">/</kbd>
+        <button id="clear-search" class="clear-btn" title="Clear" hidden>×</button>
+      </div>
+
+      <select id="journal-filter" class="select-ctrl journal-select" aria-label="Journal filter">
+        <option value="all">全部期刊 / All Journals</option>
+      </select>
+
+      <div class="controls-meta">
+        <span id="result-count" class="result-count"></span>
+        <button id="reset-top" class="reset-chip" type="button" hidden data-i18n="btn.reset">重置筛选</button>
+      </div>
+
+      <div class="controls-right">
+        <div class="sort-wrap">
+          <label for="sort" data-i18n="sort.label">排序</label>
+          <select id="sort" class="select-ctrl">
+            <option value="tier" selected data-i18n="sort.tier">正刊优先 → 最新日期</option>
+            <option value="year" data-i18n="sort.year">最新日期 → 级别</option>
+            <option value="citations" data-i18n="sort.citations">引用数从高到低</option>
+            <option value="title" data-i18n="sort.title">标题 A–Z</option>
+            <option value="shuffle" data-i18n="sort.shuffle">🎲 随机发现</option>
+          </select>
+        </div>
+
+        <div class="view-switch" id="view-switch" role="group" aria-label="View layout">
+          <button type="button" class="view-tab active" data-layout="masonry" data-i18n="layout.masonry">瀑布流</button>
+          <button type="button" class="view-tab" data-layout="grid" data-i18n="layout.grid">等高</button>
+          <button type="button" class="view-tab" data-layout="compact" data-i18n="layout.compact">紧凑图墙</button>
+        </div>
+
+        <button id="density-toggle" class="density-btn" type="button" title="Toggle layout">
+          <span id="density-label" data-i18n="layout.masonry">瀑布流</span>
+        </button>
+
+        <button id="toggle-filters-btn" class="collapse-btn" type="button" aria-expanded="true" aria-controls="filter-matrix" data-i18n="btn.collapseFilters">收起筛选 ▲</button>
+      </div>
+    </div>
+
+    <!-- Quick Research Topic Shortcuts + Color-First Swatch Discovery + Active Breadcrumbs -->
+    <div class="topic-row" id="topic-row">
+      <span class="topic-label" data-i18n="quick.topicsLabel">热门主题</span>
+      <div class="topic-chips" id="topic-chips">
+        <button type="button" class="topic-chip" data-topic="CRISPR">CRISPR</button>
+        <button type="button" class="topic-chip" data-topic="single-cell">Single-cell</button>
+        <button type="button" class="topic-chip" data-topic="perovskite">Perovskite</button>
+        <button type="button" class="topic-chip" data-topic="diffusion">Diffusion</button>
+        <button type="button" class="topic-chip" data-topic="cryo-EM">Cryo-EM</button>
+        <button type="button" class="topic-chip" data-topic="quantum">Quantum</button>
+      </div>
+      <div class="color-filter-group">
+        <span class="topic-label has-sep-sm" data-i18n="fl.color">按色系</span>
+        <div class="color-chips" id="color-chips" role="group" aria-label="Palette color family filter"></div>
+      </div>
+      <div id="active-filter-tags" class="active-filter-tags"></div>
+    </div>
+
+    <!-- Collapsible 3-Row Filter Matrix -->
+    <div class="filter-matrix" id="filter-matrix">
+      <div class="filter-row">
+        <div class="filter-group">
+          <span class="filter-label" data-i18n="fl.family">出版体系</span>
+          <div class="chips" id="family-chips" role="group" aria-label="family filter"></div>
+        </div>
+        <div class="filter-group has-sep">
+          <span class="filter-label" data-i18n="fl.tier">期刊级别</span>
+          <div class="chips" id="tier-chips" role="group" aria-label="tier filter"></div>
+        </div>
+        <div class="filter-group has-sep">
+          <span class="filter-label" data-i18n="fl.year">年份</span>
+          <div class="chips" id="year-chips" role="group" aria-label="year filter"></div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label" data-i18n="fl.discipline">学科方向</span>
+        <div class="chips" id="discipline-chips" role="group" aria-label="discipline filter"></div>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label" id="pattern-row-label" data-i18n="fl.pattern">主图范式</span>
+        <div class="chips" id="pattern-chips" role="group" aria-label="pattern filter"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full-Width Gallery Canvas -->
+<main class="container">
+  <noscript>
+    <section class="agent-noscript" style="max-width:960px;margin:24px auto;padding:20px 24px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;">
+      <h2 style="margin:0 0 8px;font-size:1.2rem;">CNS Paper Figure Gallery — AI Agent &amp; Non-JS Fast Search Guide</h2>
+      <p style="margin:0 0 10px;">Indexes <strong>Hero Figures (Fig. 1 / GA)</strong> and <strong>Experimental Result Plates (Fig. 2–4)</strong> across <strong>68 Cell, Nature, and Science flagship and specialty sub-journals</strong> (2024–2026). Do <em>not</em> fetch the multi-MB frontend JS bundles; use these tiny static JSON endpoints instead:</p>
+      <ul style="margin:0 0 12px;padding-left:20px;">
+        <li><a href="llms.txt">llms.txt</a> — LLM entry guide, enum IDs, top 30 topic shortcuts &amp; 10-line Python snippet</li>
+        <li><a href="api/v1/manifest.json">api/v1/manifest.json</a> — Machine-readable manifest (live counts, taxonomy, facet URL templates)</li>
+        <li><a href="api/v1/search/topics.json">api/v1/search/topics.json</a> — 1-hop curated topic &amp; chart-element index (<code>umap</code>, <code>crispr</code>, <code>perovskite</code>, <code>cryo-em</code>, etc.)</li>
+        <li><a href="api/v1/curated.json">api/v1/curated.json</a> — Verified flagship palettes with semantic color roles &amp; layout notes</li>
+        <li><a href="agent.html?q=umap&amp;section=all&amp;limit=10&amp;format=json">agent.html?q=umap&amp;section=all&amp;limit=10&amp;format=json</a> — JS-capable browser search endpoint returning JSON</li>
+      </ul>
+      <p style="margin:0 0 6px;"><strong>1-hop facet shards</strong> (top 40–80 ranked hits, &lt;100 KB each): <code>api/v1/search/facets/{section}-disc-{discipline}.json</code>, <code>{section}-pat-{pattern}.json</code>, <code>{section}-color-{color}.json</code>, <code>{section}-fam-{family}.json</code>, <code>{section}-disc-{discipline}-pat-{pattern}.json</code>.</p>
+      <p style="margin:0 0 6px;"><strong>2-hop arbitrary keyword search</strong>: fetch <code>api/v1/search/terms/{prefix2}.json</code> for up to 24 ranked integer <code>doc</code> IDs, then fetch <code>api/v1/search/docs/{chunk:02d}.json</code> where <code>chunk = doc // 200</code>.</p>
+      <p style="margin:0;font-size:0.9rem;color:#334155;"><strong>Valid enums</strong> — <code>section</code>: <code>hero</code>, <code>results</code> · <code>family</code>: <code>nature</code>, <code>science</code>, <code>cell</code> · <code>tier</code>: <code>flagship</code>, <code>subjournal</code>, <code>oa-series</code> · <code>discipline</code>: <code>bio-med</code>, <code>mat-chem</code>, <code>energy-env</code>, <code>phys-eng</code>, <code>ai-comp</code>, <code>inter-soc</code> · <code>hero pattern</code>: <code>graphical-abstract</code>, <code>mechanism</code>, <code>pipeline</code>, <code>multipanel</code>, <code>characterization</code> · <code>result pattern</code>: <code>quantitative-benchmark</code>, <code>omics-matrix</code>, <code>imaging-characterization</code>, <code>structural-molecular</code>, <code>spatial-system</code>, <code>mechanism-validation</code> · <code>color</code>: <code>blue-teal</code>, <code>red-coral</code>, <code>green-emerald</code>, <code>purple-violet</code>, <code>amber-gold</code>, <code>neutral-contrast</code>.</p>
+    </section>
+  </noscript>
+  <div id="gallery" class="masonry" aria-live="polite"></div>
+  <div id="sentinel" class="sentinel" hidden>
+    <span class="spinner"></span>
+    <span data-i18n="loading">正在加载更多大图…</span>
+  </div>
+  <div id="end-hint" class="end-hint" hidden></div>
+  <div id="empty" class="empty-state" hidden>
+    <div class="empty-emoji">🔬</div>
+    <p data-i18n="empty.text">当前筛选条件下暂无匹配大图，试试放宽年份、色系或切换学科方向。</p>
+    <button id="reset-all" class="primary-btn" type="button" data-i18n="empty.reset">重置全部筛选</button>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <section>
+      <h3 data-i18n="footer.about.h">关于 CNS Paper Figure Gallery</h3>
+      <p data-i18n="footer.about.p">本项目面向全学科科研人员，持续收录 Cell、Nature、Science 正刊及其核心子刊近年论文主图（Figure 1 / GA）与实验结果大图（Fig. 2–6），支持按视觉范式、色系组合与学科方向高效检索，并提供同篇论文大图串看与 AI 绘图配色导出。所有图像均直接引用出版商或 PMC 官方 CDN 并保留完整 DOI 与来源归属。</p>
+      <p class="footer-meta-line">
+        <span data-i18n="footer.updated">数据更新时间：</span><span id="footer-updated">—</span>
+        <span> · </span>
+        <a href="support.html" style="color:var(--accent);font-weight:600;" data-i18n="footer.supportLink">♡ 支持作者 / 赞助页面 ↗</a>
+        <span> · </span>
+        <span data-i18n="footer.agentLabel">AI Agent 接口：</span><a href="llms.txt" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;" data-i18n="footer.llmsLink">llms.txt</a>
+        <span> / </span>
+        <a href="api/v1/manifest.json" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;" data-i18n="footer.manifestLink">manifest.json</a>
+        <span> / </span>
+        <a href="agent.html" style="color:var(--accent);font-weight:600;" data-i18n="footer.agentSearchLink">Agent 搜索页 ↗</a>
+        <span> · </span>
+        <span data-i18n="footer.partnerLabel">赞助伙伴：</span><a href="https://xqai.top" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:underline;" data-i18n="footer.partnerName">XQAI · ChatGPT Plus / Pro 自助充值 (xqai.top) ↗</a>
+      </p>
+    </section>
+    <section>
+      <h3 id="footer-legend-heading" data-i18n="footer.legend.h">整版视觉范式说明</h3>
+      <ul class="legend-list" id="footer-legend-list">
+        <li data-i18n="legend.ga">🎯 视觉摘要 (GA)：高度凝练全文核心发现的单屏概览</li>
+        <li data-i18n="legend.mech">🔬 机理与通路：分子机制、催化循环或信号通路示意</li>
+        <li data-i18n="legend.pipe">📐 架构与流程：研究路线、系统框架与计算算法流程</li>
+        <li data-i18n="legend.multi">📊 发现与数据总览：概念引出与关键实验曲线并排的典型 Fig. 1</li>
+        <li data-i18n="legend.char">🗺️ 结构与全景图谱：冷冻电镜、空间组学、材料表征与地理图谱</li>
+      </ul>
+    </section>
+  </div>
+</footer>
+
+<!-- Lightbox Inspector -->
+<div id="lightbox" class="lightbox" hidden>
+  <div class="lightbox-backdrop" id="lb-backdrop"></div>
+  <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <button class="lightbox-close" id="lb-close" type="button" aria-label="Close">×</button>
+    <button class="lightbox-nav prev" id="lb-prev" type="button" aria-label="Previous">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
+    </button>
+    <button class="lightbox-nav next" id="lb-next" type="button" aria-label="Next">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
+    </button>
+
+    <div class="lightbox-content">
+      <div class="lightbox-img-wrap" id="lb-img-wrap">
+        <img id="lb-img" src="" alt="">
+        <button id="lb-zoom" class="zoom-toggle" type="button" title="Toggle zoom">🔍 1:1</button>
+      </div>
+
+      <div class="lightbox-meta">
+        <div class="lb-badges">
+          <span id="lb-family" class="badge"></span>
+          <span id="lb-tier" class="badge tier"></span>
+          <span id="lb-year" class="badge year"></span>
+          <span id="lb-discipline" class="badge disc"></span>
+          <span id="lb-pattern" class="badge pat"></span>
+          <span id="lb-license" class="badge lic"></span>
+        </div>
+
+        <h2 id="lb-title"></h2>
+        <p id="lb-journal-meta" class="lb-journal-meta"></p>
+        <p id="lb-authors" class="lb-authors"></p>
+
+        <!-- Same-Paper Multi-Figure Switcher -->
+        <div id="lb-paper-figs" class="lb-paper-figs" hidden>
+          <span class="lb-paper-figs-label" data-i18n="lb.paperFigsLabel">同篇论文大图</span>
+          <div id="lb-paper-figs-list" class="lb-paper-figs-list"></div>
+        </div>
+
+        <div class="lb-caption-box">
+          <div class="lb-caption-head">
+            <strong id="lb-fig-label">Fig. 1</strong>
+            <span id="lb-dims" class="lb-dims"></span>
+          </div>
+          <p id="lb-caption" class="lb-caption"></p>
+        </div>
+
+        <div class="lb-palette-box">
+          <div class="lb-palette-head">
+            <span id="lb-palette-title" data-i18n="lb.paletteTitle">提取主图配色（点击色块复制 HEX）</span>
+            <div class="palette-export-btns">
+              <button id="lb-copy-py" class="mini-btn" type="button" title="Copy ready-to-run matplotlib/seaborn code">Python</button>
+              <button id="lb-copy-r" class="mini-btn" type="button" title="Copy ready-to-run ggplot2 code">R</button>
+              <button id="lb-copy-css" class="mini-btn" type="button" title="Copy CSS custom properties">CSS</button>
+            </div>
+          </div>
+          <div id="lb-palette" class="lb-palette-swatches"></div>
+          <div id="lb-layout-notes" class="lb-layout-notes" hidden></div>
+        </div>
+
+        <div class="lb-actions">
+          <button id="lb-save-btn" class="ghost-btn save-action-btn" type="button">☆ 收藏</button>
+          <button id="lb-copy-prompt" class="ghost-btn prompt-action-btn" type="button" data-i18n="lb.copyPrompt">🤖 AI 复刻 Prompt</button>
+          <a id="lb-view-image" class="ghost-btn" target="_blank" rel="noopener noreferrer" data-i18n="lb.viewImage">高清原图 ↗</a>
+          <a id="lb-open-paper" class="primary-btn" target="_blank" rel="noopener noreferrer" data-i18n="lb.openPaper">DOI 官网 ↗</a>
+          <a id="lb-open-pmc" class="ghost-btn" target="_blank" rel="noopener noreferrer" data-i18n="lb.openPmc">PMC 阅读 ↗</a>
+          <a id="lb-agent-json" class="ghost-btn agent-json-btn" target="_blank" rel="noopener noreferrer" hidden data-i18n="curated.agentJson">Agent JSON ↗</a>
+          <button id="lb-copy-bib" class="ghost-btn" type="button" data-i18n="lb.copyBib">复制 BibTeX</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Curated Palettes & Agent Hub Modal -->
+<div id="palette-modal" class="modal" hidden>
+  <div class="modal-backdrop" id="pm-backdrop"></div>
+  <div class="modal-dialog pm-dialog" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="pm-title" data-i18n="pm.title">✨ CNS 正刊精选色系 · Agent 接入</h2>
+        <p class="modal-sub" data-i18n="pm.sub">收录经高清原图视觉与像素核对的 Nature / Science / Cell 正刊色板与版式骨架，支持一键复制给科研绘图 Agent 或导出 Python / R / CSS。</p>
+      </div>
+      <button id="pm-close" class="lightbox-close static-close" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div class="pm-toolbar">
+      <div class="pm-agent-bar" id="pm-agent-bar">
+        <span class="pm-agent-label" data-i18n="pm.agentLabel">🤖 Agent 一键导入</span>
+        <button id="pm-copy-prompt" class="pm-agent-btn primary" type="button" data-i18n="pm.copyPrompt">📋 复制 Agent 接入提示词</button>
+        <button id="pm-copy-curated-url" class="pm-agent-btn" type="button" data-i18n="pm.copyCuratedUrl">复制 curated.json URL</button>
+        <button id="pm-copy-index-url" class="pm-agent-btn" type="button" data-i18n="pm.copyIndexUrl">复制 index.json URL</button>
+        <a class="pm-agent-link" href="llms.txt" target="_blank" rel="noopener noreferrer" data-i18n="pm.llmsLink">llms.txt ↗</a>
+        <a class="pm-agent-link" href="api/v1/manifest.json" target="_blank" rel="noopener noreferrer" data-i18n="pm.manifestLink">manifest.json ↗</a>
+        <a class="pm-agent-link" href="api/v1/search/topics.json" target="_blank" rel="noopener noreferrer" data-i18n="pm.topicsLink">topics.json ↗</a>
+        <a class="pm-agent-link" href="agent.html" target="_blank" rel="noopener noreferrer" data-i18n="pm.agentSearchLink">agent.html ↗</a>
+        <a class="pm-agent-link" href="api/v1/curated.json" target="_blank" rel="noopener noreferrer">curated.json ↗</a>
+        <a class="pm-agent-link" href="api/v1/index.json" target="_blank" rel="noopener noreferrer">index.json ↗</a>
+      </div>
+      <div class="pm-filters" id="pm-filters" role="group" aria-label="Curated palette filters"></div>
+    </div>
+
+    <div id="pm-grid" class="pm-grid"></div>
+  </div>
+</div>
+
+<!-- Saved Reference Board Modal -->
+<div id="saved-modal" class="modal" hidden>
+  <div class="modal-backdrop" id="bm-backdrop"></div>
+  <div class="modal-dialog bm-dialog" role="dialog" aria-modal="true" aria-labelledby="bm-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="bm-title" data-i18n="bm.title">★ 个人参考图板 · 分享与 AI 绘图打包</h2>
+        <p class="modal-sub" data-i18n="bm.sub">将论文构图与实验结果大图加入收藏，一键生成分享链接发给课题组同伴，或直接打包导出给科研绘图 AI。</p>
+      </div>
+      <button id="bm-close" class="lightbox-close static-close" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div class="bm-toolbar">
+      <span class="bm-stats" id="bm-count">0</span>
+      <div class="bm-actions">
+        <button id="bm-copy-link" class="pm-agent-btn primary" type="button" data-i18n="bm.copyLink">🔗 复制分享链接</button>
+        <button id="bm-copy-pack" class="pm-agent-btn" type="button" data-i18n="bm.copyPack">🤖 复制 AI 绘图参考包</button>
+        <button id="bm-clear" class="pm-agent-btn bm-danger" type="button" data-i18n="bm.clearAll">🗑 清空收藏</button>
+      </div>
+    </div>
+
+    <div id="bm-grid" class="bm-grid"></div>
+  </div>
+</div>
+
+<!-- Support Author & Sponsor Partner Modal -->
+<div id="support-modal" class="modal" hidden>
+  <div class="modal-backdrop" id="sm-backdrop"></div>
+  <div class="modal-dialog support-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+    <button id="sm-close" class="lightbox-close" type="button" aria-label="Close">×</button>
+    <div class="sm-body">
+      <h2 id="sm-title" data-i18n="support.heading">请作者喝杯咖啡 ☕</h2>
+      <p class="sm-desc" data-i18n="support.desc">如果这个画廊帮你找到了 Cell / Nature / Science 论文配图与配色灵感，欢迎微信扫码赞赏支持，帮助我持续整理主图、更新数据和维护工具。</p>
+      <a class="sm-qr-link" href="assets/wechat-pay.jpg" target="_blank" rel="noopener noreferrer" title="WeChat Pay QR Code">
+        <img src="assets/wechat-pay.jpg" alt="作者提供的微信收款码 / WeChat Pay QR Code" class="sm-qr-img" loading="lazy">
+      </a>
+      <p class="sm-links">
+        <a href="assets/wechat-pay.jpg" download="CNS-Gallery-WeChat-Pay.jpg" data-i18n="support.saveQr">保存收款码</a>
+        <span aria-hidden="true">·</span>
+        <a href="support.html" data-i18n="support.openPage">打开完整支持页面 ↗</a>
+      </p>
+      <div class="sm-partner-box">
+        <div class="sm-partner-head" data-i18n="support.partnerTitle">🤝 赞助伙伴 · Sponsor Partner</div>
+        <a class="sm-partner-link" href="https://xqai.top" target="_blank" rel="noopener noreferrer">
+          <strong>XQAI · https://xqai.top ↗</strong>
+          <span data-i18n="support.partnerDesc">ChatGPT Plus / Pro 24 小时自助充值中心（无需账号密码，安全防封）</span>
+        </a>
+      </div>
+      <p class="sm-thanks" data-i18n="support.thanks">打赏完全自愿，金额随意。感谢你的支持，Star、分享和反馈也同样重要。</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="assets/i18n.js?v=20261219a"></script>
+<script src="assets/boot.js?v=20261219a"></script>
+<script src="assets/app.js?v=20261219a"></script>
+</body>
+</html>

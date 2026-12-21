@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P2-01 占位预览图：纯 shape XML（无外部图片、无新增依赖），示意 2x2 白卡片 + 深蓝 hero + 状态条 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape><corners android:radius="23dp"/><solid android:color="#FFFFFF"/></shape>
+    </item>
+    <item android:left="8dp" android:top="8dp" android:right="8dp" android:bottom="62dp">
+        <shape><corners android:radius="10dp"/><solid android:color="#162E52"/></shape>
+    </item>
+    <item android:left="15dp" android:top="15dp" android:right="66dp" android:bottom="88dp">
+        <shape><solid android:color="#C5DAF8"/></shape>
+    </item>
+    <item android:left="15dp" android:top="30dp" android:right="30dp" android:bottom="70dp">
+        <shape><solid android:color="#FFFFFF"/></shape>
+    </item>
+    <item android:left="15dp" android:top="54dp" android:right="58dp" android:bottom="64dp">
+        <shape><solid android:color="#435471"/></shape>
+    </item>
+    <item android:left="15dp" android:top="62dp" android:right="58dp" android:bottom="56dp">
+        <shape><solid android:color="#E1E5EB"/></shape>
+    </item>
+    <item android:left="8dp" android:top="64dp" android:right="8dp" android:bottom="46dp">
+        <shape><solid android:color="#E1E5EB"/></shape>
+    </item>
+    <item android:left="15dp" android:top="78dp" android:right="48dp" android:bottom="30dp">
+        <shape><solid android:color="#435471"/></shape>
+    </item>
+    <item android:left="15dp" android:top="88dp" android:right="40dp" android:bottom="24dp">
+        <shape><solid android:color="#DDEBFF"/></shape>
+    </item>
+    <item android:left="8dp" android:top="98dp" android:right="8dp" android:bottom="12dp">
+        <shape><solid android:color="#E1E5EB"/></shape>
+    </item>
+    <item android:left="12dp" android:top="102dp" android:right="30dp" android:bottom="8dp">
+        <shape><solid android:color="#177053"/></shape>
+    </item>
+</layer-list>

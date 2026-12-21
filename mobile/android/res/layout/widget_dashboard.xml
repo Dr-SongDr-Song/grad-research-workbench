@@ -1,0 +1,58 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="ltr" android:forceDarkAllowed="false">
+    <ImageView android:id="@+id/artwork" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY"
+        android:importantForAccessibility="no"/>
+    <!-- Logical 960x1190 interactive regions match BudgetArt canvas exactly. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:weightSum="1190">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="26"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="319"
+            android:orientation="horizontal" android:weightSum="960">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="582">
+                <FrameLayout android:id="@+id/visibility_toggle" android:layout_width="65dp"
+                    android:layout_height="64dp" android:layout_gravity="top|right"
+                    android:importantForAccessibility="yes"/>
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="378">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:orientation="vertical" android:weightSum="319">
+                    <FrameLayout android:id="@+id/invest_growth" android:layout_width="match_parent"
+                        android:layout_height="0dp" android:layout_weight="152" android:importantForAccessibility="yes"/>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="15"/>
+                    <FrameLayout android:id="@+id/invest_stable" android:layout_width="match_parent"
+                        android:layout_height="0dp" android:layout_weight="152" android:importantForAccessibility="yes"/>
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="173"
+            android:orientation="horizontal" android:weightSum="960">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="335"/>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="310"/>
+            <FrameLayout android:id="@+id/budget_income" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="315" android:importantForAccessibility="yes"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="18"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="144"
+            android:orientation="horizontal" android:weightSum="960">
+            <FrameLayout android:id="@+id/budget_week" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="703" android:importantForAccessibility="yes"/>
+            <FrameLayout android:id="@+id/budget_overspend" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="257" android:importantForAccessibility="yes"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="17"/>
+        <FrameLayout android:id="@+id/agenda_open" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="81" android:importantForAccessibility="yes"/>
+        <FrameLayout android:id="@+id/agenda_row_one" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="89" android:importantForAccessibility="yes"/>
+        <FrameLayout android:id="@+id/agenda_row_two" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="89" android:importantForAccessibility="yes"/>
+        <FrameLayout android:id="@+id/agenda_row_three" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="89" android:importantForAccessibility="yes"/>
+        <FrameLayout android:id="@+id/agenda_row_four" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="89" android:importantForAccessibility="yes"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="39"/>
+    </LinearLayout>
+</FrameLayout>
