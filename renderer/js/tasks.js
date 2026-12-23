@@ -118,12 +118,15 @@ const Tasks = {
     const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
     document.getElementById('tasksDate').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · 周${week}`;
 
-    this.current = await window.api.store.list('tasks');
-    App.state.projectChoices = await ResearchRecords.list(window.api.store);
+    const run = this.run = (this.run || 0) + 1;
+    const [current, projects] = await Promise.all([window.api.store.list('tasks'), ResearchRecords.list(window.api.store)]);
+    if (run !== this.run) return;
+    this.current = current;
+    App.state.projectChoices = projects;
     App.state.projects = App.state.projectChoices.filter(item => item.source === 'project').map(item => item.raw);
     this.renderStats();
     this.renderList();
-    this.renderProjectsSelect();
+    if (App.el('taskModal').classList.contains('hidden')) this.renderProjectsSelect();
     this.renderCalendar();
   },
 
@@ -141,40 +144,56 @@ const Tasks = {
       <div class="stat-card"><div class="lbl">任务总数</div><div class="num">${t.length}</div></div>`;
   },
 
-  filtered() {
+  listLimit: 60,
+  matchTasks() {
     const today = App.todayStr();
-    if (this.calSelected) return this.current.filter((t) => t.dueDate === this.calSelected)
-      .sort((a, b) => String(a.dueDate || '').localeCompare(String(b.dueDate || '')));
-    return this.current
-      .filter((t) => {
-        switch (this.filter) {
-          case 'today': return t.dueDate === today || (t.status !== 'done' && (!t.dueDate || t.dueDate <= today));
-          case 'overdue': return t.dueDate && t.dueDate < today && t.status !== 'done';
-          case 'high': return t.priority === 'high' && t.status !== 'done';
-          case 'done': return t.status === 'done';
-          default: return true;
-        }
-      })
-      .sort((a, b) => {
-        const order = { todo: 0, doing: 1, done: 2 };
-        if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
-        const pr = { high: 0, medium: 1, low: 2 };
-        if (pr[a.priority] !== pr[b.priority]) return pr[a.priority] - pr[b.priority];
-        return (a.dueDate || '9999') < (b.dueDate || '9999') ? -1 : 1;
-      });
+    const query = App.el('taskSearch').value.trim().toLocaleLowerCase();
+    const projects = query ? new Map((App.state.projectChoices || []).map(item=>[item.taskId,item.name])) : null;
+    return this.current.filter(t => {
+      if (query && ![t.title, t.note, t.dueDate, projects.get(t.projectId)].some(v=>String(v||'').toLocaleLowerCase().includes(query))) return false;
+      switch(this.filter) {
+        case 'today': return t.dueDate === today || (t.status !== 'done' && t.startDate && t.startDate <= today && (!t.dueDate || t.dueDate >= today));
+        case 'overdue': return t.dueDate && t.dueDate < today && t.status !== 'done';
+        case 'high': return t.priority === 'high' && t.status !== 'done';
+        case 'done': return t.status === 'done';
+        default: return true;
+      }
+    });
+  },
+  filtered() {
+    const order = { todo:0, doing:1, done:2 };
+    const priority = { high:0, medium:1, low:2 };
+    return this.matchTasks().filter(t=>!this.calSelected || t.dueDate === this.calSelected).sort((a,b) =>
+      (order[a.status]??0) - (order[b.status]??0) ||
+      (priority[a.priority]??1) - (priority[b.priority]??1) ||
+      String(a.dueDate||'9999').localeCompare(String(b.dueDate||'9999')));
+  },
+
+  goToDate(date) {
+    this.calAnchor = date;
+    this.calSelected = null;
+    this.filter = 'all';
+    this.listLimit = 60;
+    App.el('taskSearch').value = '';
+    document.querySelectorAll('#taskFilter .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.f === 'all'));
+    this.view = 'day';
+    this.renderCalendar();
+    this.renderList();
+    document.querySelector('.main').scrollTop = 0;
   },
 
   renderList() {
     const list = document.getElementById('taskList');
     const items = this.filtered();
+    App.el('taskMatchCount').textContent = `${items.length} 项${this.calSelected ? ' · '+this.calSelected : ''}`;
     const today = App.todayStr();
     if (items.length === 0) {
       list.innerHTML = this.calSelected
         ? `<div class="empty-tip">${App.esc(this.calSelected)} 暂无任务，可在月视图里点其他日期，或点「清除日期筛选」</div>`
-        : `<div class="empty-tip">暂无任务，试试用「AI 添加」或新建任务</div>`;
+        : (this.current.length ? '<div class="empty-tip">没有符合条件的任务，可清除搜索或切换筛选。</div>' : '<div class="empty-tip">还没有任务，可以新建一项。</div>');
       return;
     }
-    list.innerHTML = items.map((t) => {
+    list.innerHTML = items.slice(0,this.listLimit).map((t) => {
       const pName = App.projectName(t.projectId);
       const overdue = t.dueDate && t.dueDate < today && t.status !== 'done';
       const rarity = { high: 6, medium: 4, low: 2 }[t.priority] || 2;
@@ -186,13 +205,13 @@ const Tasks = {
         </ul>` : '';
       return `
       <div class="task-item priority-${t.priority} ${t.status === 'done' ? 'done' : ''}" data-id="${t.id}">
-        <div class="t-check" data-act="toggle" title="标记完成">✓</div>
+        <button type="button" class="t-check" data-act="toggle" title="${t.status==='todo'?'开始进行':t.status==='doing'?'标记完成':'恢复待办'}" aria-label="切换状态 ${App.esc(t.title)}">✓</button>
         <div class="t-main">
           <div class="t-title">${App.esc(t.title)}</div>
           <div class="t-meta">
             <span class="tag ${t.priority}">${App.priorityLabel(t.priority)}优先级</span>
             ${t.dueDate ? `<span class="tag ${overdue ? 'overdue' : ''}">${overdue ? '已逾期 · ' : '截止 '}${App.fmtDate(t.dueDate)}</span>` : ''}
-            ${pName ? `<span class="tag project">项目 · ${App.esc(pName)}</span>` : ''}
+            ${pName ? `<button type="button" class="tag project flow-project-task" data-act="project" title="查看所属科研条目">${App.esc(pName)} ↗</button>` : ''}
             <span class="tag status">${t.status === 'todo' ? '待办' : t.status === 'doing' ? '进行中' : '已完成'}</span>
           </div>
           ${t.note ? `<div class="t-note muted">${App.esc(t.note)}</div>` : ''}
@@ -205,33 +224,43 @@ const Tasks = {
           <button class="icon-btn" data-act="del" title="删除">删除</button>
         </div>
       </div>`;
-    }).join('');
+    }).join('') + (items.length > this.listLimit
+      ? `<button class="btn" id="showMoreTasks" type="button">继续显示 · 还有 ${items.length-this.listLimit} 项</button>` : '');
   },
 
   async toggle(id) {
-    const t = this.current.find((x) => x.id === id);
-    if (!t) return;
-    if (t.status === 'done') {
-      await window.api.store.update('tasks', id, { status: 'todo', completedAt: null });
-    } else {
-      const next = t.status === 'todo' ? 'doing' : 'done';
-      await window.api.store.update('tasks', id, {
-        status: next,
-        completedAt: next === 'done' ? new Date().toISOString() : null
-      });
-      if (next === 'done') {
-        await window.api.store.create('activity', { date: App.todayStr(), taskId: id, action: '完成', content: `完成任务：${t.title}` });
+    this.busyTasks ||= new Set();
+    const task = this.current.find(t => t.id===id);
+    if (!task || this.busyTasks.has(id)) return;
+    this.busyTasks.add(id);
+    try {
+      const next = task.status==='done' ? 'todo' : task.status==='todo' ? 'doing' : 'done';
+      const today = App.todayStr();
+      const clearFocus = task.status==='done' && task.focusDate===today &&
+        this.current.filter(t=>t.status!=='done' && t.focusDate===today).length>=3;
+      const saved = await window.api.store.update('tasks', id, {
+        status:next, completedAt:next==='done' ? new Date().toISOString() : null,
+        statusBeforeDone:next==='done' ? task.status : null,
+        ...(clearFocus ? {focusDate:null} : {})
+      }, {status:task.status,focusDate:task.focusDate});
+      if (!saved) App.toast('这个任务已被删除，已刷新待办。');
+      else if (next==='done') {
+        try { await window.api.store.create('activity', { date:today, taskId:id, action:'完成', content:`完成任务：${saved.title}` }); }
+        catch { App.toast('任务已完成，活动记录写入失败。','error'); }
       }
-    }
-    if (App.state.activePage === 'projects') await Projects.render();
-    else this.render();
-    window.Board && window.Board.invalidate();
+    } catch (error) { App.toast(error.message,'error'); }
+    finally { this.busyTasks.delete(id); }
+    window.Board?.invalidate();
+    if (App.state.activePage==='projects') await Projects.render();
+    else if (App.state.activePage==='tasks') await this.render();
   },
 
-  renderProjectsSelect() {
+  renderProjectsSelect(selected) {
     const sel = document.getElementById('tmProject');
     const items = App.state.projectChoices || [];
     sel.innerHTML = `<option value="">无</option>` + items.map((item) => `<option value="${App.esc(item.taskId)}">${App.esc(item.name)}${item.archived ? '（已归档）' : ''}</option>`).join('');
+    if (selected && !items.some(item=>item.taskId===selected)) sel.add(new Option('原项目暂不可用（保留关联）',selected));
+    sel.value=selected || '';
   },
 
   renderMilestoneSelect(projectId, selected) {
@@ -240,8 +269,9 @@ const Tasks = {
     const steps = project?.milestones || [];
     select.innerHTML = '<option value="">无</option>' +
       steps.map((step) => `<option value="${App.esc(step.id)}">${App.esc(step.name)}</option>`).join('');
-    select.value = steps.some((step) => step.id === selected) ? selected : '';
-    select.disabled = steps.length === 0;
+    if (selected && !steps.some(step=>step.id===selected)) select.add(new Option('原里程碑暂不可用（保留关联）',selected));
+    select.value = selected || '';
+    select.disabled = steps.length === 0 && !selected;
   },
 
   async split(id) {
@@ -384,8 +414,10 @@ const Tasks = {
     } else if (this.view === 'day') {
       this.calAnchor = tcvAddDays(this.calAnchor, delta);
     }
+    this.calSelected = null;
     if (this.calAnchor) tcvWritePref(TCV_PREF_ANCHOR, this.calAnchor);
     this.renderCalendar();
+    this.renderList();
   },
 
   calToday() {
@@ -409,7 +441,8 @@ const Tasks = {
     const { undated } = this.byDateMap();
     this.updateSwitch();
     this.updateNav(this.viewMetaText(undated));
-    this.renderMonthGrid();
+    if (this.view === 'month') this.renderMonthGrid();
+    else App.el('tcGrid').replaceChildren();
     if (this.viewBody) {
       if (this.view === 'gantt') this.viewBody.innerHTML = this.renderGantt();
       else if (this.view === 'week') this.viewBody.innerHTML = this.renderWeek();
@@ -431,9 +464,9 @@ const Tasks = {
 
   /* ---------- 新增：视图基础设施 ---------- */
   byDateMap() {
-    const map = {};
+    const map = Object.create(null);
     let undated = 0;
-    this.current.forEach((t) => {
+    this.matchTasks().forEach((t) => {
       if (!t.dueDate) { undated += 1; return; }
       (map[t.dueDate] = map[t.dueDate] || []).push(t);
     });
@@ -652,7 +685,8 @@ const Tasks = {
     const offset = (new Date(y, m, 1).getDay() + 6) % 7; // 周一开头
     const { map } = this.byDateMap();
     const cells = [];
-    for (let i = 0; i < 42; i++) {
+    const cellCount = Math.ceil((offset + tcvDaysInMonth(y,m)) / 7) * 7;
+    for (let i = 0; i < cellCount; i++) {
       const cellDate = new Date(y, m, i - offset + 1);
       const key = this.calDateStr(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
       const inMonth = cellDate.getMonth() === m;
@@ -694,7 +728,7 @@ const Tasks = {
   },
 
   undatedSection() {
-    const undated = this.current.filter((t) => !t.dueDate);
+    const undated = this.matchTasks().filter((t) => !t.dueDate);
     const body = undated.length
       ? `<div class="tcv-undated-body">${undated.map((t) => this.taskCardHtml(t, true)).join('')}</div>`
       : '<div class="tcv-empty">全部任务均已设置截止日期</div>';
@@ -739,7 +773,7 @@ const Tasks = {
   renderDay() {
     const anchor = this.calAnchor;
     const todayStr = App.todayStr();
-    const onDay = this.current.filter((t) => t.dueDate === anchor);
+    const onDay = this.matchTasks().filter((t) => t.dueDate === anchor);
     const stateOf = (t) => tcvState(t, todayStr);
     const groups = [
       { key: 'overdue', label: '已逾期', hint: '截止日已过且尚未完成', tasks: onDay.filter((t) => stateOf(t) === 'overdue') },
@@ -747,7 +781,7 @@ const Tasks = {
       { key: 'todo', label: '待办', hint: '', tasks: onDay.filter((t) => stateOf(t) === 'todo') },
       { key: 'done', label: '已完成', hint: '', tasks: onDay.filter((t) => t.status === 'done') }
     ];
-    const otherOverdue = this.current.filter((t) => t.dueDate && t.dueDate !== anchor && t.status !== 'done' && t.dueDate < todayStr);
+    const otherOverdue = this.matchTasks().filter((t) => t.dueDate && t.dueDate !== anchor && t.status !== 'done' && t.dueDate < todayStr);
     const doneCount = onDay.filter((t) => t.status === 'done').length;
     const groupHtml = (g, extra) => `
       <section class="tcv-group tcv-g-${g.key} ${extra || ''}">
@@ -837,9 +871,9 @@ const Tasks = {
     }
     const todayIdx = diffDays(startKey, todayStr);
 
-    const allDated = this.current.filter((t) => t.dueDate || t.startDate);
+    const allDated = this.matchTasks().filter((t) => t.dueDate || t.startDate);
     const visible = allDated
-      .filter((t) => this.ganttShowDone || t.status !== 'done')
+      .filter((t) => this.ganttShowDone || this.filter==='done' || t.status !== 'done')
       .sort((a, b) => {
         const da = a.status === 'done' ? 1 : 0;
         const db = b.status === 'done' ? 1 : 0;
@@ -1004,7 +1038,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('naturalAddBtn').addEventListener('click', () => Tasks.naturalAdd());
   document.getElementById('naturalTaskInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); Tasks.naturalAdd(); }
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode!==229) { e.preventDefault(); Tasks.naturalAdd(); }
   });
 
   /* 任务日历导航 */
@@ -1024,17 +1058,33 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cell) Tasks.calSelect(cell.dataset.date);
   });
 
+  const search = App.el('taskSearch');
+  let searchTimer;
+  search.addEventListener('input', event => {
+    clearTimeout(searchTimer);
+    if (event.isComposing) return;
+    searchTimer = setTimeout(() => {
+      Tasks.listLimit = 60;
+      Tasks.calSelected = null;
+      Tasks.renderList();
+      Tasks.renderCalendar();
+    }, 120);
+  });
+  search.addEventListener('compositionend',()=>search.dispatchEvent(new Event('input')));
   document.getElementById('taskFilter').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn');
     if (!btn) return;
     document.querySelectorAll('#taskFilter .seg-btn').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     Tasks.filter = btn.dataset.f;
+    Tasks.calSelected = null;
+    Tasks.listLimit = 60;
     Tasks.renderList();
     Tasks.renderCalendar(); // 让标题小字中的「当前筛选」与列表视图摘要同步
   });
 
   document.getElementById('taskList').addEventListener('click', async (e) => {
+    if (e.target.closest('#showMoreTasks')) { Tasks.listLimit += 60; Tasks.renderList(); return; }
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
     const item = e.target.closest('.task-item');
@@ -1043,14 +1093,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (act === 'toggle') await Tasks.toggle(id);
     else if (act === 'split') await Tasks.split(id);
     else if (act === 'focus') Time.forTask(Tasks.current.find((task) => task.id === id));
+    else if (act === 'project') {
+      const task=Tasks.current.find(t=>t.id===id);
+      const project=App.state.projectChoices?.find(row=>row.taskId===task?.projectId);
+      if (project) await App.openProject(project.key).catch(error=>App.toast(error.message,'error'));
+      else App.toast('所属条目已不可用，请在待办中重新选择。','error');
+    }
     else if (act === 'edit') openTaskEditor(id);
     else if (act === 'del') {
-      if (confirm('确定删除该任务？')) {
-        await window.api.store.remove('tasks', id);
-        App.toast('已删除', 'ok');
-        Tasks.render();
-        window.Board && window.Board.invalidate();
-      }
+      Tasks.busyTasks ||= new Set();
+      const task = Tasks.current.find(row=>row.id===id);
+      if (!task || Tasks.busyTasks.has(id) || !confirm(`将待办「${task.title}」移入回收站？可在回收站恢复。`)) return;
+      Tasks.busyTasks.add(id);
+      try {
+        const moved=await window.api.store.remove('tasks',id,{updatedAt:task.updatedAt});
+        if (!moved) throw new Error('这项待办已不存在。');
+        App.toast('待办已移入回收站','ok');
+        window.Board?.invalidate();
+      } catch (error) { App.toast(error.message,'error'); }
+      finally { Tasks.busyTasks.delete(id); }
+      if (App.state.activePage==='tasks') await Tasks.render();
     }
   });
 
@@ -1082,7 +1144,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* 任务弹窗 */
   document.getElementById('tmCancel').addEventListener('click', () => Modal.close('taskModal'));
-  document.getElementById('tmProject').addEventListener('change', (event) => Tasks.renderMilestoneSelect(event.target.value));
+  document.getElementById('tmProject').addEventListener('change', (event) => {
+    const project=event.target.value;
+    Tasks.renderMilestoneSelect(project,project===original?.projectId?original.milestoneId:null);
+  });
+  const fields = {title:'tmTitle',priority:'tmPriority',startDate:'tmStart',dueDate:'tmDue',remindAt:'tmRemind',projectId:'tmProject',milestoneId:'tmMilestone',note:'tmNote'};
+  const names = {title:'标题',priority:'优先级',startDate:'开始日期',dueDate:'截止日期',remindAt:'提醒时间',projectId:'所属项目',milestoneId:'里程碑',note:'备注'};
+  const readForm = () => Object.fromEntries(Object.entries(fields).map(([key,id]) => [key, App.el(id)?.value || '']));
+  let original, initial, conflict;
+  const resetConflict = () => {
+    conflict = null;
+    App.el('tmConflict').hidden = true;
+    App.el('tmSave').disabled = false;
+  };
+  function resolveConflict(keep) {
+    if (!conflict) return;
+    const {latest, keys} = conflict;
+    if (!latest) {
+      if (keep) {
+        App.el('taskModal').dataset.editingId = '';
+        App.el('taskModalTitle').textContent = '另存为新任务';
+      } else Modal.close('taskModal');
+    } else {
+      for (const key of Object.keys(fields)) {
+        const el = App.el(fields[key]);
+        const unchanged = (el.value||'') === initial[key];
+        if (unchanged || (!keep && keys.includes(key))) {
+          if (key === 'projectId') {
+            Tasks.renderProjectsSelect(latest.projectId);
+            Tasks.renderMilestoneSelect(latest.projectId,latest.milestoneId);
+          }
+          el.value = latest[key] || (key==='priority'?'medium':'');
+          initial[key] = el.value;
+        }
+      }
+      original = latest;
+      App.toast('已更新表单，请核对后保存。');
+    }
+    resetConflict();
+  }
+  App.el('tmUseRemote').onclick = () => resolveConflict(false);
+  App.el('tmKeepMine').onclick = () => resolveConflict(true);
   document.getElementById('tmSave').addEventListener('click', async () => {
     const title = document.getElementById('tmTitle').value.trim();
     if (!title) { App.toast('请填写任务标题', 'error'); return; }
@@ -1103,21 +1205,61 @@ document.addEventListener('DOMContentLoaded', () => {
       milestoneId: document.getElementById('tmMilestone').value || null,
       note: document.getElementById('tmNote').value.trim()
     };
-    if (id) {
-      await window.api.store.update('tasks', id, payload);
-      App.toast('任务已更新', 'ok');
-    } else {
-      await window.api.store.create('tasks', { ...payload, status: 'todo', completedAt: null, aiSplit: null });
-      await window.api.store.create('activity', { date: App.todayStr(), action: '创建', content: `创建任务：${payload.title}` });
-      App.toast('任务已创建', 'ok');
+    const save = App.el('tmSave'), cancel = App.el('tmCancel');
+    if (save.disabled) return;
+    save.disabled = cancel.disabled = true;
+    try {
+      if (id) {
+        // 比较原稿、表单和最新记录。独立字段可以合并，同一字段发生冲突时留给用户选择。
+        const latest = (await window.api.store.list('tasks')).find(item=>item.id===id);
+        const form = readForm();
+        const dirty = Object.keys(fields).filter(k=>form[k]!==initial[k]);
+        const keys = latest ? dirty.filter(k=>(latest[k]??null)!==(original[k]??null) && (payload[k]??null)!==(latest[k]??null)) : [];
+        if (!latest || keys.length) {
+          conflict = {latest,keys};
+          const panel=App.el('tmConflict');
+          panel.hidden=false;
+          panel.querySelector('strong').textContent=latest?'同一字段已在其他地方修改':'这项任务已被删除';
+          App.el('tmConflictText').textContent=latest ? keys.map(k=>names[k]+'的最新内容为「'+(latest[k]||'空')+'」').join('\n') : '可以保留表单内容，另存为一项新任务。';
+          App.el('tmUseRemote').textContent=latest?'采用最新内容':'关闭表单';
+          App.el('tmKeepMine').textContent=latest?'保留我的修改':'另存为新任务';
+          panel.scrollIntoView({block:'nearest'});
+          return;
+        }
+        const patch = Object.fromEntries(dirty.map(k=>[k,payload[k]]));
+        const merged = {...latest,...patch};
+        if (merged.startDate && merged.dueDate && merged.startDate>merged.dueDate) {
+          App.toast('同步后的起止日期发生冲突，请核对日期。','error');
+          return;
+        }
+        const expected = Object.fromEntries(Object.keys(fields).map(k=>[k,latest[k]??null]));
+        if (dirty.length && !await window.api.store.update('tasks',id,patch,expected)) throw new Error('任务刚被删除，请再次保存以保留为新任务。');
+        App.toast(dirty.length?'任务已更新':'没有修改任务', 'ok');
+      } else {
+        const task = await window.api.store.create('tasks', { ...payload, status:'todo', completedAt:null, aiSplit:null });
+        try {
+          await window.api.store.create('activity',{date:App.todayStr(),taskId:task.id,action:'创建',content:`创建任务：${payload.title}`});
+          App.toast('任务已创建','ok');
+        } catch { App.toast('任务已创建，但写入活动记录失败。','error'); }
+      }
+      Modal.close('taskModal');
+      if (App.state.activePage === 'projects') await Projects.render();
+      else if (App.state.activePage === 'board' && window.Board) await Board.render();
+      else await Tasks.render();
+      window.Board?.invalidate();
+    } catch (e) {
+      App.toast(e.message || '保存失败，表单内容仍然保留。','error',4800);
+    } finally {
+      cancel.disabled = false;
+      save.disabled = !!conflict;
     }
-    Modal.close('taskModal');
-    if (App.state.activePage === 'projects') await Projects.render();
-    else if (App.state.activePage === 'board' && window.Board) await Board.render();
-    else Tasks.render();
-    window.Board && window.Board.invalidate();
   });
 
+  App.el('taskModal').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); App.el('tmSave').click(); }
+    if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); App.el('tmCancel').click(); }
+  });
+  App.el('tmSave').title = '保存  Ctrl+Enter';
   function openTaskEditor(id, draft = {}) {
     const t = id ? Tasks.current.find((x) => x.id === id) : draft;
     if (!t) {
@@ -1131,9 +1273,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('tmStart')) document.getElementById('tmStart').value = t.startDate || '';
     document.getElementById('tmDue').value = t.dueDate || '';
     document.getElementById('tmRemind').value = t.remindAt || '';
-    document.getElementById('tmProject').value = t.projectId || '';
+    Tasks.renderProjectsSelect(t.projectId);
     Tasks.renderMilestoneSelect(t.projectId, t.milestoneId);
     document.getElementById('tmNote').value = t.note || '';
+    original = { ...t };
+    initial = readForm();
+    resetConflict();
     Modal.open('taskModal');
     document.getElementById('tmTitle').focus();
   }

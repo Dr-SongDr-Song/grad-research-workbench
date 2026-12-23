@@ -495,13 +495,18 @@
       income: { amount: income.amount, matter: el('fmIncomeMatter').value.trim() },
       overspending: { amount: overspend.amount, matter: el('fmOverspendMatter').value.trim() },
       revision: Date.now(),
-      operationId: crypto.randomUUID(),
+      operationId: rawDaily.get(editingId)?.operationId || crypto.randomUUID(),
       updatedAt: new Date().toISOString(),
     };
     const button = el('fmSave');
     button.disabled = true;
     try {
-      if (editingId) await window.api.store.update('dailyFinances', editingId, record);
+      if (editingId) {
+        const old = rawDaily.get(editingId);
+        const savedRecord = old && await window.api.store.update('dailyFinances',editingId,record,
+          {revision:old.revision ?? null, updatedAt:old.updatedAt ?? null});
+        if (!savedRecord) throw new Error('记录已删除，表单内容已保留。');
+      }
       else await window.api.store.create('dailyFinances', record);
       const created = !editingId;
       editingId = null;
@@ -531,13 +536,13 @@
     if (!editingId) return;
     const record = rawDaily.get(editingId);
     const label = record ? `${record.date} 这一笔` : '这条记录';
-    if (!confirm(`删除${label}？删除后手机端也会同步消失。`)) return;
+    if (!confirm(`将${label}移入回收站？手机端也会同步移除。`)) return;
     try {
-      await window.api.store.remove('dailyFinances', editingId);
+      if(!record||!await window.api.store.remove('dailyFinances', editingId,{updatedAt:record.updatedAt??null,revision:record.revision??null}))throw new Error('请刷新后核对记录。');
       editingId = null;
       Modal.close('financeModal');
       await render();
-      App.toast('已删除', 'ok');
+      App.toast('已移入回收站', 'ok');
     } catch (error) {
       App.toast('删除失败：' + error.message, 'error');
     }

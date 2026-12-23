@@ -10,7 +10,7 @@
   if (window.api && window.api.store) return;
 
   const STORAGE_KEY = 'research-workbench.browser-preview.v2';
-  const DOMAINS = ['tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'submissions', 'graduation'];
+  const DOMAINS = ['recycleBin', 'workspaceState', 'figurePlots', 'figureLayouts', 'originStyles', 'experiments', 'revisions', 'tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'submissions', 'graduation', 'dailyFinances', 'monthlyFinances'];
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const iso = () => new Date().toISOString();
   const day = (offset = 0) => {
@@ -24,27 +24,12 @@
   function seedData() {
     const now = iso();
     return {
-      tasks: [
-        { id: 'preview-task-1', createdAt: now, title: '整理本周实验数据并完成误差分析', priority: 'high', dueDate: day(0), status: 'doing', note: '核对异常值与重复实验', projectId: null, aiSplit: ['清洗原始数据', '绘制误差分布', '记录异常点解释'] },
-        { id: 'preview-task-2', createdAt: now, title: '阅读具身智能方向最新综述', priority: 'medium', dueDate: day(0), status: 'todo', note: '', projectId: null, aiSplit: null },
-        { id: 'preview-task-3', createdAt: now, title: '更新论文方法章节结构', priority: 'high', dueDate: day(1), status: 'todo', note: '补充消融实验说明', projectId: null, aiSplit: null },
-        { id: 'preview-task-4', createdAt: now, title: '课题组周会汇报材料', priority: 'medium', dueDate: day(-1), status: 'todo', note: '', projectId: null, aiSplit: null },
-        { id: 'preview-task-5', createdAt: now, title: '完成仿真环境参数校准', priority: 'low', dueDate: day(-1), status: 'done', completedAt: now, note: '', projectId: null, aiSplit: null }
-      ],
+      tasks: [],
       projects: [],
-      literature: [
-        { id: 'preview-lit-1', createdAt: now, title: 'Embodied Intelligence: A Survey', authors: 'Research Group', venue: 'IEEE Review', year: '2026', doi: '', tags: '具身智能, 综述', abstract: '本文系统梳理具身智能的任务范式、学习方法与评测体系。', summary: '## 一句话概述\n\n系统整理具身智能研究中的感知、决策与行动闭环。' },
-        { id: 'preview-lit-2', createdAt: now, title: 'Learning Generalizable Robot Policies', authors: 'Chen et al.', venue: 'Robotics Letters', year: '2025', doi: '', tags: '机器人, 策略学习', abstract: '研究面向跨场景泛化的机器人策略学习方法。', summary: '' }
-      ],
-      inspirations: [
-        { id: 'preview-idea-1', createdAt: now, title: '把实验日志做成可视化时间线', content: '用节点强弱表现每次实验的关键变化，让失败记录也能成为下一轮设计的线索。', tags: ['研究', '可视化'], mood: 'research' },
-        { id: 'preview-idea-2', createdAt: now, title: '工业终端式选题卡片', content: '选题不只显示标题，还显示证据强度、制作成本和预计传播场景。', tags: ['内容', 'UI'], mood: 'visual' }
-      ],
+      literature: [],
+      inspirations: [],
       reports: [],
-      githubSubs: [
-        { id: 'preview-gh-1', createdAt: now, type: 'keyword', keyword: 'robotics' },
-        { id: 'preview-gh-2', createdAt: now, type: 'repo', keyword: 'langchain-ai/langchain', fullName: 'langchain-ai/langchain', description: 'Build context-aware reasoning applications', starCount: 98765, forks: 15432, language: 'Python', url: 'https://github.com/langchain-ai/langchain', pushedAt: new Date().toISOString() }
-      ],
+      githubSubs: [],
       agentTasks: [],
       timeLogs: [],
       dailyPlans: [],
@@ -54,9 +39,7 @@
       fitnessLogs: [],
       assistantSessions: [],
       assistantMessages: [],
-      litCollections: [
-        { id: 'preview-col-1', createdAt: now, name: '深度学习', parentId: null, order: 0, source: 'user', zoteroKey: null, readOnly: false }
-      ],
+      litCollections: [],
       litRelations: [],
       achievements: [],
       pmProjects: [],
@@ -92,9 +75,16 @@
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   const listRef = (domain) => {
     if (!DOMAINS.includes(domain)) throw new Error(`未知数据域: ${domain}`);
-    return db[domain];
+    return db[domain] ||= [];
   };
 
+  const bin=window.RecycleCore.create({
+    read:listRef, uuid:newId, commit(changes){
+      const next={...db,...changes};
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+      db=next;
+    }
+  });
   const store = {
     async list(domain) { return clone(listRef(domain)); },
     async create(domain, record) {
@@ -103,21 +93,25 @@
       save();
       return clone(item);
     },
-    async update(domain, id, patch) {
+    async update(domain, id, patch, expected) {
       const items = listRef(domain);
       const index = items.findIndex((item) => item.id === id);
       if (index < 0) return null;
+      if (expected && Object.keys(expected).some(key => (items[index][key] ?? null) !== (expected[key] ?? null))) {
+        throw new Error('这条记录刚刚发生变化，请核对最新内容后再保存。');
+      }
       items[index] = { ...items[index], ...clone(patch), updatedAt: iso() };
       save();
       return clone(items[index]);
     },
-    async remove(domain, id) {
-      const items = listRef(domain);
-      const index = items.findIndex((item) => item.id === id);
-      if (index < 0) return false;
-      items.splice(index, 1);
+    async remove(domain,id,expected){return bin.remove(domain,id,expected);},
+    async importZotero(input) {
+      await App.loadScript('js/zotero-import.js');
+      const plan = window.planZotero(db.literature, db.litCollections, input, newId);
+      db.literature = plan.rows;
+      db.litCollections = plan.folders;
       save();
-      return true;
+      return clone(plan.counts);
     },
     async batchCreate(domain, records) {
       const created = (records || []).map((r) => {
@@ -474,6 +468,11 @@
       openTasks: async () => ({ ok: true }),
       onMessage: () => {},
       onOpenTasks: () => {}
+    },
+    bin:{
+      async list(opts){return clone(bin.list(opts));},
+      async restore(id){return clone(bin.restore(id));},
+      async move(spec){return clone(bin.move(clone(spec)));}
     },
     store,
     pm: {

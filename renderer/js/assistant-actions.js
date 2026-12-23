@@ -905,7 +905,8 @@ ${doc}`;
     if (!target) return `没有找到${p.matchTitle ? `「${App.esc(p.matchTitle)}」` : p.matchTime ? `${p.matchTime} 的` : ''}计划项，请确认后重试。`;
     const before = { ...target };
     if (p.action === 'delete') {
-      plan.items = plan.items.filter((i) => i.id !== target.id);
+      if(plan.items.length>1)await window.api.bin.move({domain:'dailyPlans',kind:'item',record:plan,field:'items',index:plan.items.indexOf(target)});
+      else await window.api.store.remove('dailyPlans',plan.id,{updatedAt:plan.updatedAt??null});
     } else {
       const idx = plan.items.findIndex((i) => i.id === target.id);
       if (p.newStart) plan.items[idx].startTime = p.newStart;
@@ -913,10 +914,10 @@ ${doc}`;
       if (p.newTitle) plan.items[idx].title = p.newTitle;
       if (p.newType) plan.items[idx].type = p.newType;
       if (p.newDone !== undefined) plan.items[idx].done = p.newDone;
+      await window.api.store.update('dailyPlans', plan.id, { items: plan.items });
     }
-    await window.api.store.update('dailyPlans', plan.id, { items: plan.items });
     if (window.DailyPlan) { window.DailyPlan.state.date = p.date; await window.DailyPlan.render(); }
-    if (p.action === 'delete') return `**已删除计划项**：${App.esc(before.title)}（${formatDate(p.date)} ${before.startTime}）`;
+    if (p.action === 'delete') return `**计划项已移入回收站**　${App.esc(before.title)}（${formatDate(p.date)} ${before.startTime}）`;
     const after = plan.items.find((i) => i.id === before.id) || before;
     return `**已修改计划项**：${App.esc(after.title)}（${formatDate(p.date)}）\n- 时间：${after.startTime}–${after.endTime}${p.newDone !== undefined ? `\n- 状态：${p.newDone ? '✅ 已完成' : '☐ 待完成'}` : ''}\n\n已同步到「每日计划」页。`;
   },

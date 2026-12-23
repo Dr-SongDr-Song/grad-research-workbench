@@ -158,7 +158,7 @@ let chartMeta=null;
 let hoverPoint=null;
 let histBars=[];
 
-const isPageVisible=()=>root.classList.contains('active');
+const isPageVisible=()=>!document.hidden && root.classList.contains('active');
 
 const rows=s=>s.trim().split('\n').filter(l=>/^\d{10},\d*,\d*\r?$/.test(l)).map(l=>{
  const [t,c,g]=l.trim().split(','),x=c?c/1000:NaN,y=g?g/1000:NaN;
@@ -505,20 +505,19 @@ async function updateHistory(){
  </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;color:#6b8291;padding:18px">暂无历史记录</td></tr>';
 }
 
-async function update(){
+async function refreshPanel(){
  const now=today();
  day.max=now;
  if(!day.value)day.value=now;
- const last=rows(await powerLog.read(now,false)).pop();
+ if(activeTab==='hist'){await updateHistory();return;}
+ const date=day.value||now, list=rows(await powerLog.read(date,true));
+ const last=date===now?list.at(-1):null;
  const live=last && Date.now()/1000-last[0]<20;
  if(badge){
   badge.textContent=live?`${Number.isFinite(last[1])?Math.round(last[1]):'—'}W·${Number.isFinite(last[2])?Math.round(last[2]):'—'}W`:'POWER';
  }
- if(!isPageVisible())return;
- if(activeTab==='hist'){await updateHistory();return;}
-
- const date=day.value||now, list=rows(await powerLog.read(date,true));
- if(date!==day.value)return;
+ if(!isPageVisible() || activeTab!=='day')return;
+ if(date!==day.value || !isPageVisible() || activeTab!=='day')return;
  currentList=list;
  const end=list.at(-1),active=date===now;
  q('#pState').textContent=end?(active?(live?'实时采集中 · 每 5 秒更新':'采集中断 · 最后记录'):'历史记录 · 最后记录')+' '+new Date(end[0]*1000).toLocaleTimeString():'当天暂无记录';
@@ -657,7 +656,31 @@ q('#pHistBody').onclick=e=>{
 
 day.onchange=()=>{hoverPoint=null;update();};
 
-window.PowerMonitor={render:()=>requestAnimationFrame(()=>update())};
-update();
-setInterval(update,5000);
+let updateTimer, running=false, queued=false, lastToday='';
+async function update(force=true) {
+ clearTimeout(updateTimer);
+ if(!isPageVisible())return;
+ if(!window.powerLog){
+  q('#pState').textContent='请在桌面版查看本机监控记录。';
+  return;
+ }
+ if(running){queued=true;return;}
+ running=true;
+ try{
+  const now=today();
+  if(day.value===lastToday)day.value=now;
+  lastToday=now;
+  await refreshPanel(force);
+ }catch{
+  q('#pState').textContent='监控记录暂不可用，请稍后重试。';
+ }finally{
+  running=false;
+  const again=queued;
+  queued=false;
+  if(isPageVisible())updateTimer=setTimeout(()=>update(again),again?0:5000);
+ }
+}
+document.addEventListener('workbench:page',()=>clearTimeout(updateTimer));
+document.addEventListener('visibilitychange',()=>{ clearTimeout(updateTimer); if(isPageVisible())update(true); });
+window.PowerMonitor={render:()=>update(true)};
 })();

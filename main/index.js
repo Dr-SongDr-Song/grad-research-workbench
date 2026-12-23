@@ -13,6 +13,7 @@ const siteSync = require('./site-sync');
 const siteView = require('./site-view');
 const workbenchSync = require('./workbench-sync');
 const galleryService = require('./gallery-service');
+const realspaceService = require('./realspace-service');
 
 let mainWindow = null;
 let isQuitting = false;
@@ -184,12 +185,19 @@ function createWindow() {
   return mainWindow;
 }
 
+let backupService;
 if (gotLock) {
   app.whenReady().then(() => {
     // 去掉 Electron 自带的英文默认菜单栏（File / Edit / View / Window / Help）。
     // macOS 的菜单栏属于系统顶部，保留；Windows / Linux 隐藏后窗口更干净。
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
-    registerIpc();
+    const backup = require('./auto-backup').createAutoBackup({
+      app,store,onError(message) {
+        if(mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('backup:warning',message);
+      }
+    });
+    registerIpc(backup);
+    backupService=backup;
     workbenchSync.start().catch(() => {});
     createWindow();
     // 若设置开启桌面宠物 → 恢复系统级悬浮球（独立于主窗口）
@@ -197,7 +205,7 @@ if (gotLock) {
       const st = store.getSettings();
       if (st.petEnabled) petWindow.createPetWindow();
       // 开机自启动：每次启动按设置重新应用登录项，避免系统侧状态漂移
-      setLoginItem(st.autoLaunch === true);
+      if (st.autoLaunch === true) setLoginItem(true);
     } catch (e) { console.error('[pet] 恢复桌面宠物失败:', e); /* 恢复失败不影响启动 */ }
 
     // 陪伴式提醒：常驻主进程，由桌面宠物气泡承载展示与交互
@@ -206,6 +214,8 @@ if (gotLock) {
     // Phone agenda edits run inside the main process and share the existing store.
     try { require('./agenda-bridge').start(); }
     catch (error) { console.error('[agenda-bridge] 启动失败:', error.message); }
+
+    backup.start();
 
     // 内嵌「我的主页」的白名单：webview 只在指定站点内导航。
     // 主窗口本身的 will-navigate 白名单不受影响（仍是只允许 file:// 入口页）。
@@ -217,10 +227,10 @@ if (gotLock) {
       const allowed = (target) => {
         try {
           const origin = new URL(String(target)).origin;
-          const allowedOrigins = new Set(['https://song-research-homepage.app.workbuddy.host']);
+          const allowedOrigins = new Set();
           try {
             const cfgUrl = siteSync.getConfig && siteSync.getConfig().url;
-            if (cfgUrl) allowedOrigins.add(new URL(String(cfgUrl)).origin);
+            if (cfgUrl && new URL(String(cfgUrl)).protocol === 'https:') allowedOrigins.add(new URL(String(cfgUrl)).origin);
           } catch (e) { /* 忽略无效自定义地址 */ }
           return allowedOrigins.has(origin);
         } catch (e) { return false; }
@@ -263,11 +273,12 @@ if (gotLock) {
     reminder.stop();
     siteSync.stopAuto();
     galleryService.stop();
+    realspaceService.stop();
     if (quitCleaned) return;
     event.preventDefault();
     quitCleaned = true;
     Promise.race([
-      Promise.resolve(workbenchSync.stop()).catch(() => {}),
+      Promise.allSettled([Promise.resolve(workbenchSync.stop()),backupService?.stop({flush:true})]),
       new Promise((resolve) => setTimeout(resolve, 3000))
     ]).finally(() => {
       try { app.releaseSingleInstanceLock(); } catch (e) { /* ignore */ }

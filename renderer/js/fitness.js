@@ -258,7 +258,7 @@ const Fitness = {
     const log = logs.find((l) => l.date === today && l.planId === planId);
     if (!log) return;
     await window.api.store.remove('fitnessLogs', log.id);
-    App.toast('已取消今日打卡', 'info');
+    App.toast('今日打卡已移入回收站', 'info');
     await this.render();
   },
 
@@ -282,9 +282,9 @@ const Fitness = {
   },
 
   async removePlan(planId) {
-    if (!confirm('确定删除该健身计划？相关打卡记录会保留')) return;
+    if (!confirm('将该健身计划移入回收站？相关打卡记录会保留。')) return;
     await window.api.store.remove('fitnessPlans', planId);
-    App.toast('计划已删除', 'ok');
+    App.toast('计划已移入回收站', 'ok');
     await this.render();
   },
 

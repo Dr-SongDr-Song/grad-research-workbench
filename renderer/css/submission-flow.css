@@ -1,0 +1,182 @@
+/* 投稿追踪。列表和详情共用页面滚动，长列表可独立滚动。 */
+#wb-root main.main.workspace-light[data-workspace="submissions"] {
+  padding-top:clamp(18px,2vw,30px)!important;
+  padding-bottom:30px!important;
+}
+#wb-root #page-submissions {
+  max-width:1380px!important;
+  margin-inline:auto;
+  container: submissions / inline-size;
+  color:var(--wb-ink);
+  font-size:14px;
+  line-height:1.5;
+}
+#page-submissions [hidden] {display:none!important}
+#page-submissions :is(button,select,input,textarea) {font-family:inherit;box-sizing:border-box}
+#page-submissions :is(button,select,summary) {cursor:pointer}
+#page-submissions button:disabled {cursor:wait}
+#wb-root #page-submissions .sb-shell {gap:14px}
+#wb-root #page-submissions .sb-head {
+  display:flex!important;align-items:center!important;justify-content:space-between;gap:10px!important;
+  flex-wrap:wrap;margin:0!important;padding:0!important;border:0!important;min-height:0!important;
+}
+#wb-root #page-submissions .sb-head h1 {
+  color:var(--wb-ink)!important;font-size:clamp(23px,2vw,28px)!important;
+  font-weight:720!important;line-height:1.3!important;letter-spacing:normal!important;
+}
+#wb-root #page-submissions #sbSub {margin:4px 0 0!important;font-size:13px!important;color:var(--wb-muted)!important}
+#wb-root #page-submissions .sb-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#wb-root #page-submissions .sb-actions .btn {height:36px!important;margin:0!important}
+#sbKpis,#sbFilterSeg,.sb-link-title,.sb-link-buttons {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+#sbKpis {justify-content:space-between;border-bottom:1px solid var(--wb-edge)}
+#sbFilterSeg {gap:clamp(10px,1.55vw,24px)}
+#wb-root #sbFilterSeg button,#wb-root #sbNextDue,#wb-root #page-submissions .sb-link {
+  display:inline-flex;align-items:center;gap:6px;justify-content:center;
+  font:600 13px/1.5 var(--ui-font,sans-serif);background:transparent;border:0;padding:0;color:var(--wb-primary);
+}
+#wb-root #sbFilterSeg button {
+  font-size:13px;font-weight:600;color:var(--wb-muted);border-bottom:2px solid transparent;
+  padding:6px 0 10px;margin-bottom:-1px;
+}
+#sbFilterSeg b {
+  font:600 12px/19px var(--ui-font,sans-serif);color:inherit;min-width:20px;
+  padding-inline:5px;box-sizing:border-box;background:#e7edf5;border-radius:7px;
+}
+#wb-root #sbFilterSeg button:is(.active,:hover) {color:var(--wb-primary);border-color:currentColor}
+#sbFilterSeg .active b {background:#dceaff}
+#wb-root #sbNextDue {
+  border-radius:8px;background:#e0f3ec;color:var(--wb-accent);
+  padding:4px 10px;margin-bottom:6px;font-size:12px;font-weight:600;
+}
+#wb-root #sbNextDue.urgent {background:#ffe8e6;color:#ac322f}
+#wb-root #sbNextDue.warn {background:#ffefd6;color:#9e5500}
+#wb-root #sbNextDue:hover,#wb-root #page-submissions .sb-link:hover {text-decoration:underline}
+#wb-root #page-submissions .sb-main {
+  grid-template-columns:clamp(230px,27cqw,355px) minmax(0,1fr);gap:14px;
+}
+#wb-root #page-submissions .sb-panel {
+  min-width:0;box-sizing:border-box;border:1px solid var(--wb-edge);
+  box-shadow:var(--wb-shadow);padding:18px;overflow-wrap:anywhere;
+}
+#wb-root #page-submissions .sb-rail {
+  position:sticky;top:0;padding:12px;display:flex;flex-direction:column;
+  max-height:calc(100dvh - 110px);
+}
+#wb-root #page-submissions #sbSearch {
+  height:36px;flex:none;padding:0 11px;font-size:13px;margin-bottom:9px;
+}
+#wb-root #page-submissions #sbList {
+  gap:4px;max-height:none;scrollbar-width:thin;scrollbar-color:#ced9e8 transparent;
+}
+#wb-root #page-submissions .sb-item {
+  font:inherit;min-width:0;width:100%;flex:none;text-align:left;display:block;
+  padding:11px;border:1px solid transparent;box-shadow:none;background:transparent;
+}
+#wb-root #page-submissions .sb-item:hover {background:#f6f9fc;border-color:#e2ebf5}
+#wb-root #page-submissions .sb-item.active {background:#eff5ff;border-color:#aecdf7;box-shadow:inset 3px 0 #2675d8}
+#wb-root #page-submissions .sb-item-title {font-size:14px;color:var(--wb-ink);font-weight:640;overflow-wrap:anywhere}
+#wb-root #page-submissions .sb-meta {color:var(--wb-muted);font-size:12px;gap:5px 7px}
+#page-submissions .sb-name {min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#page-submissions .sb-card-extra {margin-top:7px}
+#page-submissions .sb-progress-text {margin-left:auto;color:#086c61;font-weight:600;white-space:nowrap}
+#wb-root #page-submissions .sb-mini-prog {display:block;height:4px;background:#dae6ed;margin-top:8px}
+#wb-root #page-submissions .sb-mini-prog i {background:#14947f}
+#page-submissions .sb-empty {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:12px;color:var(--wb-muted);font-size:13px;text-align:center;padding:36px 6px;
+}
+#page-submissions .sb-start {min-height:200px}
+#page-submissions .sb-start strong {color:var(--wb-ink);font-size:18px}
+#wb-root #page-submissions .sb-detail-head {padding-bottom:0;border:0;gap:10px}
+#wb-root #page-submissions .sb-detail-head>div:first-child {flex:1 1 330px!important}
+#wb-root #page-submissions .sb-detail-title {font-size:18px;color:var(--wb-ink);line-height:1.4}
+#wb-root #page-submissions .sb-detail-actions :is(button,select) {
+  min-height:31px!important;font-size:12.5px!important;padding:5px 9px!important;
+}
+#wb-root #page-submissions .sb-pipe {margin:13px 0}
+#wb-root #page-submissions .sb-step {padding:5px 4px}
+#page-submissions .sb-links {
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  gap:10px;align-items:stretch;margin-bottom:12px;
+}
+#wb-root #page-submissions :is(.sb-project-link,#sbRevisionsBtn) {
+  padding:10px 13px;min-width:0;border:1px solid var(--wb-edge);border-radius:10px;
+  background:#f8fafd;color:var(--wb-ink);text-align:left;display:block;
+}
+#page-submissions .sb-link-title {justify-content:space-between;gap:5px;font-size:13px}
+#page-submissions .sb-link-title strong {font-size:13px;color:var(--wb-ink)}
+#wb-root #page-submissions #sbFolderSel {
+  width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;margin-top:6px;
+  padding:4px 7px;font-size:12.5px;height:30px;border-radius:7px;
+}
+#wb-root #page-submissions #sbRevisionsBtn {background:#f2f7ff;border-color:#d5e5fb;color:var(--wb-primary)}
+#wb-root #page-submissions #sbRevisionsBtn:hover {background:#e9f2ff;border-color:#9ec3fa}
+#page-submissions #sbRevisionsBtn strong {color:inherit}
+#page-submissions .sb-round-status {display:block;margin-top:6px;font-size:12.5px;color:#435c77}
+#wb-root #page-submissions .sb-link {font-size:12px;font-weight:550}
+#page-submissions #jPlan {
+  padding:10px 13px;margin:0 0 14px;border:1px solid var(--wb-edge);border-radius:10px;
+  font-size:13px;line-height:1.55;overflow-wrap:anywhere;
+}
+#page-submissions #jPlan>summary {display:flex;align-items:center;gap:8px;color:var(--wb-ink)}
+#page-submissions #jPlan[open]>summary {margin-bottom:9px}
+#page-submissions #jPlan>summary::before {
+  content:'';width:6px;height:6px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;
+  transform:rotate(-45deg);margin-right:2px;color:var(--wb-muted);
+}
+#page-submissions #jPlan[open]>summary::before {transform:rotate(45deg);margin-top:-3px}
+#jPlan summary .sb-name {color:var(--wb-muted);font-size:12.5px}
+#jPlan summary #jOpen {margin-left:auto}
+#wb-root #page-submissions #sbDetailTabs {
+  background:transparent;padding:0;gap:14px;border-radius:0;border-bottom:1px solid var(--wb-edge);display:flex;
+}
+#wb-root #page-submissions #sbDetailTabs button {
+  background:transparent;box-shadow:none;color:var(--wb-muted);font-size:13px;
+  padding:5px 0 9px;border-bottom:2px solid transparent;border-radius:0;
+}
+#wb-root #page-submissions #sbDetailTabs button.active {color:var(--wb-primary);border-color:currentColor}
+#wb-root #page-submissions .sb-bar .btn {font-size:12.5px!important;padding:5px 9px!important}
+#wb-root #page-submissions #sbDialog {width:min(690px,94vw);padding:18px 22px 0;scroll-padding-bottom:74px}
+#wb-root #page-submissions #sbDialog .sb-form-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 13px}
+#wb-root #page-submissions #sbDialog .sb-field {min-width:0}
+#wb-root #page-submissions #sbDialog :is(input,select) {font-size:13px;min-width:0;padding:5px 9px;min-height:33px;text-overflow:ellipsis}
+#page-submissions #sbDialog .sb-dlg-foot {
+  position:sticky;bottom:0;padding:12px 0 15px;background:#fff;border-top:1px solid var(--wb-edge);
+}
+@container submissions (max-width:950px) {
+  #wb-root #page-submissions .sb-main {gap:10px}
+  #wb-root #page-submissions .sb-panel {padding:12px}
+  #wb-root #page-submissions .sb-rail {padding:9px}
+  #wb-root #page-submissions .sb-item {padding:9px}
+  #wb-root #page-submissions .sb-detail-title {font-size:16px}
+  #wb-root #page-submissions .sb-detail-actions :is(button,select) {padding-inline:7px!important}
+  #wb-root #page-submissions :is(.sb-project-link,#sbRevisionsBtn) {padding:8px 10px}
+  #page-submissions .sb-link-buttons {gap:6px}
+  #page-submissions .sb-links {gap:7px}
+  #wb-root #page-submissions .sb-c-edit {grid-template-columns:minmax(0,1fr)}
+  #sbFilterSeg {gap:12px}
+}
+@container submissions (min-width:621px) and (max-width:730px) {
+  #wb-root #page-submissions .sb-main {grid-template-columns:203px minmax(0,1fr)}
+  #wb-root #page-submissions #sbSearch {font-size:12px;padding-inline:8px}
+  #wb-root #page-submissions .sb-rail {padding:7px}
+  #page-submissions .sb-links {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+  #wb-root #page-submissions .sb-card-extra {font-size:11.5px}
+}
+@container submissions (max-width:620px) {
+  #wb-root #page-submissions .sb-main {grid-template-columns:1fr}
+  #wb-root #page-submissions .sb-rail {position:static;max-height:235px}
+  #wb-root #page-submissions .sb-actions {gap:6px}
+  #sbKpis {gap:6px}
+}
+@container submissions (max-width:490px) {
+  #page-submissions .sb-links {grid-template-columns:1fr}
+  #sbFilterSeg {gap:6px 10px}
+}
+@media (max-height:680px) {
+  #wb-root main.main.workspace-light[data-workspace="submissions"] {padding-top:12px!important;padding-bottom:16px!important}
+  #wb-root #page-submissions .sb-shell {gap:9px}
+}
+#wb-root #page-submissions #sbDelBtn {color:#a83d39!important}

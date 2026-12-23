@@ -127,11 +127,14 @@ const DailyPlan = {
     if (!plan) return;
     const idx = (plan.items || []).findIndex((i) => i.id === id);
     if (idx < 0) return;
-    const items = [...(plan.items || [])];
-    items.splice(idx, 1);
-    if (items.length) await window.api.store.update('dailyPlans', plan.id, { items });
-    else await window.api.store.remove('dailyPlans', plan.id);
-    App.toast('计划已删除', 'ok');
+    if (!confirm(`将 ${plan.date} 的「${plan.items[idx].title || '计划项'}」移入回收站？关联待办仍会保留。`)) return;
+    try {
+      const moved = plan.items.length > 1 ?
+        (await window.api.bin.move({domain:'dailyPlans',kind:'item',record:plan,field:'items',index:idx}))?.ok :
+        await window.api.store.remove('dailyPlans', plan.id, {updatedAt:plan.updatedAt});
+      if (!moved) throw new Error('日程已变化，请核对后重试。');
+      App.toast('计划项已移入回收站', 'ok');
+    } catch (error) { App.toast(error.message,'error'); }
     await this.render();
   },
 
@@ -290,9 +293,9 @@ const DailyPlan = {
   },
 
   async deleteTemplate(domain, tplId) {
-    if (!confirm('确定删除该模板？已派生的历史数据不受影响。')) return;
+    if (!confirm('将该模板移入回收站？已生成的日程会保留。')) return;
     await window.api.store.remove(domain, tplId);
-    App.toast('已删除模板');
+    App.toast('模板已移入回收站');
     await this.render();
   }
 };
@@ -355,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = item.dataset.id;
     const act = btn.dataset.act;
     if (act === 'toggle') await DailyPlan.toggleItem(id);
-    else if (act === 'del') { if (confirm('确定删除该计划项？')) await DailyPlan.removeItem(id); }
+    else if (act === 'del') await DailyPlan.removeItem(id);
     else if (act === 'totask') await DailyPlan.toTask(id);
     else if (act === 'goto') await Tasks.openFromPage(btn.dataset.taskId);
   });

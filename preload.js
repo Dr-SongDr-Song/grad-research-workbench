@@ -12,11 +12,38 @@ contextBridge.exposeInMainWorld('api', {
     getAutoLaunch: () => ipcRenderer.invoke('app:getAutoLaunch'),
     setAutoLaunch: (on) => ipcRenderer.invoke('app:setAutoLaunch', on)
   },
+  figureExport: {
+    save: payload => ipcRenderer.invoke('figure:saveImage', payload)
+  },
+  originStyle: {
+    inspect: () => ipcRenderer.invoke('origin-style:inspect'),
+    apply: settings => ipcRenderer.invoke('origin-style:apply', settings)
+  },
+  writing: {
+    pickImages: () => ipcRenderer.invoke('writing:pickImages'),
+    finishImages: ids => ipcRenderer.invoke('writing:finishImages', ids),
+    image: id => ipcRenderer.invoke('writing:image', id),
+    exportDocument: info => ipcRenderer.invoke('writing:exportDocument', info),
+    pick: () => ipcRenderer.invoke('manuscript:pick'),
+    compare: (before, after) => ipcRenderer.invoke('manuscript:compare', before, after)
+  },
+  bin: {
+    list: options=>ipcRenderer.invoke('bin:list',options),
+    move: spec=>ipcRenderer.invoke('bin:move',spec),
+    restore: id=>ipcRenderer.invoke('bin:restore',id)
+  },
+  backups: {
+    status: ()=>ipcRenderer.invoke('backup:status'),
+    run: ()=>ipcRenderer.invoke('backup:run'),
+    folder: ()=>ipcRenderer.invoke('backup:folder'),
+    onWarning: callback=>ipcRenderer.on('backup:warning',(_,msg)=>callback(msg))
+  },
   store: {
     list: (d) => ipcRenderer.invoke('store:list', d),
     create: (d, r) => ipcRenderer.invoke('store:create', d, r),
-    update: (d, id, p) => ipcRenderer.invoke('store:update', d, id, p),
-    remove: (d, id) => ipcRenderer.invoke('store:remove', d, id),
+    update: (d, id, p, expected) => ipcRenderer.invoke('store:update', d, id, p, expected),
+    remove: (d, id, expected) => ipcRenderer.invoke('store:remove', d, id, expected),
+    importZotero: input => ipcRenderer.invoke('store:importZotero', input),
     batchCreate: (d, rs) => ipcRenderer.invoke('store:batchCreate', d, rs),
     upsertBy: (d, k, r) => ipcRenderer.invoke('store:upsertBy', d, k, r),
     getSettings: () => ipcRenderer.invoke('store:getSettings'),
@@ -46,6 +73,12 @@ contextBridge.exposeInMainWorld('api', {
   gallery: {
     url: () => ipcRenderer.invoke('gallery:url'),
     openExternal: () => ipcRenderer.invoke('gallery:openExternal')
+  },
+  realspace: {
+    url: () => ipcRenderer.invoke('realspace:url'),
+    openExternal: () => ipcRenderer.invoke('realspace:openExternal'),
+    openRoam: (pid) => ipcRenderer.invoke('realspace:openRoam', pid),
+    status: () => ipcRenderer.invoke('realspace:status')
   },
   project: {
     pickAsset: () => ipcRenderer.invoke('project:pickAsset'),
@@ -117,6 +150,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   workbenchSync: {
     status: () => ipcRenderer.invoke('workbench-sync:status'),
+    check: () => ipcRenderer.invoke('workbench-sync:check'),
     devices: () => ipcRenderer.invoke('workbench-sync:devices'),
     enable: (on) => ipcRenderer.invoke('workbench-sync:enable', on),
     trends: () => ipcRenderer.invoke('workbench-sync:trends'),

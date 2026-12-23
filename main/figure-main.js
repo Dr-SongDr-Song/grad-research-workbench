@@ -7,7 +7,7 @@ ipcMain.handle('figure:export',async (e,file)=>{
  if(typeof file!=='string'||!path.isAbsolute(file)||!/[.](pptx?|pdf)$/i.test(file)) throw Error('请选择 PPT、PPTX 或 PDF')
  busy=true
  try{
- const python=path.join(require('os').homedir(),'.codex','runtimes','nature-skills','venv','Scripts','python.exe')
+ const python=process.env.WORKBENCH_FIGURE_PYTHON || require('./asset-storage').python
  const raw=await new Promise((resolve,reject)=>execFile(python,['-I',path.join(__dirname,'figure.py'),file],{windowsHide:true},(err,out)=>err?reject(err):resolve(out)))
  const result=JSON.parse(raw.trim().split(/\r?\n/).pop())
  if(result.folder) await shell.openPath(result.folder)

@@ -102,73 +102,13 @@ const App = {
   },
 
   /* ---------- 导航 ---------- */
-  sinkNavItem(item) {
-    if (!item) return;
-    clearTimeout(item._projectionTimer);
-    item.classList.remove('hologram', 'departing');
-    void item.offsetWidth;
-    item.classList.add('departing');
-    item._projectionTimer = setTimeout(() => item.classList.remove('departing'), 360);
-  },
-
-  liftNavItem(item) {
-    if (!item || this.projectedNavItem === item) return;
-    const items = [...document.querySelectorAll('.nav-item')];
-    const previous = this.projectedNavItem;
-
-    this.sinkNavItem(previous);
-    items.forEach((navItem) => {
-      const isMutedActive = navItem.classList.contains('active') && navItem !== item;
-      navItem.classList.toggle('projection-muted', isMutedActive);
-      if (navItem !== item && navItem !== previous) navItem.classList.remove('hologram');
-    });
-
-    clearTimeout(item._projectionTimer);
-    item.classList.remove('departing', 'projection-muted');
-    void item.offsetWidth;
-    item.classList.add('hologram');
-    this.projectedNavItem = item;
-  },
-
-  resetNavProjection() {
-    const items = [...document.querySelectorAll('.nav-item')];
-    const active = items.find((item) => item.classList.contains('active'));
-    const previous = this.projectedNavItem;
-
-    if (previous && previous !== active) this.sinkNavItem(previous);
-    items.forEach((item) => {
-      item.classList.remove('projection-muted');
-      if (item !== active && item !== previous) item.classList.remove('hologram');
-    });
-    if (active) {
-      clearTimeout(active._projectionTimer);
-      active.classList.remove('departing');
-      active.classList.add('hologram');
-    }
-    this.projectedNavItem = active || null;
-  },
-
   initNavProjection() {
-    const nav = document.getElementById('nav');
-    const items = [...document.querySelectorAll('.nav-item')];
-    items.forEach((item) => {
-      item.tabIndex = 0;
-      const label = (item.querySelector('span:not(.nav-ico)') || {}).textContent?.trim();
-      if (label && !item.title) item.title = label;
-      item.addEventListener('pointerenter', () => this.liftNavItem(item));
-      item.addEventListener('focus', () => this.liftNavItem(item));
-      item.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          item.click();
-        }
+    for (const item of document.querySelectorAll('#nav .nav-item')) {
+      item.href = '#page-' + item.dataset.page;
+      item.addEventListener('keydown', event => {
+        if (event.key === ' ') { event.preventDefault(); item.click(); }
       });
-    });
-    nav.addEventListener('pointerleave', () => this.resetNavProjection());
-    nav.addEventListener('focusout', (event) => {
-      if (!nav.contains(event.relatedTarget)) this.resetNavProjection();
-    });
-    this.resetNavProjection();
+    }
   },
 
   /** 侧边栏可显示的功能项（直接从 DOM 读取，避免维护第二份清单） */
@@ -180,221 +120,177 @@ const App = {
     }));
   },
 
-  fixedNavPages: new Set(['today', 'assistant', 'tasks', 'settings']),
-  defaultNavPages: new Set(['graduation', 'today', 'pm', 'submissions', 'tasks', 'dailyPlan', 'literature', 'gallery', 'inspirations', 'assetTrends', 'financeRecords', 'power', 'usage', 'originLayout', 'watermark', 'settings']),
+  fixedNavPages: new Set(),
+  defaultNavPages: new Set(['assistant', 'graduation', 'today', 'pm', 'lab', 'submissions', 'revisions', 'compare', 'tasks', 'dailyPlan', 'literature', 'gallery', 'realspace', 'inspirations', 'assetTrends', 'financeRecords', 'power', 'usage', 'originLayout', 'watermark', 'cityCost', 'settings']),
 
   navPageVisible(page, key, map) {
     return this.fixedNavPages.has(page) || (map[key] ?? this.defaultNavPages.has(page));
   },
 
-  /* ---------- 侧边栏分组收纳 ----------
-   * 置顶项（今日科研 / AI 问答）留在 #nav 顶层，其余按组折叠。
-   * 只移动 DOM 节点、不改 data-page 与点击委托，排序仍以 settings.navOrder 为准。
-   */
-  navPinned: ['today','tasks','pm','submissions','assistant'],
-  navGroups: [
-    {key:'writing', label:'阅读与写作', pages:['literature','reader','gallery','inspirations','reports','originLayout','watermark'],collapsed:true},
-    {key:'career', label:'成果与毕业', pages:['achievements','graduation','site'],collapsed:true},
-    {key:'utilities', label:'资产、监控与设置', pages:['assetTrends','financeRecords','power','usage','settings','github','fitness','dailyPlan','board','projects','time'],collapsed:true}
-  ],
-  navGroupCache: null,
-
-  navGroupState() {
-    if (this.navGroupCache) return this.navGroupCache;
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem('research-workbench.compact-groups-v1') || '{}') || {}; } catch (error) { saved = {}; }
-    this.navGroupCache = saved;
-    return saved;
-  },
-
-  saveNavGroupState(state) {
-    this.navGroupCache = state;
-    try { localStorage.setItem('research-workbench.compact-groups-v1', JSON.stringify(state)); } catch (error) { /* ignore */ }
-  },
-
-  /** 首次启动把导航项塞进分组容器；重复调用直接返回 */
-  initNavGroups() {
-    const nav = document.getElementById('nav');
-    if (!nav || nav.dataset.grouped === '1') return;
-    nav.dataset.grouped = '1';
-    const pinned = new Set(this.navPinned);
-    const sections = this.navGroups.map((group) => {
-      const section = document.createElement('section');
-      section.className = 'nav-group';
-      section.dataset.group = group.key;
-      const head = document.createElement('button');
-      head.type = 'button';
-      head.className = 'nav-group-head';
-      head.innerHTML = `<span>${group.label}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
-      const body = document.createElement('div');
-      body.className = 'nav-group-body';
-      section.append(head, body);
-      head.addEventListener('click', () => {
-        this.setNavGroup(group.key,section.classList.contains('is-collapsed'));
-      });
-      return { group, section, body };
-    });
-    const target = new Map();
-    sections.forEach((entry) => entry.group.pages.forEach((page) => target.set(page, entry)));
-    const fallback = sections[sections.length - 1];
-    [...nav.querySelectorAll('.nav-item')].forEach((item) => {
-      if (pinned.has(item.dataset.page)) return;
-      (target.get(item.dataset.page) || fallback).body.append(item);
-    });
-    sections.forEach((entry) => nav.append(entry.section));
-    this.applyNavGroupState();
-  },
-
-  applyNavGroupState() {
-    const state = this.navGroupState();
-    document.querySelectorAll('#nav .nav-group').forEach((section) => {
-      const config = this.navGroups.find((group) => group.key === section.dataset.group) || {};
-      const open = state[section.dataset.group] ?? !config.collapsed;
-      section.classList.toggle('is-collapsed', !open);
-      const head = section.querySelector('.nav-group-head');
-      if (head) head.setAttribute('aria-expanded', String(open));
-    });
-  },
-
-  setNavGroup(key, open) {
-    const state = this.navGroupState();
-    if(open)this.navGroups.forEach(g=>state[g.key]=false);
-    state[key] = open;
-    this.saveNavGroupState({ ...state });
-    this.applyNavGroupState();
-  },
-
-  /** 切页时把所在分组展开，避免「点了却看不到当前项」 */
-  revealNavGroup(page) {
-    const item = document.querySelector(`#nav .nav-item[data-page="${page}"]`);
-    const section = item && item.closest('.nav-group');
-    if (section && section.classList.contains('is-collapsed')) this.setNavGroup(section.dataset.group, true);
-  },
-
-  /** 按设置里的 navVisible 隐藏/显示导航项；当前页被隐藏时自动回到首页 */
+  /** 按设置里的 navVisible 隐藏/显示导航项；隐藏入口时保留当前页面 */
   applyNavVisibility(visible) {
     const map = visible || (this.state.settings && this.state.settings.navVisible) || {};
     const nav = document.getElementById('nav');
     const order = this.state.settings?.navOrder;
-    if (Array.isArray(order) && nav) {
-      // 分组后不能把节点 append 到 #nav（会拆散分组）：组内按 navOrder 重排，置顶项留在 #nav 顶层
+    if (Array.isArray(order) && order.length && nav) {
+      // 双列图标按设置中的全局顺序排列
       const rank = new Map(order.map((page, index) => [page, index]));
-      if (!rank.has('graduation')) rank.set('graduation', (rank.get('today') ?? 0) + .5);
-      if (!rank.has('gallery')) rank.set('gallery', (rank.get('reader') ?? 0) + .5);
+      for (const [page,anchor] of [['lab','pm'],['revisions','submissions'],['compare','revisions'],
+        ['cityCost','assetTrends'],['gallery','reader'],['realspace','gallery']]) {
+        if (!rank.has(page)&&rank.has(anchor)) rank.set(page,rank.get(anchor)+.3);
+      }
       const sorted = [...nav.querySelectorAll('.nav-item')]
         .sort((a, b) => (rank.get(a.dataset.page) ?? 999) - (rank.get(b.dataset.page) ?? 999));
-      sorted.filter((item) => !item.closest('.nav-group-body')).forEach((item) => nav.append(item));
-      sorted.filter((item) => item.closest('.nav-group-body')).forEach((item) => item.closest('.nav-group-body').append(item));
-      const pinned = [...nav.querySelectorAll(':scope > .nav-item')];
-      nav.replaceChildren(...pinned, ...nav.querySelectorAll(':scope > .nav-group'));
+      nav.replaceChildren(...sorted);
+    } else if (nav) {
+      nav.replaceChildren(...nav.querySelectorAll('.nav-item'));
     }
-    if(nav) for(const page of [...this.navPinned].reverse()){
-      const link=nav.querySelector(':scope > [data-page="'+page+'"]');
-      if(link)nav.prepend(link);
-    }
+    nav?.querySelectorAll('.nav-item').forEach(item => item.style.setProperty('order','0','important'));
     document.querySelectorAll('.nav-item').forEach((n) => {
       const page = n.dataset.page;
       const show = this.navPageVisible(page, n.dataset.visibilityKey || page, map);
       n.classList.toggle('nav-hidden', !show);
-      if (!show && page === this.state.activePage) this.navigate('today');
     });
-    if (nav) {
-      nav.querySelectorAll('.nav-group').forEach((section) => {
-        const shown = [...section.querySelectorAll('.nav-item')].some((n) => !n.classList.contains('nav-hidden') && !n.hidden);
-        section.classList.toggle('is-empty', !shown);
-      });
-    }
-    this.resetNavProjection();
+    window.WorkbenchFlow?.groupNav(nav, Array.isArray(order) && order.length>0);
+  },
+
+  // 核心页面同步可用。首次打开其他页面时才加载本机模块，重复点击共用一次读取。
+  scripts: new Map(),
+  modules: {
+    lab: ['js/lab-notebook.js'], revisions: ['js/revisions.js'], compare: ['js/manuscript.js'],
+    cityCost: ['js/city-cost.js'], graduation: ['js/graduation.js'],
+    reader: ['js/reader.js'], gallery: ['js/gallery.js'], realspace: ['js/realspace.js'],
+    originLayout: ['js/figure-engine.js', 'js/figure-export.js', 'js/figure-studio.js', 'js/origin-style.js', 'js/origin-style-ui.js', 'js/origin-layout.js'], watermark: ['js/watermark.js'],
+    board: ['vendor/echarts.min.js'], literature: ['vendor/echarts.min.js'],
+    projects: ['vendor/echarts.min.js'], time: ['vendor/echarts.min.js'],
+    assetTrends: ['vendor/echarts.min.js', 'js/asset-trends.js'],
+    financeRecords: ['vendor/echarts.min.js', 'js/finance-records.js'],
+    power: ['wb-power.js'], usage: ['wb-usage.js']
+  },
+  loadScript(src) {
+    if (this.scripts.has(src)) return this.scripts.get(src);
+    const pending = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        this.scripts.delete(src);
+        script.remove();
+        reject(new Error('无法读取 ' + src + '，请重试或检查程序文件'));
+      };
+      document.head.append(script);
+    });
+    this.scripts.set(src, pending);
+    return pending;
+  },
+
+  initialSettings() {
+    return this.bootRead ||= window.api.store.getSettings();
   },
 
   async init() {
-    const settings = await window.api.store.getSettings();
+    let settings = {};
+    try { settings = await this.initialSettings() || {}; }
+    catch (error) {
+      this.toast('无法读取设置，已保留原文件。可在设置的「本地数据」中还原备份。' + error.message, 'error', 12000);
+      if (window.Settings) window.Settings.area = 'data';
+      settings = { startupPage: 'settings' };
+    }
+    this.bootRead = null;
     this.state.settings = settings;
-    this.state.projects = await window.api.store.list('projects');
-    this.updateAiStatus();
 
     // nav 点击采用容器级事件委托（见文件底部 bindNav），此处不再逐项绑定，避免双重触发
     this.initSidebarToggle();
+    const logo = document.querySelector('#sidebar .brand-mark');
+    if (logo) {
+      logo.tabIndex = 0;
+      logo.setAttribute('role','button');
+      logo.setAttribute('aria-label','打开设置');
+      logo.title = '打开设置';
+      logo.style.cssText += ';cursor:pointer;pointer-events:auto!important;-webkit-app-region:no-drag';
+      logo.addEventListener('click', () => this.navigate('settings'));
+      logo.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); logo.click(); }
+      });
+    }
     this.initNavProjection();
-    this.initNavGroups();
     this.applyNavVisibility();
     if (settings.startupAnimation === true) window.BootSequence.init();
-    this.navigate(['tasks', 'pm', 'graduation'].includes(settings.startupPage) ? settings.startupPage : 'today');
+    if (!this.routeId) await this.navigate(this.startPages.includes(settings.startupPage) ? settings.startupPage : 'today');
   },
 
-  initSidebarToggle() {
-    const sidebar = document.getElementById('sidebar');
-    const toggle = document.getElementById('sidebarToggle');
-    let collapsed = false;
-    try { collapsed = localStorage.getItem('research-workbench.sidebar-collapsed') === '1'; } catch (error) { /* ignore */ }
-    const apply = () => {
-      sidebar.classList.toggle('collapsed', collapsed);
-      document.querySelector('.app').classList.toggle('sidebar-collapsed', collapsed);
-      toggle.setAttribute('aria-label', collapsed ? '展开侧边栏' : '收起侧边栏');
-      toggle.setAttribute('aria-expanded', String(!collapsed));
-    };
-    apply();
-    toggle.addEventListener('click', () => {
-      collapsed = !collapsed;
-      apply();
-      try { localStorage.setItem('research-workbench.sidebar-collapsed', collapsed ? '1' : '0'); } catch (error) { /* ignore */ }
-      setTimeout(() => window.dispatchEvent(new Event('resize')), 280);
-    });
-  },
-
-  animatePage(page) {
-    if (!page) return;
-    clearTimeout(page._entryTimer);
-    page.classList.remove('page-entering');
-    void page.offsetWidth;
-    page.classList.add('page-entering');
-    page._entryTimer = setTimeout(() => page.classList.remove('page-entering'), 760);
-  },
-
-  navigate(page) {
+  startPages: ['today', 'tasks', 'pm', 'lab', 'submissions', 'revisions', 'compare', 'literature', 'assistant', 'graduation', 'inspirations', 'board', 'dailyPlan', 'time', 'settings'],
+  routeId: 0,
+  async navigate(page, options = {}) {
+    const activePage = document.getElementById(`page-${page}`);
+    if (!activePage || !activePage.classList.contains('page')) {
+      this.toast('未找到对应页面，请从侧栏重新打开。', 'error');
+      return false;
+    }
+    const route = ++this.routeId;
     const previousPage = this.state.activePage;
     if (previousPage === 'assistant' && page !== 'assistant') window.Assistant.researchKey = null;
     this.state.activePage = page;
+    if (previousPage !== page) document.dispatchEvent(new CustomEvent('workbench:page', { detail: { page, previousPage } }));
     const main = document.querySelector('.main');
-    const lightWorkspaces = new Set(['graduation', 'today', 'assistant', 'tasks', 'projects', 'pm', 'submissions', 'literature', 'inspirations', 'achievements', 'reports', 'github', 'settings', 'time', 'dailyPlan', 'fitness', 'reader', 'gallery', 'site', 'assetTrends', 'financeRecords', 'power', 'usage', 'originLayout', 'watermark']);
+    this.pageScroll ||= {};
+    if (previousPage !== page) this.pageScroll[previousPage] = main.scrollTop;
+    const lightWorkspaces = new Set(['graduation', 'today', 'assistant', 'tasks', 'projects', 'pm', 'lab', 'submissions', 'revisions', 'compare', 'literature', 'inspirations', 'achievements', 'reports', 'github', 'settings', 'time', 'dailyPlan', 'fitness', 'reader', 'gallery', 'realspace', 'site', 'assetTrends', 'financeRecords', 'power', 'usage', 'originLayout', 'watermark','cityCost']);
     main.dataset.workspace = page;
     main.classList.toggle('workspace-light', lightWorkspaces.has(page));
     document.querySelectorAll('.nav-item').forEach((n) => {
       const active = n.dataset.page === page
         || (page === 'financeRecords' && n.dataset.page === 'assetTrends');
       n.classList.toggle('active', active);
+      if (active && !n.hidden) n.setAttribute('aria-current', 'page');
+      else n.removeAttribute('aria-current');
     });
     if (page === 'assetTrends' || page === 'financeRecords') {
       try { localStorage.setItem('research-workbench.money-tab', page); } catch (e) { /* ignore */ }
     }
-    this.revealNavGroup(page);
     document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === `page-${page}`));
-    this.pageScroll ||= {};
-    if (previousPage !== page) {
-      this.pageScroll[previousPage] = main.scrollTop;
-      main.scrollTop = 0;
-    }
-    this.resetNavProjection();
-    const routers = { graduation: 'Graduation', today: 'TodayResearch', assistant: 'Assistant', tasks: 'Tasks', board: 'Board', literature: 'Literature', reader: 'Reader', gallery: 'Gallery', projects: 'Projects', pm: 'ResearchPM', submissions: 'Submissions', inspirations: 'Inspirations', achievements: 'Achievements', reports: 'Reports', github: 'Github', time: 'Time', dailyPlan: 'DailyPlan', fitness: 'Fitness', assetTrends: 'AssetTrends', financeRecords: 'FinanceRecords', power: 'PowerMonitor', usage: 'UsageMonitor', originLayout: 'OriginLayout', watermark: 'WatermarkTool', settings: 'Settings', site: 'Site' };
-    const fn = window[routers[page]];
-    const activePage = document.getElementById(`page-${page}`);
-    if (fn && typeof fn.render === 'function') {
-      return Promise.resolve().then(() => fn.render())
-        .then(() => {
-          if (this.state.activePage === page) {
-            if (previousPage !== page) main.scrollTop = this.pageScroll[page] || 0;
-            this.animatePage(activePage);
-            window.Assistant?.refreshResearchScope();
-          }
-          return true;
-        })
-        .catch((error) => {
-          console.error(`页面加载失败 (${page}):`, error);
-          this.toast(`页面加载失败：${error.message}`, 'error');
-          return false;
-        });
-    } else {
-      this.animatePage(activePage);
+    if (previousPage !== page) main.scrollTop = 0;
+    const selected = document.querySelector('#nav [aria-current="page"]:not(.nav-hidden)');
+    if (selected) selected.scrollIntoView({ block:'nearest', inline:'nearest' });
+    const routers = { lab:'LabNotebook', revisions:'Revisions', compare:'Manuscript', cityCost:'CityCost', graduation: 'Graduation', today: 'TodayResearch', assistant: 'Assistant', tasks: 'Tasks', board: 'Board', literature: 'Literature', reader: 'Reader', gallery: 'Gallery', realspace: 'RealSpace', projects: 'Projects', pm: 'ResearchPM', submissions: 'Submissions', inspirations: 'Inspirations', achievements: 'Achievements', reports: 'Reports', github: 'Github', time: 'Time', dailyPlan: 'DailyPlan', fitness: 'Fitness', assetTrends: 'AssetTrends', financeRecords: 'FinanceRecords', power: 'PowerMonitor', usage: 'UsageMonitor', originLayout: 'OriginLayout', watermark: 'WatermarkTool', settings: 'Settings', site: 'Site' };
+    activePage.querySelector(':scope > .wb-load-error')?.remove();
+    const resources = this.modules[page];
+    const waiting = resources && resources.some(src => !this.scripts.has(src));
+    if (waiting) activePage.setAttribute('aria-busy','true');
+    try {
+      if (resources) await Promise.all(resources.map(src => this.loadScript(src)));
+      if (route !== this.routeId) return false;
+      const fn = window[routers[page]];
+      if (!fn || typeof fn.render !== 'function') throw new Error('页面组件尚未就绪，请重新打开');
+      await fn.render();
+      if (route !== this.routeId) return false;
+      if (previousPage !== page) {
+        main.scrollTop = this.pageScroll[page] || 0;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          activePage.animate([{ opacity: .74 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' });
+        }
+      }
+      window.WorkbenchFlow?.commit(page,options?.flowIndex);
+      window.Assistant?.refreshResearchScope();
+      return true;
+    } catch (error) {
+      if (route !== this.routeId) return false;
+      console.error(`页面加载失败 (${page}):`, error);
+      if (resources?.some(src => !this.scripts.has(src))) {
+        const alert = document.createElement('div');
+        alert.className = 'wb-load-error';
+        alert.setAttribute('role','alert');
+        const label = document.createElement('span');
+        label.textContent = error.message;
+        const button = document.createElement('button');
+        button.className = 'btn'; button.type = 'button'; button.textContent = '重新加载';
+        button.addEventListener('click', () => this.navigate(page), {once:true});
+        alert.append(label,button);
+        activePage.prepend(alert);
+      } else this.toast(`页面加载失败：${error.message}`, 'error');
+      return false;
+    } finally {
+      if (route === this.routeId || this.state.activePage !== page) activePage.removeAttribute('aria-busy');
     }
   },
 
@@ -448,26 +344,79 @@ window.Modal = Modal;
   });
 })();
 
-/*
- * 手机端改动同步回桌面
- * 手机勾选任务后主进程广播 mobile:data-changed，这里让当前页静默重渲染。
- * 有弹窗/正在编辑时不打断（避免清掉未保存的输入）。
- */
+// 同步事件合并后只更新受影响页面。编辑过程保留待刷新标志，弹窗关闭或窗口恢复时补刷。
 (function bindMobileSync() {
-  if (!window.api || !window.api.workbenchSync || typeof window.api.workbenchSync.onDataChanged !== 'function') return;
-  const SYNC_PAGES = new Set(['today', 'tasks', 'board', 'dailyPlan', 'projects', 'inspirations', 'financeRecords']);
-  // 两套弹窗并存：任务类用 .modal-mask，科研项目用原生 <dialog>。只判其中一种，
-  // 另一次就会在用户填表时整页重渲染、清掉未保存的输入。
-  const hasOpenOverlay = () => !!document.querySelector('.modal-mask:not(.hidden)') || !!document.querySelector('dialog[open]');
-  let timer = null;
-  window.api.workbenchSync.onDataChanged(() => {
-    if (hasOpenOverlay()) return;
+  const api = window.api?.workbenchSync;
+  if (!api?.onDataChanged) return;
+  const pages = {
+    tasks: ['today','tasks','board','dailyPlan','projects','pm'],
+    dailyPlans: ['today','tasks','board','dailyPlan','projects','pm'],
+    inspirations: ['inspirations'],
+    dailyFinances: ['financeRecords'], monthlyFinances: ['financeRecords']
+  };
+  const pending = new Set();
+  let timer = 0, refreshing = false;
+  function schedule(delay = 320) {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (hasOpenOverlay()) return;
-      const page = App.state.activePage;
-      if (SYNC_PAGES.has(page)) App.navigate(page);
-      if (window.App && App.toast) App.toast('手机端的改动已同步', 'info', 2000);
-    }, 500);
-  });
+    if (pending.size && !document.hidden) timer = setTimeout(flush, delay);
+  }
+  const overlay = () => !!document.querySelector('.modal-mask:not(.hidden):not([hidden]), dialog[open], [aria-modal="true"]:not(.hidden):not([hidden]):not(dialog)');
+  const editing = () => document.activeElement?.matches('input:not([type=button]):not([type=checkbox]), textarea, select, [contenteditable=true]');
+  async function flush() {
+    if (refreshing || !pending.size || document.hidden) return;
+    const page = App.state.activePage;
+    const affects = [...pending].some(key => !pages[key] || pages[key].includes(page));
+    if (affects && (overlay() || editing())) return;
+    refreshing = true;
+    const batch = [...pending];
+    pending.clear();
+    let failed = false;
+    try {
+      if (affects) {
+        if (page === 'board') window.Board?.invalidate();
+        const ok = await App.navigate(page);
+        if (!ok && App.state.activePage === page) {
+          failed = true;
+          batch.forEach(key => pending.add(key));
+        }
+      }
+      if (!failed) App.toast('已同步手机端的改动', 'ok', 1800);
+    } finally {
+      refreshing = false;
+      if (pending.size && !failed) schedule();
+    }
+  }
+  api.onDataChanged(payload => { pending.add(payload?.domain || '*'); schedule(); });
+  for (const event of ['visibilitychange','focusout','close','workbench:page']) {
+    document.addEventListener(event, () => { if (pending.size) schedule(150); }, true);
+  }
+  const observer = new MutationObserver(() => { if (pending.size && !overlay()) schedule(150); });
+  for (const el of document.querySelectorAll('.modal-mask, dialog, [aria-modal=true]')) {
+    observer.observe(el, { attributes:true, attributeFilter:['hidden','open','class','aria-hidden'] });
+  }
+})();
+
+// One local-midnight wake-up. If the computer was asleep, resume on focus without losing edits.
+(function keepTodayCurrent() {
+  let timer;
+  function rollover() {
+    clearTimeout(timer);
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0, 1);
+    timer = setTimeout(rollover, Math.max(1000, next.getTime()-now.getTime()));
+    if (document.hidden || App.state.activePage!=='today' || !window.TodayResearch?.day ||
+        TodayResearch.day===App.todayStr() || TodayResearch.mutating) return;
+    const editing = document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
+    if (editing || document.querySelector('dialog[open],.modal-mask:not(.hidden)')) {
+      clearTimeout(timer);
+      timer=setTimeout(rollover,30000);
+      return;
+    }
+    TodayResearch.view='agenda';
+    TodayResearch.limit=8;
+    TodayResearch.render().catch(e => App.toast(e.message,'error'));
+  }
+  window.addEventListener('focus',rollover);
+  document.addEventListener('visibilitychange',rollover);
+  rollover();
 })();

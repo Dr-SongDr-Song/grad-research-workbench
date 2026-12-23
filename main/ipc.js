@@ -18,6 +18,7 @@ const pdfService = require('./pdf-service');
 const zotero = require('./zotero-service');
 const readerService = require('./reader-service');
 const galleryService = require('./gallery-service');
+const realspaceService = require('./realspace-service');
 const workspace = require('./project-workspace');
 const workbenchSync = require('./workbench-sync');
 const { setLoginItem } = require('./profile');
@@ -27,7 +28,25 @@ const siteSync = require('./site-sync');
 const siteView = require('./site-view');
 const projectFileExtensions = ['docx', 'pptx', 'xlsx', 'pdf', 'md', 'tex', 'txt', 'csv', 'png', 'jpg', 'jpeg'];
 
-function registerIpc() {
+function registerIpc(backup) {
+  ipcMain.handle('bin:list',(e,options)=>store.bin.list(options));
+  ipcMain.handle('bin:move',(e,spec)=>store.bin.move(spec));
+  ipcMain.handle('bin:restore',(e,id)=>store.bin.restore(id));
+  ipcMain.handle('backup:status',()=>backup.status());
+  ipcMain.handle('backup:run',()=>backup.run());
+  ipcMain.handle('backup:folder',async()=>{
+    const folder=backup.status().folder;
+    fs.mkdirSync(folder,{recursive:true});
+    return shell.openPath(folder);
+  });
+  const regular=d=>{
+    if(d==='recycleBin') throw new Error('请使用回收站管理删除记录。');
+    return d;
+  };
+  require('./manuscript-service').register(ipcMain);
+  require('./writing-service').register(ipcMain);
+  require('./figure-export').register(ipcMain);
+  require('./origin-connect').register(ipcMain);
   /* ---------- 通用 ---------- */
   ipcMain.handle('app:getVersion', () => ({ version: app.getVersion(), platform: process.platform }));
   ipcMain.handle('app:restart', () => {
@@ -37,12 +56,13 @@ function registerIpc() {
   });
 
   /* ---------- 数据 CRUD（通用化） ---------- */
-  ipcMain.handle('store:list', (e, domain) => store.list(domain));
-  ipcMain.handle('store:create', (e, domain, record) => store.create(domain, record));
-  ipcMain.handle('store:update', (e, domain, id, patch) => store.update(domain, id, patch));
-  ipcMain.handle('store:remove', (e, domain, id) => store.remove(domain, id));
-  ipcMain.handle('store:batchCreate', (e, domain, records) => store.batchCreate(domain, records));
-  ipcMain.handle('store:upsertBy', (e, domain, keyField, record) => store.upsertBy(domain, keyField, record));
+  ipcMain.handle('store:list', (e, domain) => store.list(regular(domain)));
+  ipcMain.handle('store:create', (e, domain, record) => store.create(regular(domain), record));
+  ipcMain.handle('store:update', (e, domain, id, patch, expected) => store.update(regular(domain), id, patch, expected));
+  ipcMain.handle('store:remove', (e, domain, id, expected) => store.remove(domain, id, expected));
+  ipcMain.handle('store:importZotero', (e, input) => store.importZotero(input));
+  ipcMain.handle('store:batchCreate', (e, domain, records) => store.batchCreate(regular(domain), records));
+  ipcMain.handle('store:upsertBy', (e, domain, keyField, record) => store.upsertBy(regular(domain), keyField, record));
   ipcMain.handle('store:getSettings', () => store.getSettings());
   ipcMain.handle('store:saveSettings', (e, patch) => store.saveSettings(patch));
   ipcMain.handle('store:getDataDir', () => store.getDataDirPath());
@@ -52,7 +72,11 @@ function registerIpc() {
 
   /* ---------- 独立数据文件夹：位置切换 / 复制 / 还原 ---------- */
   const safeDataCall = (fn, dir) => {
-    try { return { ok: true, ...fn(dir) }; }
+    try {
+      const result=fn(dir);
+      if (fn!==store.copyToFolder) backup.notify();
+      return { ok:true,...result };
+    }
     catch (err) { return { ok: false, error: err.message }; }
   };
   ipcMain.handle('dialog:pickDataFolder', async (e, opts) => {
@@ -132,6 +156,30 @@ function registerIpc() {
       return { ok: false, error: error.message };
     }
   });
+
+  /* ---------- RealSpace 实景重建（本地 FastAPI 后端 + 独立漫游窗口） ---------- */
+  ipcMain.handle('realspace:url', async () => {
+    try {
+      return { ok: true, url: await realspaceService.ensureRunning() };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  });
+  ipcMain.handle('realspace:openExternal', async () => {
+    try {
+      return { ok: true, url: await realspaceService.openExternal() };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  });
+  ipcMain.handle('realspace:openRoam', async (_event, pid) => {
+    try {
+      return { ok: true, url: await realspaceService.openRoam(pid) };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  });
+  ipcMain.handle('realspace:status', async () => realspaceService.status());
 
   /* ---------- 文件系统 / 项目 ---------- */
   ipcMain.handle('dialog:pickProjectFolder', async () => {
@@ -477,6 +525,7 @@ function registerIpc() {
 
   /* ---------- 手机同步控制台 ---------- */
   ipcMain.handle('workbench-sync:status', () => workbenchSync.status());
+  ipcMain.handle('workbench-sync:check', () => workbenchSync.check());
   ipcMain.handle('workbench-sync:devices', () => workbenchSync.devices());
   ipcMain.handle('workbench-sync:enable', (e, on) => workbenchSync.setEnabled(on === true));
   ipcMain.handle('workbench-sync:trends', () => workbenchSync.trends());

@@ -1,6 +1,6 @@
 'use strict';
 
-/* ============ 桌面宠物（塞西）：设置开关 + 点击聊天 ============ */
+/* ============ 桌面宠物：设置开关 + 点击聊天 ============ */
 
 const Pet = {
   state: {
@@ -13,7 +13,7 @@ const Pet = {
   },
 
   async init() {
-    const s = await window.api.store.getSettings();
+    const s = await (window.App?.initialSettings?.() || window.api.store.getSettings()).catch(() => ({}));
     this.state.enabled = !!s.petEnabled;
     this.state.config = { ...this.state.config, ...(s.petConfig || {}) };
     // 桌面版：宠物 = Agent 的悬浮入口，由系统级悬浮球窗口承载，应用内浮窗隐藏
@@ -125,7 +125,7 @@ const Pet = {
       fab.style.backgroundImage = 'url("assets/pet/sprite.svg")';
       return;
     }
-    const src = cfg.avatar === 'xaihi-full' ? 'assets/pet/xaihi-full.png' : 'assets/pet/xaihi-half.png';
+    const src = 'assets/pet/sprite.svg';
     fab.style.backgroundImage = `url("${src}")`;
   },
 

@@ -20,6 +20,8 @@ const Reports = {
 
   renderHistory() {
     const list = document.getElementById('reportList');
+    const ids=new Set(this.history.map(r=>r.id));
+    for (const id of this.selected) if (!ids.has(id)) this.selected.delete(id);
     const sorted = [...this.history].sort((a, b) => (b.generatedAt || '').localeCompare(a.generatedAt || ''));
     if (sorted.length === 0) {
       list.innerHTML = `<div class="empty-tip">暂无生成记录</div>`;
@@ -27,13 +29,13 @@ const Reports = {
       return;
     }
     list.innerHTML = sorted.map((r) => `
-      <div class="report-item ${this.selected.has(r.id) ? 'selected' : ''}" data-id="${r.id}">
-        <label class="check report-check" title="选择用于导出">
-          <input type="checkbox" data-sel="${r.id}" ${this.selected.has(r.id) ? 'checked' : ''}>
+      <div class="report-item ${this.selected.has(r.id) ? 'selected' : ''}" data-id="${App.esc(r.id)}">
+        <label class="check report-check" title="选择报告">
+          <input type="checkbox" data-sel="${App.esc(r.id)}" ${this.selected.has(r.id) ? 'checked' : ''}>
         </label>
         <div class="report-item-body">
-          <div class="r-title">${r.type === 'daily' ? 'DAILY 日报' : 'WEEKLY 周报'} · ${App.esc(r.dateRange.label)}</div>
-          <div class="r-meta">${(r.generatedAt || '').slice(0, 16).replace('T', ' ')}${r.source === 'ai' ? ' · AI 润色' : ''}</div>
+          <div class="r-title">${r.type === 'daily' ? 'DAILY 日报' : 'WEEKLY 周报'} · ${App.esc(r.dateRange?.label || '')}</div>
+          <div class="r-meta">${App.esc((r.generatedAt || '').slice(0, 16).replace('T', ' '))}${r.source === 'ai' ? ' · AI 润色' : ''}</div>
         </div>
       </div>`).join('');
     this.updateSelCount();
@@ -42,6 +44,15 @@ const Reports = {
   updateSelCount() {
     const countEl = document.getElementById('reportSelCount');
     if (countEl) countEl.textContent = this.selected.size;
+    const all=document.getElementById('reportSelectAll');
+    all.checked=!!this.history.length && this.selected.size===this.history.length;
+    all.indeterminate=this.selected.size>0 && !all.checked;
+    const remove=document.getElementById('reportRecycleSelected');
+    if (remove) {
+      remove.hidden=!this.selected.size;
+      remove.textContent=`移入回收站（${this.selected.size}）`;
+      remove.disabled=!!this.removing;
+    }
   },
 
   renderPreview(content) {
@@ -49,7 +60,7 @@ const Reports = {
     if (this.editing && this.current) {
       box.innerHTML = `
         <div class="report-edit-head">
-          <h3>编辑报告 · ${App.esc(this.current.dateRange.label || '')}</h3>
+          <h3>编辑报告 · ${App.esc(this.current.dateRange?.label || '')}</h3>
           <div class="row">
             <button class="btn btn-primary btn-sm" id="reportEditSave">保存修改</button>
             <button class="btn btn-sm" id="reportEditCancel">取消</button>
@@ -61,7 +72,7 @@ const Reports = {
       document.getElementById('reportEditCancel').addEventListener('click', () => { this.editing = false; this.renderPreview(this.current.content); });
       return;
     }
-    if (!content) {
+    if (!content && !this.current) {
       box.innerHTML = `<div class="empty-tip">选择类型与日期后点击「生成报告」<br/><br/>报告将自动汇总：完成任务 · 文献阅读 · 项目动态</div>`;
       return;
     }
@@ -69,10 +80,10 @@ const Reports = {
       <div class="report-view-head">
         <div class="row">
           <button class="btn btn-sm" id="reportEditBtn">✎ 编辑</button>
-          <button class="btn btn-sm" id="reportDeleteBtn">删除</button>
+          <button class="btn btn-sm" id="reportDeleteBtn">移入回收站</button>
         </div>
       </div>
-      <div class="markdown">${App.markdown(content)}</div>`;
+      <div class="markdown">${App.markdown(content || '')}</div>`;
     document.getElementById('reportEditBtn').addEventListener('click', () => { this.editing = true; this.renderPreview(this.current.content); });
     document.getElementById('reportDeleteBtn').addEventListener('click', () => this.deleteCurrent());
   },
@@ -94,24 +105,60 @@ const Reports = {
   async saveEdit() {
     if (!this.current) return;
     const content = document.getElementById('reportEditArea').value;
-    await window.api.store.update('reports', this.current.id, { content, editedAt: new Date().toISOString() });
-    this.current.content = content;
-    this.editing = false;
-    this.history = await window.api.store.list('reports');
-    this.renderPreview(content);
-    App.toast('报告已更新', 'ok');
+    const row=this.current;
+    try {
+      const saved=await window.api.store.update('reports',row.id,{content,editedAt:new Date().toISOString()},{updatedAt:row.updatedAt || null});
+      if (!saved) throw new Error('报告已不在列表中，请先从回收站恢复。');
+      if (this.current===row) {
+        this.current=saved;
+        this.editing=false;
+        this.renderPreview(content);
+      }
+      this.history=await window.api.store.list('reports');
+      this.renderHistory();
+      App.toast('报告已更新','ok');
+    } catch (error) { App.toast(error.message,'error'); }
   },
 
   async deleteCurrent() {
-    if (!this.current) return;
-    if (!confirm('确定删除该报告？')) return;
-    await window.api.store.remove('reports', this.current.id);
-    this.selected.delete(this.current.id);
-    this.current = null;
-    this.history = await window.api.store.list('reports');
-    this.renderHistory();
-    this.renderPreview('');
-    App.toast('报告已删除', 'ok');
+    if (this.current) await this.recycle([this.current]);
+  },
+
+  async recycle(rows) {
+    if (this.removing || !rows.length) return;
+    if (this.editing && rows.some(r=>r.id===this.current?.id)) {
+      App.toast('请先保存或取消当前报告的编辑。','error');
+      return;
+    }
+    const label=rows.length===1?`${rows[0].dateRange?.label || ''}${rows[0].type==='daily'?'日报':'周报'}`:`选中的 ${rows.length} 份报告`;
+    if (!confirm(`将${label}移入回收站？已导出的文件会保留。`)) return;
+    this.removing=true;
+    this.updateSelCount();
+    let count=0;
+    try {
+      for (const row of rows) {
+        const moved=await window.api.store.remove('reports',row.id,{updatedAt:row.updatedAt || null});
+        if (!moved) throw new Error('报告已变更，请核对列表。');
+        count++;
+        this.selected.delete(row.id);
+        if (this.current?.id===row.id) {
+          this.current=null;
+          this.editing=false;
+          this.renderPreview('');
+        }
+      }
+      App.toast(`已将 ${count} 份报告移入回收站。`,'ok');
+    } catch (error) {
+      App.toast((count?`已移入 ${count} / ${rows.length} 份报告。`:'未移入回收站。')+error.message,'error');
+    } finally {
+      this.removing=false;
+      this.history=await window.api.store.list('reports');
+      this.renderHistory();
+      if (this.current && !this.editing) {
+        this.current=this.history.find(r=>r.id===this.current.id)||null;
+        this.renderPreview(this.current?.content||'');
+      }
+    }
   },
 
   /* ---------- 导出（单选 / 多选） ---------- */
@@ -167,6 +214,10 @@ const Reports = {
 window.Reports = Reports;
 
 document.addEventListener('DOMContentLoaded', () => {
+  document.querySelector('#page-reports .page-head').insertAdjacentHTML('beforeend',
+    '<div class="head-actions"><button type="button" class="btn btn-sm" id="reportRecycleSelected" hidden>移入回收站</button><button type="button" class="btn btn-sm" id="reportBin">回收站</button></div>');
+  document.getElementById('reportBin').onclick=()=>window.RecycleBin.open('reports');
+  document.getElementById('reportRecycleSelected').onclick=()=>Reports.recycle(Reports.history.filter(row=>Reports.selected.has(row.id)));
   document.getElementById('reportType').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn');
     if (!btn) return;

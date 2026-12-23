@@ -87,14 +87,14 @@ const ResearchPM = {
     this.bind();
     this.el('pmStaleBanner').hidden = true;
     this.el('pmTypeFilter').hidden = true;
-    this.el('pmStaleBtn').textContent = '旧项目工具';
+    this.el('pmStaleBtn').textContent = '项目与版本';
     this.el('pmStaleBtn').dataset.act = 'advanced-any';
     this.el('pmNewProjectBtn').textContent = '＋ 新建条目';
     document.querySelector('#page-pm .page-head h1').textContent = '科研条目';
     this.el('pmProjectSearch').placeholder = '搜索条目、目录或进度';
     this.el('pmHeadSub').textContent = items.filter(item => !item.archived).length + ' 个进行中条目';
     this.renderList();
-    this.renderDetail();
+    await this.renderDetail();
   },
 
   open(key, pane = 'files') {
@@ -118,10 +118,10 @@ const ResearchPM = {
     const items = this.items.filter(item => item.archived === this.showArchived &&
       (!term || [item.name, item.folder, ...ResearchRecords.visibleNotes(item).map(note => note.text)].some(value => value.toLowerCase().includes(term))));
     this.el('pmProjectList').innerHTML = `
-      <div class="pm-list-tools" aria-label="条目范围">
+      <div class="pm-list-tools" aria-label="条目范围" ${canReorder && items.length>1?'title="可拖拽条目调整顺序"':''}>
         <button class="btn" data-act="list-active" aria-pressed="${!this.showArchived}">进行中</button>
         <button class="btn" data-act="list-archived" aria-pressed="${this.showArchived}">已归档</button>
-        ${canReorder && items.length > 1 ? '<span class="pm-sort-hint">可拖拽排序</span>' : ''}
+        <button class="btn" data-act="entry-bin" title="恢复科研条目、项目和快捷入口">回收站</button>
       </div>
       ${items.map((item, idx) => {
         const last = ResearchRecords.visibleNotes(item)[0];
@@ -137,7 +137,7 @@ const ResearchPM = {
       }).join('') || '<div class="pm-empty">这个范围没有匹配的条目。</div>'}`;
   },
 
-  renderDetail() {
+  async renderDetail() {
     const e = this.esc;
     const box = this.el('pmDetail');
     const item = this.current();
@@ -158,25 +158,29 @@ const ResearchPM = {
       this.shortcutState = new Map();
       this.shortcutRelSet = null;
     }
+    box.dataset.folder=String(!!item.folder);
     box.innerHTML = `
       <section class="pm-card pm-item-head">
         <div class="pm-item-title"><h2>${e(item.name)}</h2>
           ${item.archived ? '<span class="pm-chip">已归档</span>' : ''}
           <button class="btn" data-act="new-task">＋ 待办</button>
+          <button class="btn" data-act="experiment">＋ 实验记录</button>
           <button class="btn" data-act="ask">回顾进度</button>
           <details class="pm-more"><summary>更多操作</summary>
             <button class="btn" data-act="edit">编辑条目</button>
             <button class="btn" data-act="archive">${item.archived ? '恢复为进行中' : '归档条目'}</button>
             ${item.source === 'project' ? '<button class="btn" data-act="advanced">版本与交付</button>' : ''}
+            <button class="btn btn-danger" data-act="trash-entry">移入回收站</button>
           </details>
         </div>
         <div class="pm-folder-line">
           <span class="pm-folder-path" title="${e(item.folder)}">${e(item.folder || '未关联文件夹')}</span>
-          <button class="btn" data-act="open-folder" ${item.folder ? '' : 'disabled'}>打开文件夹</button>
+          ${item.folder ? '<button class="btn" data-act="open-folder">打开文件夹</button>' : ''}
           <button class="btn" data-act="edit">${item.folder ? '更换位置' : '关联文件夹'}</button>
         </div>
       </section>
-      <div id="pmPapers"></div><div id="pmShortcuts"></div>
+      <section class="pm-card flow-records" id="pmPapers" aria-label="本条目的关联记录"></section>
+      <div id="pmShortcuts"></div>
       <div class="pm-pane-tabs" role="group" aria-label="条目详情">
         <button class="btn" data-act="pane-files">文件</button>
         <button class="btn" data-act="pane-notes">进度</button>
@@ -197,7 +201,7 @@ const ResearchPM = {
           <div class="pm-notes" id="pmNotes"></div>
         </section>
       </div>`;
-    window.Submissions?.showPapers?.(this.el('pmPapers'), item);
+    const linked=WorkbenchFlow.projectRecords(this.el('pmPapers'),item);
     const draft = this.draft(item.key);
     this.noteInput().value = draft;
     this.el('pmNoteStatus').textContent = draft ? '已恢复草稿' : '';
@@ -208,6 +212,7 @@ const ResearchPM = {
     this.renderTree();
     void this.refreshShortcuts();
     if (item.folder) void this.loadFolder(this.treeRoot || item.folder);
+    await linked;
   },
 
   setPane(pane) {
@@ -303,6 +308,7 @@ const ResearchPM = {
     const item = this.current();
     if (!box || !item) return;
     const list = this.shortcutList();
+    box.hidden=!item.folder && !list.length;
     this.shortcutRelSet = new Set(list.map(sc => sc.rel));
     const rows = list.map(sc => {
       const state = this.shortcutState.get(sc.id);
@@ -322,7 +328,7 @@ const ResearchPM = {
             ? `<button class="btn" data-act="shortcut-relocate" data-id="${e(sc.id)}">重新定位</button>`
             : `<button class="btn" data-act="shortcut-focus" data-id="${e(sc.id)}">浏览</button>
                <button class="btn" data-act="shortcut-open" data-id="${e(sc.id)}">打开</button>`}
-          <button class="btn pm-mini danger" data-act="shortcut-remove" data-id="${e(sc.id)}" title="移除快捷入口，不删除文件夹">移除</button>
+          <button class="btn pm-mini danger" data-act="shortcut-remove" data-id="${e(sc.id)}" title="将快捷入口移入回收站，保留文件夹">移除</button>
         </div>
       </div>`;
     }).join('');
@@ -355,15 +361,42 @@ const ResearchPM = {
   async removeShortcutEntry(id) {
     const item = this.current();
     if (!item) return;
-    const target = this.shortcutList().find(sc => sc.id === id);
-    const state = this.shortcutState.get(id);
-    const record = await window.api.pm.removeShortcut(item.key, id);
-    this.replaceItem(item, record);
+    const index = item.raw.shortcuts?.findIndex(sc => sc?.id === id) ?? -1;
+    if (index < 0) throw new Error('此快捷入口已变更，请重新打开条目。');
+    const target = item.raw.shortcuts[index];
+    if (!confirm(`将快捷入口「${target.name || target.rel}」移入回收站？文件夹和文件保留在原处。`)) return;
+    const result = await window.api.bin.move({ domain:this.domain(item),kind:'item',record:item.raw,field:'shortcuts',index });
+    if (!result?.ok || !result.record) throw new Error(result?.error || '快捷入口未移入回收站。');
+    this.replaceItem(item, result.record);
+    App.toast('快捷入口已移入回收站，原文件夹未变动。', 'ok');
+    if (this.activeKey!==item.key) return;
     this.shortcutState.delete(id);
     this.shortcutRelSet = null;
     this.renderShortcuts();
     if (!this.fileQuery) this.renderTree();
-    App.toast('已移除快捷入口「' + (target?.name || state?.name || '') + '」，文件夹和里面的文件仍在原处');
+  },
+
+  async trashEntry(item) {
+    if (!item || this.saving.has(item.key)) return;
+    if (!confirm(`将科研条目「${item.name}」及其进度记录移入回收站？\n本地文件夹、待办、实验和投稿都会保留。恢复条目后可继续查看关联记录。`)) return;
+    this.saving.add(item.key);
+    try {
+      const removed = await window.api.store.remove(this.domain(item),item.id,{updatedAt:item.raw.updatedAt || null});
+      if (!removed) throw new Error('条目已变更，请刷新后再试。');
+      if (this.activeKey===item.key) {
+        const next=this.items.find(other=>other.key!==item.key && other.archived===item.archived);
+        this.activeKey=next?.key || null;
+        this.editingNote=null;
+        this.filterText='';
+        this.el('pmProjectSearch').value='';
+        ++this.searchRun;
+      }
+      if (item.source==='project') App.state.projects=App.state.projects.filter(project=>project.id!==item.id);
+      App.toast('科研条目已移入回收站。','ok');
+      await this.render();
+    } finally {
+      this.saving.delete(item.key);
+    }
   },
 
   async toggleShortcut(path) {
@@ -669,11 +702,14 @@ const ResearchPM = {
     const item = this.current();
     const note = item?.notes.find(entry => entry.id === id);
     switch (act) {
-      case 'select': return this.open(key);
+      case 'select':
+        document.querySelector('.main').scrollTop=0;
+        return this.open(key);
       case 'move-up': return this.moveItem(key, -1);
       case 'move-down': return this.moveItem(key, 1);
       case 'list-active': case 'list-archived':
         this.showArchived = act === 'list-archived'; return this.renderList();
+      case 'entry-bin': return window.RecycleBin.open('pmProjects');
       case 'edit': return this.openDialog(item);
       case 'pick-folder': {
         const folder = await window.api.dialog.pickProjectFolder();
@@ -683,6 +719,7 @@ const ResearchPM = {
       case 'archive':
         await this.updateItem(item, { archivedAt: item.archived ? null : new Date().toISOString() });
         return this.render();
+      case 'trash-entry': return this.trashEntry(item);
       case 'advanced':
         Projects.activeId = item.id;
         return App.navigate('projects');
@@ -793,6 +830,9 @@ const ResearchPM = {
       case 'more-notes': this.noteLimit += 30; return this.renderNotes();
       case 'new-task': case 'task-note':
         return Tasks.openFromPage(null, { projectId: item.taskId, title: (note?.text || '').slice(0, 100) });
+      case 'experiment':
+        if (await App.navigate('lab')) await LabNotebook.newForProject(item.key);
+        return;
       case 'ask': {
         const ready = await Assistant.open(item);
         if (ready && App.state.activePage === 'assistant') {

@@ -8,7 +8,7 @@
  *    profile / research / education / skills / updated 等非成果键一律原样保留。
  * 2. 按 id 合并，绝不整对象覆盖；网站原有条目（含 placeholder:true 模板）一律保留。
  * 3. 成果源为空时直接跳过写入 —— 软件当前 achievements 为空，
- *    一次「空成果全量覆盖」会清零主页 14 条已有成果，这是最危险的路径。
+ *    防止空列表覆盖网站已有成果。
  * 4. 配置存独立文件 userData/site-sync.json，绝不经 store.saveSettings()
  *    （settings 域存在「解析失败 → 空缓存 → 任意写入整域覆盖」的自毁缺陷）。
  * 5. 产物是 `window.SITE_DATA = {...};` 的 JS 赋值语句，不是 JSON；
@@ -21,8 +21,8 @@ const os = require('os');
 const vm = require('vm');
 const crypto = require('crypto');
 
-const DEFAULT_DIR = 'C:/Users/20778/Documents/Codex/2026-11-08/https-song-research-homepage-app-workbuddy-2/work';
-const DEFAULT_URL = 'https://song-research-homepage.app.workbuddy.host/?sharecode=YSXOGOLNNP';
+const DEFAULT_DIR = '';
+const DEFAULT_URL = '';
 
 /** 允许被同步写入的网站顶层键。其余键永远不动。 */
 const OUT_KEYS = ['publications', 'projects', 'honors', 'patents', 'datasets', 'activities'];

@@ -1,0 +1,109 @@
+/* Loaded inside the layout's ShadowRoot. */
+.wrap{max-width:1420px;padding:0 0 20px;background:transparent;font:14px/1.5 "Microsoft YaHei",sans-serif;color:#20364e;container-type:inline-size;--ink:#213b57;--accent:#165fc2;--border:#dce5f0}
+.wrap [hidden]{display:none!important}
+.wrap input,.wrap button,.wrap textarea,.wrap select{font:inherit;font-size:13px;border:1px solid #d2ddec;border-radius:7px;color:var(--ink);padding:6px 9px;background:#fff;min-width:0;max-width:100%}
+.wrap :is(input,button,select){height:33px;line-height:1.2}
+.wrap button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:500;white-space:nowrap;width:auto}
+.wrap button:hover:not(:disabled),#editor button:hover:not(:disabled){background:#eff6ff;border-color:#a5c5eb;color:#154c9e}
+.wrap :is(input,button,textarea,select):focus-visible{outline:2px solid #67a0eb;outline-offset:1px}
+.wrap input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:#155bc4}
+.wrap button.fg-main,#editor button.fg-main,#editor button#quick,.wrap #save,.wrap #copy{background:var(--accent);color:white;border:1px solid var(--accent)}
+.wrap button.fg-main:hover:not(:disabled),#editor button.fg-main:hover:not(:disabled),#editor button#quick:hover,.wrap #save:hover,.wrap #copy:hover{background:#124e9e;color:white}
+.wrap button.fg-danger,.wrap #remove{color:#a94136;border-color:#f1d3cd;background:#fff}
+.wrap small,#editor small{color:#637891;font-size:12px}
+.wrap section,.fg-card{background:white;border-radius:13px;border:1px solid var(--border);box-shadow:0 2px 6px #1c395104;padding:16px;min-width:0}
+.wrap section section{box-shadow:none}
+.wrap b,.wrap h2{color:var(--ink)}
+#figHead,#figHead>div,.fig-row,#figHead nav,.fg-check{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+#figHead{margin:0 0 15px;gap:16px}
+#figHead h1{font-size:23px;line-height:1.3;margin:0;color:#142f4e}
+#figHead small{font-weight:500;padding:3px 7px;background:#eaf1fb;border-radius:5px;color:#526d90}
+#figHead nav{padding:3px;gap:2px;border-radius:9px;background:#e5edf7}
+#figHead nav button{border:none;border-radius:7px;background:transparent;color:#5f7189;font-size:14px;padding:0 16px}
+#figHead nav button[aria-pressed=true]{color:var(--accent);font-weight:600;background:white;box-shadow:0 1px 4px #30476917}
+#fgBin{margin-left:auto}
+.fig-lib{margin-bottom:12px}
+#fgLibrary{flex:1;max-width:35%;min-width:110px}
+#fgName{flex:1.3;min-width:110px}
+#fgEditor{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,32%,386px);gap:14px;align-items:start}
+#fgLeft{min-width:0;display:grid;gap:12px}
+#fgEditor .fg-card{padding:14px}
+#fgEditor b,#fgEditor strong{font-size:14px;letter-spacing:.1px}
+#fgEditor .fg-row{flex-wrap:wrap}
+.fg-kinds{gap:4px}
+.fg-kinds svg{width:18px;height:17px;stroke:currentColor;color:inherit;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fg-kinds button{font-size:13px;color:#425c7d;border:1px solid transparent;padding:0 9px}
+.fg-kinds button[aria-pressed=true]{border:1px solid #b6d2fa;background:#edf5ff;color:#145bb4;font-weight:600}
+#fgScale,#fgCount{font:12px "Segoe UI","Microsoft YaHei",sans-serif;color:#63788e}
+#fgScale{margin-left:auto;font-variant-numeric:tabular-nums}
+#fgPreview{display:grid;place-items:center;background:#ecf1f7;border-radius:8px;margin:12px 0;color:#6c829b;height:clamp(245px,42vh,540px);padding:16px;overflow:hidden}
+#fgPreview svg{display:block;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 2px 11px #1d324416;aspect-ratio:var(--ratio,1.4167);background:white}
+#fgPreview>svg{width:min(100%,calc((clamp(245px,42vh,540px) - 32px) * var(--ratio,1.4167)))}
+#fgWarn,#fgMissing{color:#945108;font-size:12px;overflow-wrap:anywhere}
+#fgWarn:not(:empty),#fgMissing:not(:empty){margin:8px 0}
+.fg-output select,#fgBar #fgGroupFormat{width:132px;max-width:100%}
+#fgPlace,#fgImport,#fgHeaders,#fgFit,#fgReset{margin-left:auto}
+.fg-origin{margin-top:10px}
+.fg-origin button,#fgFit,#fgHeaders,#fgReset{height:auto;color:#195db4;border:0;padding:3px 0;background:none}
+#fgEditor #fgScript,#fgEditor #fgData{display:block;font:13px/1.55 Consolas,"Microsoft YaHei",monospace;margin:10px 0 4px;resize:vertical;tab-size:10;min-height:74px;white-space:pre;overflow:auto}
+#fgEditor #fgData{background:#f8fafc}
+.fg-section{border-top:1px solid #e5ebf2;padding:11px 0;margin-top:5px;display:grid;gap:8px}
+.fg-section:last-child{padding-bottom:0}
+.fg-2,.fg-3,.fg-font,#fgColors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.fg-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#fgSettings label,#fgSettings .fg-font>span{display:block;font-size:12px;color:#52677f;min-width:0}
+#fgSettings :is(input,select){display:block;margin-top:3px;font-size:13px;padding:6px 7px}
+#fgSettings input:disabled{color:#8393a8;background:#edf2f7}
+#fgSettings .fg-font{grid-template-columns:44px minmax(0,1fr) 72px;align-items:center}
+#fgSettings .fg-font :is(select,input){margin:0}
+#fgSettings :is(.fg-check,#fgColors) label{display:flex;gap:6px;align-items:center;min-height:31px;color:#305173;cursor:pointer}
+#fgSettings .fg-check{min-height:33px;gap:16px}
+#fgSettings .fg-check input{margin:0}
+#fgSettings #fgColors input{padding:1px;flex:none;width:30px;height:26px;cursor:pointer;background:white;margin:0}
+#fgColors span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fgSettings details{font-size:13px;color:#2a5c9b}
+#fgSettings summary{padding:4px 0}
+#fgSettings .fg-jump{gap:4px;flex-wrap:nowrap;background:white;position:sticky;top:-14px;z-index:1;padding:6px 0;box-shadow:0 -12px #fff}
+#fgSettings .fg-jump button{font-size:12px;color:#225da7;padding:0 5px;height:26px;border:0;border-radius:4px;background:#f1f6fc}
+#fgSettings .fg-jump #fgReset{padding:0 2px;background:transparent}
+#fgSettings .fg-jump button:hover{background:#deecff}
+@container(min-width:636px){
+ #fgSettings{max-height:max(355px,calc(100vh - 195px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b8cce5 transparent;scroll-padding-top:52px}
+}
+#fgGroup #editor{margin-top:0;padding:16px}
+#editor #tools button,#editor #dims button,#editor #fgBar button:not(.fg-main){padding:5px 10px;color:#2a4c72;background:white;font-size:13px;border:1px solid #d2ddec}
+#editor #tools button#quick{background:var(--accent);color:white}
+#editor #dims :is(input,select){font-size:13px;width:79px}
+#editor #dims input[type=checkbox]{width:15px}
+#editor #dims{font-size:13px}
+#fgBar{padding:10px 0;border-top:1px solid #e3ebf5}
+#fgBar #fgSaved{flex:1;min-width:118px}
+#fgHelp{font-size:12px;color:#53708c;margin:10px 0 4px}
+#fgGroup #paper div{border:1.5px solid #759bc7;background:#f2f7fd;color:#6481a3}
+#fgGroup #paper div.sel{border:2px solid #2064c7;background:#e4effe;color:#155bc4}
+#fgGroup #paper i{background:linear-gradient(135deg,transparent 45%,#2b6bc3 46%);z-index:3}
+#fgGroup #paper .fg-thumb{position:absolute;inset:0;background:white;pointer-events:none}
+#fgGroup #paper .fg-thumb svg{width:100%;height:100%;display:block}
+#fgGroup #paper .fg-filled{align-items:start;justify-items:start;color:transparent}
+#fgGroup #paper .fg-filled::after{content:attr(data-tag);font-weight:600;color:#193859;position:absolute;left:2px;top:0;font-size:11px;pointer-events:none}
+@container(max-width:860px){
+ #fgEditor{gap:8px;grid-template-columns:minmax(0,1fr) 277px}
+ #fgEditor .fg-card{padding:10px}
+ #fgSettings .fg-jump{top:-10px;gap:2px}
+ #fgSettings .fg-jump button{padding:0 4px}
+ .fg-kinds button{padding:0 5px;gap:4px}
+ #fgScale{font-size:11px}
+ .fg-output select{width:113px}
+ #fgEditor .fg-output{gap:5px}
+ .fg-output button{padding:5px 6px}
+ #fgEditor .fg-origin small{flex:1;line-height:1.4}
+ #fgBar select#fgGroupFormat{width:115px}
+ #fgGroup #editor{padding:12px}
+}
+@container(max-width:635px){
+ #fgEditor{grid-template-columns:minmax(0,1fr)}
+ #fgLibrary,#fgName{min-width:35%;max-width:100%}
+ #figHead small{display:none}
+ #figHead{gap:8px}
+ #figHead nav button{padding:0 9px}
+}

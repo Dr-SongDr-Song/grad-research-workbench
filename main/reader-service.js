@@ -16,11 +16,12 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const READER_DIR = 'C:\\Users\\20778\\Documents\\Codex\\2026-10-01\\w\\outputs\\论文阅读助手';
+const READER_DIR = process.env.WORKBENCH_READER_DIR || path.join(app.getPath('home'), 'ResearchReader');
 const PY_CANDIDATES = [
-  'C:\\Users\\20778\\.codex\\runtimes\\nature-skills\\venv\\Scripts\\pythonw.exe',
-  'C:\\Users\\20778\\.codex\\runtimes\\nature-skills\\venv\\Scripts\\python.exe'
-];
+  process.env.WORKBENCH_READER_PYTHON,
+  path.join(READER_DIR, '.venv', 'Scripts', 'python.exe'),
+  path.join(READER_DIR, '.venv', 'bin', 'python')
+].filter(Boolean);
 
 let child = null;
 let cachedUrl = '';
@@ -72,7 +73,7 @@ async function ensureRunning() {
   if (!fs.existsSync(entry)) throw new Error(`找不到论文阅读助手程序：${entry}`);
 
   const python = PY_CANDIDATES.find((p) => fs.existsSync(p));
-  if (!python) throw new Error('找不到 Python 运行环境，请检查 .codex/runtimes/nature-skills/venv');
+  if (!python) throw new Error('找不到阅读助手的 Python，请配置 WORKBENCH_READER_PYTHON');
 
   child = spawn(python, [entry, '--serve-only', '--connection-file', connectionFile()], {
     cwd: READER_DIR,

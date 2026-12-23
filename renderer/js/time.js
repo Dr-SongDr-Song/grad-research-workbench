@@ -208,6 +208,8 @@ const Time = {
 
   /* ---------- 时间分布图 ---------- */
   async renderCharts() {
+    if (App.state.activePage !== 'time') return;
+    if (!window.echarts) await App.loadScript('vendor/echarts.min.js');
     const logs = await window.api.store.list('timeLogs');
     const today = App.todayStr();
     const weekStart = this.weekStart();
@@ -283,6 +285,22 @@ const Time = {
       .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
       .slice(0, 20);
     const box = document.getElementById('timeLogList');
+    box.onclick = async event => {
+      const button = event.target.closest('[data-log-delete]');
+      if (!button || button.disabled) return;
+      const row = list.find(l=>String(l.id)===button.dataset.logDelete);
+      if (!row) return;
+      const label = this.categoryLabels[row.category] || row.category || '时间记录';
+      if (!confirm(`将 ${row.date} 的「${label} · ${row.minutes} 分钟」移入回收站？${row.note?'\n'+row.note:''}`)) return;
+      button.disabled = true;
+      try {
+        const moved = await window.api.store.remove('timeLogs',row.id,{updatedAt:row.updatedAt});
+        if (!moved) throw new Error('这条时间记录已不存在。');
+        App.toast('时间记录已移入回收站','ok');
+        await Promise.all([this.renderStats(),this.renderCharts(),this.renderLogs()]);
+      } catch (error) { App.toast(error.message,'error'); }
+      finally { button.disabled = false; }
+    };
     if (!list.length) {
       box.innerHTML = `<div class="empty-tip" style="padding:20px 0">今天还没有时间记录，番茄钟完成后会自动计入「专注」</div>`;
       return;
@@ -294,9 +312,10 @@ const Time = {
         <div class="time-log-item">
           <span class="time-log-dot" style="background:${color}"></span>
           <span class="time-log-label">${App.esc(label)}</span>
-          <span class="time-log-min">${l.minutes} 分钟</span>
+          <span class="time-log-min">${App.esc(String(l.minutes))} 分钟</span>
           <span class="time-log-src">${l.source === 'pomodoro' ? '番茄钟' : '手动'}</span>
           ${l.note ? `<span class="time-log-note">${App.esc(l.note)}</span>` : ''}
+          <button type="button" class="btn btn-sm danger" style="flex:none;${l.note?'':'margin-left:auto'}" data-log-delete="${App.esc(String(l.id))}" title="将时间记录移入回收站">删除</button>
         </div>`;
     }).join('');
   }

@@ -340,7 +340,7 @@ let cachedSummary=[];
 let lastSummaryAt=0;
 const expandedApps=new Set();
 
-const isPageVisible=()=>root.classList.contains('active');
+const isPageVisible=()=>!document.hidden && root.classList.contains('active');
 
 function parseRows(text){
  const out=[];
@@ -742,24 +742,23 @@ async function updateHistory(){
  </tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:#6b8291;padding:18px">暂无历史记录</td></tr>';
 }
 
-async function update(forceSummary){
- if(!window.usageLog)return;
+async function refreshPanel(forceSummary){
  const now=today();
  day.max=now;
  if(!day.value)day.value=now;
 
  try{
-  const todayRaw=await usageLog.read(now,true);
+  if(activeTab==='hist'){await updateHistory();return;}
+  const todayRaw=(day.value===now)?await usageLog.read(now,true):'';
   const todayRows=parseRows(todayRaw);
   const todayStats=analyzeDay(todayRows);
-  if(badge)badge.textContent=fmtShort(todayStats.activeSec);
+  if(badge && day.value===now)badge.textContent=fmtShort(todayStats.activeSec);
 
-  if(!isPageVisible())return;
-  if(activeTab==='hist'){await updateHistory();return;}
+  if(!isPageVisible() || activeTab!=='day')return;
 
   const date=day.value||now;
   const list=date===now?todayRows:parseRows(await usageLog.read(date,true));
-  if(date!==day.value)return;
+  if(date!==day.value || !isPageVisible() || activeTab!=='day')return;
   currentRows=list;
   const st=date===now?todayStats:analyzeDay(list);
 
@@ -953,7 +952,31 @@ window.addEventListener('resize',()=>{
 
 day.onchange=()=>update(false);
 
-window.UsageMonitor={render:()=>requestAnimationFrame(()=>update(true))};
-update(true);
-setInterval(()=>update(false),5000);
+let updateTimer, running=false, queued=false, lastToday='';
+async function update(force=true) {
+ clearTimeout(updateTimer);
+ if(!isPageVisible())return;
+ if(!window.usageLog){
+  q('#uState').textContent='请在桌面版查看本机监控记录。';
+  return;
+ }
+ if(running){queued=true;return;}
+ running=true;
+ try{
+  const now=today();
+  if(day.value===lastToday)day.value=now;
+  lastToday=now;
+  await refreshPanel(force);
+ }catch{
+  q('#uState').textContent='监控记录暂不可用，请稍后重试。';
+ }finally{
+  running=false;
+  const again=queued;
+  queued=false;
+  if(isPageVisible())updateTimer=setTimeout(()=>update(again),again?0:5000);
+ }
+}
+document.addEventListener('workbench:page',()=>clearTimeout(updateTimer));
+document.addEventListener('visibilitychange',()=>{ clearTimeout(updateTimer); if(isPageVisible())update(true); });
+window.UsageMonitor={render:()=>update(true)};
 })();

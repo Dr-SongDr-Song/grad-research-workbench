@@ -12,7 +12,12 @@ const { agenda, agendaPort: port } = require('./profile');
 const secretFile = path.join(agenda, 'edit-password.txt');
 const clone = value => JSON.parse(JSON.stringify(value));
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const dayFormatter = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+const today = () => dayFormatter.format(new Date());
+let cachedSnapshot;
+store.onWrite(domain => {
+  if (domain === 'tasks' || domain === 'dailyPlans') cachedSnapshot = null;
+});
 function dayPlus(day, n) {
   return new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 }
@@ -51,7 +56,7 @@ function atomic(file, value) {
 function journalPath() { return path.join(app.getPath('userData'), 'agenda-edit-transaction.json'); }
 function applyTransaction(transaction) {
   try {
-    for (const domain of ['tasks', 'dailyPlans', 'inspirations', 'dailyFinances', 'monthlyFinances']) {
+    for (const domain of ['recycleBin','tasks', 'dailyPlans', 'inspirations', 'dailyFinances', 'monthlyFinances']) {
       if (!transaction.collections[domain]) continue;
       atomic(path.join(transaction.dataDir, domain + '.json'), transaction.collections[domain]);
       const current = store.list(domain);
@@ -61,6 +66,8 @@ function applyTransaction(transaction) {
       atomic(path.join(app.getPath('userData'), 'agenda-edit-receipts.json'), transaction.receipts);
     }
     fs.unlinkSync(journalPath());
+    // 通知提醒引擎和快照缓存时，所有文件及编辑回执均已提交。
+    for (const domain of Object.keys(transaction.collections)) store.notifySync(domain);
   } catch (error) {
     // Roll back a recoverable disk error before other desktop operations can run.
     // A process interruption leaves the journal for startup recovery.
@@ -88,8 +95,8 @@ function recover() {
   applyTransaction(value);
 }
 function linkedTask(item) { return item.taskId ? store.get('tasks', item.taskId) : null; }
-function eventPlan(plan, item) {
-  const linked = linkedTask(item);
+function eventPlan(plan, item, byId) {
+  const linked = item.taskId ? byId.get(item.taskId) : null;
   return {
     ref: { kind: 'plan', planId: plan.id, id: item.id },
     version: digest([plan, linked]),
@@ -100,17 +107,21 @@ function eventPlan(plan, item) {
 }
 function snapshot() {
   const firstDay = today(), lastDay = dayPlus(firstDay, 364);
-  const events = [], linked = new Set();
-  for (const plan of store.list('dailyPlans')) {
+  const tasks = store.list('tasks'), plans = store.list('dailyPlans');
+  if (cachedSnapshot?.value.firstDay === firstDay && cachedSnapshot.tasks === tasks && cachedSnapshot.plans === plans) {
+    return cachedSnapshot.value;
+  }
+  const events = [], linked = new Set(), byId = new Map(tasks.map(t=>[t.id,t]));
+  for (const plan of plans) {
     if (!validDate(plan.date) || plan.date < firstDay || plan.date > lastDay) continue;
     for (const item of plan.items || []) {
       if (!item.id || !plan.id) continue;
-      const event = eventPlan(plan, item);
+      const event = eventPlan(plan, item, byId);
       if (item.taskId) linked.add(JSON.stringify([item.taskId, plan.date]));
       events.push(event);
     }
   }
-  for (const task of store.list('tasks')) {
+  for (const task of tasks) {
     const day = task.dueDate;
     if (!task.id || !validDate(day) || day > lastDay || (day < firstDay && task.status === 'done') ||
         linked.has(JSON.stringify([task.id, day]))) continue;
@@ -124,10 +135,12 @@ function snapshot() {
   events.sort((a, b) => a.date.localeCompare(b.date) || (a.start || '99:99').localeCompare(b.start || '99:99'));
   // revision is a stable fingerprint of the published window; clients use it to
   // tell "same data" from "changed data" without hashing the JSON themselves.
-  return { firstDay, lastDay, events, editable: true, canCreate: true,
+  const value = { firstDay, lastDay, events, editable: true, canCreate: true,
     revision: digest({ firstDay, lastDay, events, editable: true }) };
+  cachedSnapshot = { tasks, plans, value };
+  return value;
 }
-function saveMobileNote(body) {
+function saveMobileNote(body, omitSnapshot) {
   const { operationId, content, createdAt } = body;
   const text = typeof content === 'string' ? content.trim() : '';
   const timestamp = typeof createdAt === 'string' ? Date.parse(createdAt) : NaN;
@@ -144,7 +157,7 @@ function saveMobileNote(body) {
   if (receipt || existing) {
     if (receipt ? receipt.hash !== hash : digest(['note', existing.content, existing.createdAt]) !== hash)
       fail(409, '此保存编号已用于另一条记录');
-    return snapshot();
+    return omitSnapshot ? { ok: true } : snapshot();
   }
   const before = clone(store.list('inspirations'));
   const title = [...text.split('\n', 1)[0]].slice(0, 35).join('');
@@ -159,7 +172,7 @@ function saveMobileNote(body) {
   for (const window of BrowserWindow.getAllWindows()) {
     if (!window.isDestroyed()) window.webContents.send('workbench-sync:agenda-changed', { source: 'agenda-app', domain: 'inspirations' });
   }
-  return snapshot();
+  return omitSnapshot ? { ok: true } : snapshot();
 }
 function financeLine(value) {
   if (!value || typeof value !== 'object' || typeof value.matter !== 'string' || value.matter.length > 120)
@@ -192,14 +205,20 @@ function saveFinance(body, omitSnapshot) {
   let records;
   if (existing) {
     if (existing.revision > revision) return omitSnapshot ? { ok: true } : snapshot();
-    if (existing.revision === revision &&
-        digest([existing.overspending, existing.income]) === digest([overspending, income])) return omitSnapshot ? { ok: true } : snapshot();
+    if (existing.revision === revision) {
+      if (existing[field] !== period || digest([existing.overspending, existing.income]) !== digest([overspending, income])) {
+        fail(409, '收支记录版本相同但内容不同，请核对记录。');
+      }
+      return omitSnapshot ? { ok:true } : snapshot();
+    }
     records = current.map(item => item === existing
-      ? { ...item, overspending, income, revision, updatedAt: stamp }
+      ? { ...item, [field]:period, overspending, income, revision, updatedAt: stamp }
       : item);
   } else {
-    const id = `${period}#${operationId.slice(0, 8)}`;
-    records = current.filter(item => item.id !== id);
+    let id = `${period}#${operationId.slice(0, 8)}`;
+    if (current.some(item=>item.id===id)) id = `${period}#${operationId}`;
+    if (current.some(item=>item.id===id)) fail(409, '收支记录编号冲突，请核对后重试。');
+    records = current.slice();
     records.push({ id, [field]: period, overspending, income, revision, operationId, updatedAt: stamp });
     records.sort((a, b) => String(a[field]).localeCompare(String(b[field])) || String(a.id).localeCompare(String(b.id)));
   }
@@ -216,8 +235,7 @@ function save(body, options) {
   const omitSnapshot = Boolean(options && options.omitSnapshot);
   recover();
   if (body?.mode === 'note') {
-    const res = saveMobileNote(body);
-    return omitSnapshot ? { ok: true } : res;
+    return saveMobileNote(body, omitSnapshot);
   }
   if (body?.mode === 'dailyFinance' || body?.mode === 'monthlyFinance') return saveFinance(body, omitSnapshot);
   const { ref, version, changes, operationId } = body || {};
@@ -251,7 +269,7 @@ function save(body, options) {
   const receipt = receipts.find(value => value.id === operationId);
   if (receipt) {
     if (receipt.hash !== hash) fail(409, '此保存编号已用于另一项修改');
-    return snapshot();
+    return omitSnapshot ? { ok: true } : snapshot();
   }
   const collections = {};
   if (creating) {
@@ -302,6 +320,7 @@ function save(body, options) {
     if (!task) fail(404, '电脑上已删除此任务，请重新同步');
     checkVersion(digest(task), '电脑上的任务已修改，请同步后重新编辑', taskView(task));
     if (changes.start) fail(400, '截止任务只有日期，时间请在每日安排中设置');
+    if (task.startDate && changes.date !== task.dueDate && changes.date < task.startDate) fail(400, '截止日期不能早于任务开始日期');
     collections.tasks = clone(store.list('tasks'));
     const next = collections.tasks.find(value => value.id === task.id);
     Object.assign(next, { title: changes.title.trim(), dueDate: changes.date, priority: changes.priority,
@@ -347,6 +366,14 @@ function save(body, options) {
         nextTask.completedAt = changes.done ? new Date().toISOString() : null;
       }
     }
+  }
+  if (deleting) {
+    const plan=ref.kind==='plan'?store.get('dailyPlans',ref.planId):null;
+    const request=plan&&plan.items.length>1
+      ? {kind:'item',domain:'dailyPlans',record:plan,field:'items',index:plan.items.findIndex(v=>v.id===ref.id)}
+      : {kind:'record',domain:plan?'dailyPlans':'tasks',id:plan?ref.planId:ref.id};
+    const {entry}=store.bin.prepare(request);
+    collections.recycleBin=[entry,...store.list('recycleBin')];
   }
   const before = {};
   for (const domain of Object.keys(collections)) before[domain] = clone(store.list(domain));

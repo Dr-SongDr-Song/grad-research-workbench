@@ -8,8 +8,9 @@ const { portable, local } = require('./profile');
 
 const bundle = path.join(__dirname, 'asset-center');
 const bundledPython = path.join(bundle, 'python', 'python.exe');
-const python = fs.existsSync(bundledPython) ? bundledPython :
-  path.join(local, 'Programs', 'Python', 'Python312', 'python.exe');
+const localPython = path.join(local, 'Programs', 'Python', 'Python312', 'python.exe');
+const python = process.env.WORKBENCH_PYTHON || (fs.existsSync(bundledPython) ? bundledPython :
+  fs.existsSync(localPython) ? localPython : process.platform === 'win32' ? 'python.exe' : 'python3');
 const rootFor = dataDir => path.join(dataDir, 'asset-center');
 
 function copy(source, destination) {

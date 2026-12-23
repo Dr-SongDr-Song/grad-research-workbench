@@ -151,11 +151,11 @@ const Github = {
 
   /* ---------- 删除订阅 ---------- */
   async removeSub(id) {
-    if (!confirm('确定删除该订阅？')) return;
+    if (!confirm('将该订阅移入回收站？')) return;
     await window.api.store.remove('githubSubs', id);
     if (this.activeId === id) this.activeId = null;
     await this.render();
-    App.toast('已删除订阅', 'ok');
+    App.toast('订阅已移入回收站', 'ok');
   },
 
   /* ---------- 官网热榜 ---------- */

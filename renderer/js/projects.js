@@ -260,7 +260,14 @@ const Projects = {
     }
   },
 
-  async save(action, dialog) {
+  async recycleItem(project,field,id) {
+    const index=project?.[field]?.findIndex(entry=>entry?.id===id) ?? -1;
+    if (index<0) throw new Error('这条记录已变更，请刷新后重试。');
+    const response=await window.api.bin.move({domain:'projects',kind:'item',record:project,field,index});
+    if (!response?.ok) throw new Error(response?.error || '未移入回收站。');
+  },
+
+  async save(action, dialog, message='已保存') {
     if (this.saving) return;
     this.saving = true;
     const submit = dialog?.querySelector('button[type="submit"]');
@@ -269,7 +276,7 @@ const Projects = {
       await action();
       dialog?.close();
       await this.render();
-      App.toast('已保存', 'ok');
+      App.toast(message, 'ok');
     } catch (error) {
       App.toast(`保存失败：${error.message}`, 'error');
     } finally {
@@ -279,7 +286,8 @@ const Projects = {
   },
 
   async update(id, patch) {
-    const updated = await window.api.store.update('projects', id, patch);
+    const current=App.state.projects.find(row=>row.id===id);
+    const updated = await window.api.store.update('projects', id, patch, current?{updatedAt:current.updatedAt || null}:undefined);
     if (!updated) throw new Error('项目已不存在');
     return updated;
   }
@@ -292,6 +300,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const projectDialog = el('projectDialog');
   const stepDialog = el('milestoneDialog');
   const assetDialog = el('assetDialog');
+  el('rpDelete').textContent='移入回收站';
+  el('rmDelete').textContent='移入回收站';
+  el('addProjectBtn').insertAdjacentHTML('beforebegin','<button class="btn btn-sm" type="button" id="projectBin">回收站</button>');
+  el('projectBin').onclick=()=>window.RecycleBin.open('projects');
   el('rpType').innerHTML = Object.entries(ProjectTemplates).map(([key, template]) =>
     `<option value="${key}">${App.esc(template.name)}</option>`).join('');
   let projectEdit = null;
@@ -420,13 +432,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   el('rpDelete').addEventListener('click', () => {
     const project = projectEdit;
-    if (!project) return;
-    if (Projects.relatedTasks().length) {
-      App.toast('请先在待办中取消任务的项目关联，再删除项目。', 'error');
-      return;
-    }
-    if (!confirm('删除此项目记录、里程碑和版本引用？本地文件仍会保留。')) return;
-    Projects.save(() => window.api.store.remove('projects', project.id), projectDialog);
+    if (!project || Projects.saving) return;
+    if (!confirm(`将项目「${project.name}」及其里程碑、版本引用和进度移入回收站？\n本地文件、待办和关联记录都会保留，恢复项目后可继续查看。`)) return;
+    Projects.save(async()=>{
+      const removed=await window.api.store.remove('projects',project.id,{updatedAt:project.updatedAt || null});
+      if (!removed) throw new Error('项目已变更，请刷新后再试。');
+    }, projectDialog, '项目已移入回收站。');
   });
 
   el('addMilestoneBtn').addEventListener('click', () => openStep());
@@ -459,13 +470,8 @@ document.addEventListener('DOMContentLoaded', () => {
   el('rmDelete').addEventListener('click', () => {
     const project = Projects.current();
     if (!stepEdit) return;
-    if (Projects.relatedTasks().some((task) => task.milestoneId === stepEdit.id)) {
-      App.toast('请先把关联待办移到其他里程碑或取消关联。', 'error');
-      return;
-    }
-    if (!confirm('删除这项里程碑？')) return;
-    const milestones = Projects.milestones(project).filter((step) => step.id !== stepEdit.id);
-    Projects.save(() => Projects.update(project.id, { milestones }), stepDialog);
+    if (!confirm(`将里程碑「${stepEdit.name}」移入回收站？关联待办会保留。`)) return;
+    Projects.save(() => Projects.recycleItem(project,'milestones',stepEdit.id), stepDialog, '里程碑已移入回收站。');
   });
 
   el('addProjectTaskBtn').addEventListener('click', () => Tasks.openInProject(null, Projects.activeId));
@@ -511,10 +517,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const assets = Projects.assets(project).map((asset) => asset.id === button.dataset.finalAsset ? { ...asset, final: !asset.final } : asset);
       Projects.save(() => Projects.update(project.id, { assets }));
     }
-    if (button.dataset.removeAsset && confirm('移除此版本记录？本地文件仍会保留。')) {
+    if (button.dataset.removeAsset) {
       const project = Projects.current();
-      const assets = Projects.assets(project).filter((asset) => asset.id !== button.dataset.removeAsset);
-      Projects.save(() => Projects.update(project.id, { assets }));
+      const asset=Projects.assets(project).find(asset=>asset.id===button.dataset.removeAsset);
+      if (!asset || !confirm(`将版本记录「${asset.name}」移入回收站？本地文件保留在原处。`)) return;
+      Projects.save(()=>Projects.recycleItem(project,'assets',asset.id),null,'版本记录已移入回收站。');
     }
   });
 

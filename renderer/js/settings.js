@@ -3,11 +3,28 @@
 /* ============ 设置 ============ */
 
 const Settings = {
+  async changeFolder(operation, restoring=false) {
+    if(!await window.DataCare.beforeChange(restoring))return {ok:false,error:'请先检查工作区偏好备份。'};
+    try{
+      const result=await operation();
+      if(!result?.ok)window.DataCare.resume();
+      return result;
+    }catch(error){
+      window.DataCare.resume();
+      return {ok:false,error:error.message};
+    }
+  },
   providers: [],
 
   async render() {
-    this.providers = await window.api.ai.providers();
-    const s = await window.api.store.getSettings();
+    const [providers, s, dir] = await Promise.all([
+      window.api.ai.providers().catch(() => []), window.api.store.getSettings().catch(error => {
+        App.toast(error.message, 'error', 7000);
+        this.area = 'data';
+        return {};
+      }), window.api.store.getDataDir()
+    ]);
+    this.providers = providers;
 
     const sel = document.getElementById('setProvider');
     sel.innerHTML = `
@@ -36,10 +53,10 @@ const Settings = {
     document.getElementById('setAgentFocus').value = profile.focusPeriod || '';
     document.getElementById('setAgentNotes').value = profile.notes || '';
 
-    const dir = await window.api.store.getDataDir();
+    this.selectArea(this.area || "general");
     document.getElementById('setDataDir').textContent = dir;
     this.renderNavVisibility(s);
-    document.getElementById('setStartupPage').value = ['tasks', 'pm', 'graduation'].includes(s.startupPage) ? s.startupPage : 'today';
+    document.getElementById('setStartupPage').value = App.startPages.includes(s.startupPage) ? s.startupPage : 'today';
     document.getElementById('setStartupAnimation').checked = s.startupAnimation === true;
 
     // 文献字号回填
@@ -54,6 +71,24 @@ const Settings = {
       : petCfg.avatar === 'dragon' ? 'sprite' : petCfg.avatar || 'frog';
     document.getElementById('setPetPosition').value = petCfg.position || 'bottom-right';
 
+  },
+
+  selectArea(area, query = '') {
+    this.area = area;
+    const term = query.trim().toLocaleLowerCase();
+    const page = App.el('page-settings');
+    if (!term) App.el('settingsSearch').value = '';
+    let shown = 0;
+    page.querySelectorAll('#settingsTabs button').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.area === (term?'all':area)));
+    });
+    for (const card of page.querySelectorAll('[data-section]')) {
+      const matches = term ? card.dataset.searchText.includes(term) : area==='all' || area===card.dataset.section;
+      card.hidden = !matches;
+      if (matches) shown++;
+    }
+    App.el('settingsNoResults').hidden = !!shown;
+    this.refreshSync?.();
   },
 
   /* 侧边栏显示项 */
@@ -223,6 +258,16 @@ const Settings = {
   },
 
   async syncZotero() {
+    if (this.importing) return;
+    this.importing = true;
+    const button = document.getElementById('setZoteroSync');
+    button.disabled = true;
+    try { await this.runZoteroImport(); }
+    catch (error) { App.toast(error.message || '同步失败，请重试', 'error'); }
+    finally { button.disabled = false; this.importing = false; }
+  },
+
+  async runZoteroImport() {
     const config = await this.saveZotero();
     const taskId = await AgentTasks.start('Zotero 只读同步', '验证文献库读取权限', {
       kind: 'zotero-sync', goal: '将 Zotero 文献条目安全地只读同步到文献中心',
@@ -235,45 +280,11 @@ const Settings = {
       const response = await window.api.zotero.sync(config);
       if (!response.ok) throw new Error(response.error || 'Zotero 同步失败');
       await AgentTasks.update(taskId, 38, '构建 Zotero 同步分类树');
-      // 1) 建树（幂等）：根分类「{用户名} 的 Zotero 同步」+ 按 zoteroKey 建 collection 层级
-      const colMap = await this.ensureZoteroTree(response.collections || [], response.userName || String(config.libraryId || ''));
-      await AgentTasks.update(taskId, 52, '按 DOI、标题与 Zotero Key 去重');
-      // 2) 条目去重 + 分类关联 + 批量写入
-      const local = await window.api.store.list('literature');
-      const toCreate = [];
-      let imported = 0;
-      let updated = 0;
-      let skipped = 0;
-      for (const remote of response.items || []) {
-        const doi = this.normalizeDoi(remote.doi);
-        const title = this.normalizeTitle(remote.title);
-        const existing = local.find((item) =>
-          (remote.zoteroKey && item.zoteroKey === remote.zoteroKey) ||
-          (doi && this.normalizeDoi(item.doi) === doi) ||
-          (title && this.normalizeTitle(item.title) === title)
-        );
-        const collectionIds = (remote.zoteroCollectionKeys || []).map((k) => colMap.get(k)).filter(Boolean);
-        const payload = {
-          title: remote.title, authors: remote.authors, venue: remote.venue, year: remote.year,
-          doi: remote.doi, abstract: remote.abstract, tags: (remote.tags || []).join(', '),
-          zoteroKey: remote.zoteroKey, zoteroVersion: remote.zoteroVersion,
-          zoteroCollections: remote.collections || [], zoteroCollectionKeys: remote.zoteroCollectionKeys || [],
-          collectionIds, source: 'zotero', zoteroReadOnly: true
-        };
-        if (existing) {
-          if (existing.zoteroVersion === remote.zoteroVersion && existing.zoteroKey === remote.zoteroKey) { skipped += 1; continue; }
-          await window.api.store.update('literature', existing.id, payload);
-          Object.assign(existing, payload);
-          updated += 1;
-        } else {
-          toCreate.push({ ...payload, summary: null });
-        }
-      }
-      if (toCreate.length) {
-        const created = await window.api.store.batchCreate('literature', toCreate);
-        local.push(...created);
-        imported = created.length;
-      }
+      await AgentTasks.update(taskId, 52, '按 Zotero Key、DOI 和标题去重并写入文献库');
+      const { imported, updated, skipped } = await window.api.store.importZotero({
+        userName: response.userName || String(config.libraryId || ''),
+        collections: response.collections || [], items: response.items || []
+      });
       await AgentTasks.update(taskId, 86, '验证同步结果');
       const validation = [
         { label: '未向 Zotero 发起写入请求', passed: true },
@@ -285,7 +296,7 @@ const Settings = {
       await AgentTasks.complete(taskId, 'Zotero 只读同步完成', { summary }, validation);
       result.textContent = summary;
       result.style.color = '#278a4f';
-      if (window.Literature) await window.Literature.render();
+      if (App.state.activePage === 'literature' && window.Literature) await window.Literature.render();
       App.toast(`Zotero 同步完成：${summary}`, 'ok');
     } catch (error) {
       await AgentTasks.needsInput(taskId, 'Zotero 同步需要处理', error.message);
@@ -295,50 +306,6 @@ const Settings = {
     }
   },
 
-  /** 构建 Zotero 同步分类树（幂等：重复同步不重复建节点），返回 zoteroKey → 本地分类 id */
-  async ensureZoteroTree(collections, userName) {
-    const cols = await window.api.store.list('litCollections');
-    const rootName = `${userName} 的 Zotero 同步`;
-    let root = cols.find((c) => c.source === 'zotero' && c.zoteroKey === 'ROOT');
-    if (!root) {
-      root = await window.api.store.create('litCollections', { name: rootName, parentId: null, order: 0, source: 'zotero', zoteroKey: 'ROOT', readOnly: true });
-      cols.push(root);
-    } else if (root.name !== rootName) {
-      await window.api.store.update('litCollections', root.id, { name: rootName });
-    }
-    const map = new Map();
-    const nodes = {};
-    // 第一轮：按 zoteroKey 幂等建节点（parentId 暂不设置）
-    for (const c of collections || []) {
-      let local = cols.find((x) => x.source === 'zotero' && x.zoteroKey === c.key);
-      if (!local) {
-        local = await window.api.store.create('litCollections', { name: c.name, parentId: null, order: 0, source: 'zotero', zoteroKey: c.key, readOnly: true });
-        cols.push(local);
-      } else if (local.name !== c.name) {
-        await window.api.store.update('litCollections', local.id, { name: c.name });
-      }
-      nodes[c.key] = local.id;
-      map.set(c.key, local.id);
-    }
-    // 第二轮：设置父子关系（顶层挂根分类下）
-    for (const c of collections || []) {
-      const localId = nodes[c.key];
-      const parentId = c.parentKey && nodes[c.parentKey] ? nodes[c.parentKey] : root.id;
-      const cur = cols.find((x) => x.id === localId);
-      if (cur && cur.parentId !== parentId) {
-        await window.api.store.update('litCollections', localId, { parentId });
-      }
-    }
-    return map;
-  },
-
-  normalizeDoi(value) {
-    return String(value || '').toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '').trim();
-  },
-
-  normalizeTitle(value) {
-    return String(value || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '');
-  }
 };
 
 window.Settings = Settings;
@@ -347,6 +314,11 @@ window.Settings = Settings;
 function bindWorkbenchAssets() {
   const api = window.api.workbenchSync;
   const field = id => document.getElementById(id);
+  if (!api?.status) {
+    field('setWorkbenchSyncStatus').textContent = '请在桌面版管理手机同步';
+    field('setWorkbenchAssets').querySelectorAll('input,button').forEach(b=>b.disabled=true);
+    return;
+  }
   const enabled = field('setWorkbenchRemote');
   const host = field('setWorkbenchHost');
   const token = field('setWorkbenchToken');
@@ -358,8 +330,19 @@ function bindWorkbenchAssets() {
       host.value = state.address;
     }
     field('setWorkbenchSyncAddress').textContent = state.address || '尚未设置固定地址';
-    field('setWorkbenchSyncStatus').textContent = state.online ? '同步服务在线'
+    const pending = (state.devices || []).reduce((sum,d)=>sum+(Number(d.pendingEdits)||0),0);
+    const status = state.initializing ? '同步服务启动中' : state.unavailable ? '同步服务暂不可用' : state.online ? '同步服务在线'
       : state.enabled ? '等待固定地址连通' : '外网同步已关闭';
+    field('setWorkbenchSyncStatus').textContent = status;
+    field('syncStateBar').dataset.state = state.online ? 'online' : state.enabled || state.unavailable ? 'waiting' : 'off';
+    field('syncDetail').textContent = '协议 ' + (state.protocol || 2) + ' · 已记录设备 ' + (state.devices || []).length + ' 台' +
+      (pending ? ' · 待同步 ' + pending + ' 项' : '');
+    field('syncAdvice').textContent = state.initializing ? '正在检查本地资料。' :
+      state.unavailable ? '请检查数据目录和便携版运行环境，工作台会自动重试。' :
+      !state.address ? '请先在下方保存固定 HTTPS 地址和访问令牌。' :
+      !state.enabled ? '启用移动数据或 Wi-Fi 同步后，手机才能连接。' :
+      !state.online ? '请确认电脑联网并检查固定地址设置。工作台会自动重连。' :
+      pending ? '请在手机端重新同步，必要时查看冲突记录。' : '电脑连接正常，可在手机端发起同步。';
     const fund = state.total === '' ? '等待基金快照' : '基金总资产 ¥' + state.total +
       (state.cash === '' ? '' : ' · 活期宝 ¥' + state.cash);
     const when = state.fetchedAt ? new Date(state.fetchedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '';
@@ -397,7 +380,29 @@ function bindWorkbenchAssets() {
       return parts.join(' · ');
     }).join('\n');
   };
-  const refresh = () => api.status().then(show).catch(() => {});
+  let timer, activeRun = 0, busy = false;
+  const visible = () => !document.hidden && field('page-settings').classList.contains('active') && !field('setWorkbenchAssets').hidden;
+  const refresh = async (manual=false) => {
+    clearTimeout(timer);
+    const run = ++activeRun;
+    if (!visible() || (busy && !manual)) return;
+    try {
+      const state = manual && api.check ? await api.check() : await api.status();
+      if (run === activeRun && visible()) show(state);
+    } catch {
+      if (run === activeRun) field('setWorkbenchSyncStatus').textContent = '无法读取同步状态，请重新检查';
+    } finally {
+      if (visible() && run === activeRun) timer = setTimeout(refresh, 5000);
+    }
+  };
+  Settings.refreshSync = refresh;
+  field('syncRetry').addEventListener('click', async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try { await refresh(true); } finally { button.disabled = false; }
+  });
+  document.addEventListener('visibilitychange', () => refresh());
+  document.addEventListener('workbench:page', () => { clearTimeout(timer); activeRun++; });
   const toastError = error => {
     const message = String(error?.message || '').split('Error: ').at(-1);
     App.toast(/[\u4e00-\u9fff]/.test(message) ? message : '操作暂未完成，请重试', 'error');
@@ -416,10 +421,11 @@ function bindWorkbenchAssets() {
     }
   });
   enabled.addEventListener('change', async () => {
-    enabled.disabled = true;
+    enabled.disabled = busy = true;
+    activeRun++;
     try { show(await api.enable(enabled.checked)); }
-    catch (error) { toastError(error); await refresh(); }
-    finally { enabled.disabled = false; }
+    catch (error) { toastError(error); }
+    finally { enabled.disabled = busy = false; await refresh(); }
   });
   bind('setWorkbenchSave', async () => {
     const state = await api.configure(host.value, token.value);
@@ -435,14 +441,21 @@ function bindWorkbenchAssets() {
   bind('setWorkbenchRefresh', api.refresh, '天天基金已更新');
   bind('setWorkbenchOpenData', api.openData);
   bind('setWorkbenchExport', api.exportCsv, '已保存资产历史');
-  refresh();
-  setInterval(() => {
-    if (field('page-settings')?.classList.contains('active')) refresh();
-  }, 5000);
-  document.querySelector('[data-page="settings"]')?.addEventListener('click', refresh);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const settingsPage=App.el('page-settings');
+  // 索引初始静态标签，不读取任何用户填写的凭据、路径或状态。
+  for (const card of settingsPage.querySelectorAll('[data-section]')) {
+    card.dataset.searchText = [card.textContent, ...Array.from(card.querySelectorAll('input,textarea'), el=>el.placeholder || '')].join(' ').toLocaleLowerCase();
+  }
+  App.el('settingsTabs').onclick = e => {
+    const button = e.target.closest('button[data-area]');
+    if (!button) return;
+    Settings.selectArea(button.dataset.area);
+    document.querySelector('.main').scrollTop=0;
+  };
+  App.el('settingsSearch').oninput = e => Settings.selectArea(Settings.area||'general',e.target.value);
   bindWorkbenchAssets();
   document.getElementById('setProvider').addEventListener('change', () => Settings.applyProvider());
   document.getElementById('setSave').addEventListener('click', () => Settings.saveAI());
@@ -453,40 +466,53 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('setZoteroSync').addEventListener('click', () => Settings.syncZotero());
   document.getElementById('setOpenDir').addEventListener('click', () => window.api.store.openDataDir());
   document.getElementById('setBackup').addEventListener('click', async () => {
-    const dir = await window.api.store.backup();
-    App.toast(`备份完成：${dir}`, 'ok');
+    const button=App.el('setBackup');
+    button.disabled=true;
+    button.textContent='正在备份…';
+    try {
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      await window.DataCare.flush();
+      const dir = await window.api.store.backup();
+      App.toast(`备份完成：${dir}`,'ok',5200);
+    } catch (error) {
+      App.toast(`备份失败：${error.message}`,'error',6500);
+    } finally {
+      button.disabled=false;
+      button.textContent='另存手动备份';
+    }
   });
   /* 独立数据文件夹：切换位置 / 复制副本 / 还原 / 回默认 */
   document.getElementById('setDataSwitch').addEventListener('click', async () => {
     const dir = await window.api.dialog.pickDataFolder({ title: '选择新的数据文件夹', buttonLabel: '设为数据文件夹' });
     if (!dir) return;
-    const r = await window.api.store.setDataDir(dir);
+    const r = await Settings.changeFolder(()=>window.api.store.setDataDir(dir));
     if (!r || !r.ok) { App.toast((r && r.error) || '切换失败', 'error'); return; }
     App.toast(r.mode === 'migrate' ? `数据已迁到：${r.dir}` : `已挂载该文件夹里的数据：${r.dir}`, 'ok', 5000);
-    await Settings.render();
+    await window.DataCare.afterChange();
   });
   document.getElementById('setDataCopy').addEventListener('click', async () => {
     const dir = await window.api.dialog.pickDataFolder({ title: '把数据复制到…', buttonLabel: '复制到此文件夹' });
     if (!dir) return;
+    await window.DataCare.flush();
     const r = await window.api.store.copyTo(dir);
     if (!r || !r.ok) { App.toast((r && r.error) || '复制失败', 'error'); return; }
     App.toast(`已复制 ${r.files} 个数据文件到：${r.dir}，整个文件夹可直接拷走`, 'ok', 5000);
   });
   document.getElementById('setDataRestore').addEventListener('click', async () => {
-    if (!confirm('还原会用所选文件夹里的数据覆盖当前全部数据（包括设置与 AI 配置）。\n系统会先把当前数据自动备份到 backups 目录。\n\n确定继续？')) return;
+    if (!confirm('还原会覆盖当前全部数据，包括设置与 AI 配置。旧备份中缺少的实验记录、图片和返修内容也将清空。\n系统会先把当前数据自动备份到 backups 目录。\n\n确定继续？')) return;
     const dir = await window.api.dialog.pickDataFolder({ title: '选择要还原的数据文件夹', buttonLabel: '从此文件夹还原' });
     if (!dir) return;
-    const r = await window.api.store.restoreFrom(dir);
+    const r = await Settings.changeFolder(()=>window.api.store.restoreFrom(dir),true);
     if (!r || !r.ok) { App.toast((r && r.error) || '还原失败', 'error'); return; }
     App.toast(`已还原 ${r.restored} 个数据文件；原数据备份在 ${r.backupDir}。即将刷新…`, 'ok', 6000);
-    setTimeout(() => window.location.reload(), 1200);
+    await window.DataCare.afterChange();
   });
   document.getElementById('setDataReset').addEventListener('click', async () => {
     if (!confirm('切回默认数据目录？自定义文件夹里的数据不会删除，但软件将改为读取默认目录中的数据。')) return;
-    const r = await window.api.store.resetDataDir();
+    const r = await Settings.changeFolder(()=>window.api.store.resetDataDir());
     if (!r || !r.ok) { App.toast((r && r.error) || '操作失败', 'error'); return; }
     App.toast(`已切回默认目录：${r.dir}，即将刷新…`, 'ok', 5000);
-    setTimeout(() => window.location.reload(), 1000);
+    await window.DataCare.afterChange();
   });
   document.getElementById('setNavVisible').addEventListener('change', (e) => {
     const input = e.target.closest('input[data-page]');
@@ -536,12 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const r = await window.api.app.setAutoLaunch(on);
       if (r && r.ok === false) throw new Error(r.error || '系统拒绝了自启动设置');
-      if (on) {
-        // 自启动后以宠物形态驻留：顺带把宠物打开，避免开机后没有任何承载
-        await Settings.savePet({ enabled: true });
-        document.getElementById('setPetEnabled').checked = true;
-      }
-      App.toast(on ? '已开机自启动，宠物会常驻桌面' : '已关闭开机自启动', on ? 'ok' : 'info');
+      App.toast(on ? '已开启登录后自动启动' : '已关闭开机自启动', on ? 'ok' : 'info');
     } catch (error) {
       e.target.checked = !on;
       App.toast(`自启动设置失败：${error.message || error}`, 'error');

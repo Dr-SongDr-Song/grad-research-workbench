@@ -74,7 +74,7 @@ const Inspirations = {
 
   async remove(id) {
     await window.api.store.remove('inspirations', id);
-    App.toast('灵感已移除', 'ok');
+    App.toast('灵感已移入回收站', 'ok');
     await this.render();
   },
 
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const card = event.target.closest('.inspiration-card');
     if (!button || !card) return;
     const act = button.dataset.act;
-    if (act === 'delete' && confirm('确定删除这条灵感记录？')) Inspirations.remove(card.dataset.id);
+    if (act === 'delete' && confirm('将这条灵感记录移入回收站？')) Inspirations.remove(card.dataset.id);
     else if (act === 'to-task') Inspirations.convertToTask(card.dataset.id).catch((e) => App.toast('转化失败：' + e.message, 'error'));
     else if (act === 'to-pm') Inspirations.convertToResearch(card.dataset.id).catch((e) => App.toast('转化失败：' + e.message, 'error'));
   });

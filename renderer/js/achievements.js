@@ -5,6 +5,9 @@
 const Achievements = {
   current: [],
   editingId: null,
+  editingRecord: null,
+  fileBusy: false,
+  detachedFiles: [],
   pendingFiles: [],
   projectId: null,
   filterType: '',
@@ -37,6 +40,19 @@ const Achievements = {
     [this.current, App.state.projects] = await Promise.all([
       window.api.store.list('achievements'), window.api.store.list('projects')
     ]);
+    // Preserve draft text and new uploads if a material was restored while editing.
+    const before=this.editingRecord;
+    const live=before && this.current.find(row=>row.id===before.id);
+    if (live && before.updatedAt!==live.updatedAt) {
+      const fields=['title','type','date','authors','role','level','venue','link','note','projectId'];
+      if (fields.every(key=>before[key]===live[key])) {
+        const saved=Array.isArray(live.files)?live.files:[];
+        const known=new Set([...(before.files||[]),...saved].map(file=>file.stored));
+        this.pendingFiles=[...saved,...this.pendingFiles.filter(file=>!known.has(file.stored))];
+        this.editingRecord=live;
+        this.renderPendingFiles();
+      }
+    }
     this.fillFilters();
     this.renderStats();
     this.renderList();
@@ -126,7 +142,7 @@ const Achievements = {
             ${a.link ? `<span class="ach-link-text">${link || App.esc(a.link)}</span>` : '<span></span>'}
             <span class="ach-actions">
               <button class="icon-btn" data-act="edit" title="编辑">编辑</button>
-              <button class="icon-btn" data-act="delete" title="删除">删除</button>
+              <button class="icon-btn" data-act="delete" title="将成果及其材料移入回收站">移入回收站</button>
             </span>
           </footer>
         </article>`;
@@ -151,6 +167,8 @@ const Achievements = {
 
   resetForm() {
     this.editingId = null;
+    this.editingRecord = null;
+    this.detachedFiles = [];
     this.pendingFiles = [];
     this.projectId = null;
     ['achTitle', 'achDate', 'achAuthors', 'achLevel', 'achVenue', 'achLink', 'achNote'].forEach((id) => { this.el(id).value = ''; });
@@ -175,27 +193,36 @@ const Achievements = {
   },
 
   async save() {
+    if (this.fileBusy) return;
     const payload = this.formPayload();
     if (!payload.title) {
       App.toast('请填写成果名称', 'error');
       this.el('achTitle').focus();
       return;
     }
-    if (this.editingId) {
-      await window.api.store.update('achievements', this.editingId, payload);
-      App.toast('成果已更新', 'ok');
-    } else {
-      await window.api.store.create('achievements', payload);
-      App.toast('成果已保存', 'ok');
-    }
-    this.resetForm();
-    await this.render();
+    this.fileBusy=true;
+    try {
+      if (this.editingId) {
+        const updated=await window.api.store.update('achievements',this.editingId,payload,{updatedAt:this.editingRecord?.updatedAt || null});
+        if (!updated) throw new Error('成果已不在列表中，请先从回收站恢复。');
+        App.toast('成果已更新', 'ok');
+      } else {
+        await window.api.store.create('achievements', payload);
+        App.toast('成果已保存', 'ok');
+      }
+      this.resetForm();
+      await this.render();
+    } catch (error) { App.toast(error.message,'error'); }
+    finally { this.fileBusy=false; }
   },
 
   startEdit(id) {
+    if (this.fileBusy) return;
     const a = this.current.find((x) => x.id === id);
     if (!a) return;
     this.editingId = id;
+    this.editingRecord = a;
+    this.detachedFiles = [];
     this.projectId = a.projectId || null;
     this.el('achTitle').value = a.title || '';
     this.el('achType').value = this.typeLabels[a.type] ? a.type : 'other';
@@ -217,15 +244,24 @@ const Achievements = {
   },
 
   async remove(id) {
-    if (!confirm('确定删除这条成果记录？')) return;
-    await window.api.store.remove('achievements', id);
-    if (this.editingId === id) this.resetForm();
-    App.toast('成果已移除', 'ok');
-    await this.render();
+    const row=this.current.find(a=>a.id===id);
+    if (!row || this.fileBusy) return;
+    const warning=this.editingId===id?'本次未保存的修改不会写入回收站。':'';
+    if (!confirm(`将成果「${row.title}」移入回收站？证明材料会保留，恢复后可继续查看。${warning}`)) return;
+    this.fileBusy=true;
+    try {
+      const removed=await window.api.store.remove('achievements',id,{updatedAt:row.updatedAt || null});
+      if (!removed) throw new Error('成果已变更，请刷新列表。');
+      if (this.editingId===id) this.resetForm();
+      App.toast('成果已移入回收站。','ok');
+      await this.render();
+    } catch (error) { App.toast(error.message,'error'); }
+    finally { this.fileBusy=false; }
   },
 
   /* ---------- 证明材料 ---------- */
   async addFiles() {
+    if (this.fileBusy) return;
     const paths = await window.api.dialog.pickAchievementFiles();
     if (!paths || !paths.length) return;
     const r = await window.api.ach.addFiles(paths);
@@ -243,27 +279,45 @@ const Achievements = {
   renderPendingFiles() {
     const box = this.el('achPendingFiles');
     this.el('achFilesCount').textContent = this.pendingFiles.length ? `${this.pendingFiles.length} 个文件` : '未添加';
-    if (!this.pendingFiles.length) { box.innerHTML = ''; return; }
     box.innerHTML = this.pendingFiles.map((f) => `
       <div class="ach-file-chip" data-stored="${App.esc(f.stored)}">
         <button class="ach-file-name" data-act="open" title="${App.esc(f.name)}">${App.esc(f.name)}</button>
         <span class="ach-file-size">${this.fmtSize(f.size)}</span>
-        <button class="ach-file-del" data-act="del" title="移除材料">×</button>
+        <button class="ach-file-del" data-act="del" title="移除材料" aria-label="移除 ${App.esc(f.name)}">×</button>
+      </div>`).join('') + this.detachedFiles.map(f=>`
+      <div class="ach-file-chip" data-stored="${App.esc(f.stored)}">
+        <span class="ach-file-name">${App.esc(f.name)}</span>
+        <button type="button" class="btn btn-xs" data-act="undo">撤销移除</button>
       </div>`).join('');
   },
 
   async removePendingFile(stored) {
-    const r = await window.api.ach.removeFile(stored);
-    if (!r || !r.ok) { App.toast((r && r.error) || '移除失败', 'error'); return; }
-    this.pendingFiles = this.pendingFiles.filter((f) => f.stored !== stored);
-    if (this.editingId) {
-      await window.api.store.update('achievements', this.editingId, { files: this.pendingFiles.slice() });
-      const item = this.current.find((x) => x.id === this.editingId);
-      if (item) item.files = this.pendingFiles.slice();
+    const file=this.pendingFiles.find(f=>f.stored===stored);
+    if (!file || this.fileBusy) return;
+    const row=this.editingRecord;
+    const index=Array.isArray(row?.files)?row.files.findIndex(f=>f.stored===stored):-1;
+    // New uploads are still part of the draft. Never remove their physical files.
+    if (index<0) {
+      this.detachedFiles.push(file);
+      this.pendingFiles=this.pendingFiles.filter(f=>f!==file);
+      this.renderPendingFiles();
+      return;
     }
-    this.renderPendingFiles();
-    this.renderList();
-    App.toast('证明材料已移除', 'ok');
+    if (!confirm(`现在将证明材料「${file.name}」移入回收站？文件会保留，本次操作立即生效。`)) return;
+    this.fileBusy=true;
+    try {
+      const result=await window.api.bin.move({domain:'achievements',kind:'item',record:row,field:'files',index});
+      if (!result?.ok || !result.record) throw new Error(result?.error || '材料未移入回收站。');
+      this.current=this.current.map(a=>a.id===row.id?result.record:a);
+      if (this.editingRecord===row) {
+        this.editingRecord=result.record;
+        this.pendingFiles=this.pendingFiles.filter(f=>f!==file);
+        this.renderPendingFiles();
+      }
+      this.renderList();
+      App.toast('证明材料已移入回收站。','ok');
+    } catch (error) { App.toast(error.message,'error'); }
+    finally { this.fileBusy=false; }
   },
 
   async openAttachment(stored) {
@@ -315,8 +369,10 @@ const Achievements = {
 window.Achievements = Achievements;
 
 document.addEventListener('DOMContentLoaded', () => {
+  Achievements.el('achExport').insertAdjacentHTML('beforebegin','<button class="btn btn-sm" type="button" id="achBin">回收站</button>');
+  Achievements.el('achBin').onclick=()=>window.RecycleBin.open('achievements');
   Achievements.el('achSave').addEventListener('click', () => Achievements.save());
-  Achievements.el('achCancelEdit').addEventListener('click', () => Achievements.resetForm());
+  Achievements.el('achCancelEdit').addEventListener('click', () => { if (!Achievements.fileBusy) Achievements.resetForm(); });
   Achievements.el('achExport').addEventListener('click', () => Achievements.exportMarkdown());
   Achievements.el('achSearch').addEventListener('input', () => Achievements.renderList());
   // 标签点击用容器级委托：fillFilters() 每次会重建按钮，不能逐个绑定。
@@ -337,7 +393,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const chip = event.target.closest('.ach-file-chip');
     if (!btn || !chip) return;
     if (btn.dataset.act === 'open') Achievements.openAttachment(chip.dataset.stored);
-    else if (btn.dataset.act === 'del' && confirm('确定移除这个证明材料？')) Achievements.removePendingFile(chip.dataset.stored);
+    else if (btn.dataset.act === 'del') Achievements.removePendingFile(chip.dataset.stored);
+    else if (btn.dataset.act==='undo') {
+      const i=Achievements.detachedFiles.findIndex(f=>f.stored===chip.dataset.stored);
+      if (i<0) return;
+      Achievements.pendingFiles.push(...Achievements.detachedFiles.splice(i,1));
+      Achievements.renderPendingFiles();
+    }
   });
   Achievements.el('achList').addEventListener('click', async (event) => {
     const btn = event.target.closest('[data-act]');

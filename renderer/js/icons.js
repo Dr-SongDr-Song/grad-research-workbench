@@ -298,6 +298,10 @@
       ['path', { d: 'M3.8 12.6l3.4-2.9 2.5 2.1 2.2-1.9 4.3 3.9' }],
       ['circle', { cx: 7.4, cy: 8.1, r: 1 }],
       ['path', { d: 'M19.5 8.5v9.6a1.4 1.4 0 0 1-1.4 1.4H7.5' }]
+    ],
+    'realspace': [
+      ['path', { d: 'M12 2.8L20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8z' }],
+      ['path', { d: 'M4 7.4L12 12l8-4.6M12 12v9.2' }]
     ]
   };
 
@@ -312,6 +316,7 @@
     'board': 'board',
     'reader': 'reader',
     'gallery': 'gallery',
+    'realspace': 'realspace',
     'projects': 'projects',
     'pm': 'thesis',
     'submissions': 'submissions',

@@ -106,12 +106,14 @@ function infoJ(n){
  return r?'<details><summary style="cursor:pointer;color:#2475b8">'+esc(r[2])+' · IF '+esc(r[3])+' · '+(r[5]??'—')+' 分 ▾</summary>'+esc(r[4])+'<br>'+esc(r[6])+'</details>':'<small>自定义期刊</small>';
 }
 const rejectedJ=it=>[...new Set([...(it.history||[]),it].filter(h=>h.stage==='rejected'&&h.journal).map(h=>h.journal))];
+const expandedPlans=new Map();
 function planJ(it){
  const a=it.targets||[],bad=rejectedJ(it),ended=it.stage==='accepted',rej=it.stage==='rejected';
  const past=bad.filter(n=>keyJ(n)!==keyJ(it.journal));
  const rows=[...past.map(n=>({n,old:true})),...(it.journal?[{n:it.journal,cur:true}]:[]),...a.map((n,i)=>({n,i}))];
  const editable=['drafting','ready'].includes(it.stage)&&!it.manuscriptId&&!it.submittedAt&&!it.elsevierUuid&&!it.portalUrl&&!it.elsevierWechatUrl&&!it.deadline;
- return `<section id="jPlan" style="margin:14px 0;padding:14px;border:1px solid #ccdeeb;border-radius:12px;font-size:13px;line-height:1.6;overflow-wrap:anywhere">
+ const expanded=expandedPlans.get(it.id)??(['drafting','ready','rejected'].includes(it.stage));
+ return `<details id="jPlan" ${expanded?'open':''}>
  <style>
  #jPlan .jr{display:flex;gap:10px;align-items:center;border-radius:10px;padding:9px;margin:4px 0;background:#f6f9fc}
  #jPlan .jr.active{background:#eaf4ff;box-shadow:inset 3px 0 #3285ed}
@@ -122,7 +124,10 @@ function planJ(it){
  #jPlan .tools{display:flex;flex-wrap:wrap;gap:4px;justify-content:end;max-width:38%}
  #jPlan summary{cursor:pointer}
  </style>
- <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:15px">投稿顺序 · ${rows.length} 本</b><button class="btn" id="jOpen" type="button">＋ 添加期刊</button></div>
+ <summary><strong>投稿顺序 · ${rows.length} 本</strong>
+  ${a.length&&!ended?`<span class="sb-name">下一投 · ${esc(a[0])}</span>`:''}
+  <button class="sb-link" id="jOpen" type="button">＋ 添加期刊</button>
+ </summary>
  ${rows.map(({n,old,cur,i},k)=>{
  const failed=old||cur&&rej, next=i===0&&!ended, focus=cur&&!rej||next&&(rej||!it.journal);
  const label=failed?'已拒稿':cur?STAGE_MAP[it.stage]?.label:ended?'未投':next?(it.journal?'下一投':'首投'):'备选';
@@ -136,16 +141,17 @@ function planJ(it){
  }).join('')}
  ${!rows.length?'<p>按意向添加 3–5 本期刊，第一本优先投稿。</p>':''}
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:#718699;margin-top:7px"><small>中科院 2025 · IF 2024 · 表内评分</small><button class="btn" id="jPast">补录拒稿</button></div>
- <div id="jChooser" ${rows.length?'hidden':''}><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><input class="sb-select" style="flex:1;min-width:140px" id="jName" placeholder="搜索 ${library.length} 本期刊或输入新刊名"><button class="btn" id="jAdd">加入末尾</button></div><div id="jPreview"></div></div></section>`;
+ <div id="jChooser" ${rows.length?'hidden':''}><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><input class="sb-select" style="flex:1;min-width:140px" id="jName" placeholder="搜索 ${library.length} 本期刊或输入新刊名"><button class="btn" id="jAdd">加入末尾</button></div><div id="jPreview"></div></div></details>`;
 }
 function bindJ(it){
  const a=[...(it.targets||[])],input=q('#jName');
  pickerJ(input,input.parentElement);input.oninput=()=>q('#jPreview').innerHTML=input.value?infoJ(input.value):'';
+ q('#jPlan').ontoggle=e=>{if(e.target.isConnected)expandedPlans.set(it.id,e.target.open)};
  q('#jPlan').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset,n=input.value.trim(),name=lookup(n)?.[1]||n;
  let patch={targets:a};
- if(b.id==='jOpen'){const c=q('#jChooser');c.hidden=!c.hidden;if(!c.hidden)input.focus();return}
+ if(b.id==='jOpen'){e.preventDefault();q('#jPlan').open=true;q('#jChooser').hidden=false;input.focus();return}
  if('swap'in d){const journal=a[0];a[0]=it.journal;patch.journal=journal;patch.impactFactor=String(lookup(journal)?.[3]??'');}
  else if('up'in d){let i=+d.up;[a[i-1],a[i]]=[a[i],a[i-1]]}
  else if('down'in d){let i=+d.down;[a[i+1],a[i]]=[a[i],a[i+1]]}
@@ -155,7 +161,7 @@ function bindJ(it){
   if(!name||[it.journal,...a].some(v=>keyJ(v)===keyJ(name))){input.setCustomValidity(name?'已是当前或候选期刊':'请填写刊名');input.reportValidity();input.setCustomValidity('');return}
   a.push(name);
  }else if('move'in d)a.unshift(...a.splice(+d.move,1));
- else if('drop'in d)a.splice(+d.drop,1);
+ else if('drop'in d)return recycleSubmission(it,'targets',Number(d.drop));
  else if('pick'in d){
   const journal=a[+d.pick];
   if(!confirm('将 '+journal+' 设为待投稿目标？原投稿历史和审稿意见保留，当前稿号、日期及追踪链接将清空。'))return;
@@ -178,11 +184,6 @@ root.innerHTML=`<style>
 #sbDialog{max-height:92vh;overflow:auto;box-sizing:border-box}
 
 #page-submissions .sb-shell{width:100%;max-width:1540px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-#page-submissions .sb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#page-submissions .sb-kpi{background:#fff;border:1px solid #e2ebf0;border-radius:13px;padding:14px 17px;box-shadow:0 2px 10px #12283e06}
-#page-submissions .sb-kpi-label{font-size:12.5px;color:#547081}
-#page-submissions .sb-kpi strong{display:block;font-size:26px;line-height:1.25;margin:4px 0 2px;color:#102a3c}
-#page-submissions .sb-kpi small{font-size:12px;color:#627b8c;display:block}
 #page-submissions .sb-seg{display:inline-flex;background:#e4edf2;padding:3px;border-radius:9px;gap:2px;flex-wrap:wrap}
 #page-submissions .sb-seg button{border:0;background:transparent;padding:5px 11px;border-radius:6px;font-weight:600;color:#4a6577;font-size:12.5px;cursor:pointer}
 #page-submissions .sb-seg button.active{background:#fff;color:#10574d;box-shadow:0 1px 4px #12283e1f}
@@ -254,42 +255,42 @@ root.innerHTML=`<style>
 @media (min-width:1700px){
  #page-submissions .sb-shell{max-width:1660px}
  #page-submissions .sb-main{grid-template-columns:390px minmax(0,1fr)}
- #page-submissions .sb-kpi strong{font-size:30px}
 }
 @media (max-width:960px){
- #page-submissions .sb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
- #page-submissions .sb-main{grid-template-columns:1fr}
  #page-submissions .sb-c-edit{grid-template-columns:1fr}
 }
 </style>
 
 <div class="sb-shell">
- <header class="page-head">
+ <header class="page-head sb-head">
   <div>
    <h1>投稿追踪</h1>
    <p class="page-sub" id="sbSub">管理论文投稿状态、返修倒计时与审稿人逐条回复</p>
   </div>
-  <div class="head-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-   <div class="sb-seg" id="sbFilterSeg">
-    <button type="button" data-f="all" class="active">全部</button>
-    <button type="button" data-f="active">在投/外审</button>
-    <button type="button" data-f="revision">返修中</button>
-    <button type="button" data-f="accepted">已录用</button>
-    <button type="button" data-f="other">写作/待投/拒稿</button>
-   </div>
+  <div class="head-actions sb-actions">
+   <button class="btn" type="button" id="sbBinBtn" title="恢复投稿、审稿意见、时间线记录或备选期刊">回收站</button>
    <button class="btn" type="button" id="sbSyncAllBtn" title="同步全部已绑定 Elsevier 链接的论文">↻ 同步 Elsevier</button>
    <button class="btn btn-primary" type="button" id="sbNewBtn">＋ 新增论文</button>
   </div>
  </header>
 
- <div class="sb-kpis" id="sbKpis"></div>
+ <div id="sbKpis">
+  <div id="sbFilterSeg" role="group" aria-label="按投稿状态筛选">
+   <button type="button" data-f="all" class="active">全部 <b></b></button>
+   <button type="button" data-f="active">在投 / 外审 <b></b></button>
+   <button type="button" data-f="revision">返修中 <b></b></button>
+   <button type="button" data-f="accepted">已录用 <b></b></button>
+   <button type="button" data-f="other">写作 / 待投 / 拒稿 <b></b></button>
+  </div>
+  <button type="button" id="sbNextDue" hidden></button>
+ </div>
 
  <div class="sb-main">
-  <div class="sb-panel">
-   <input type="text" id="sbSearch" class="sb-search" placeholder="搜索论文标题、期刊或稿号…">
+  <div class="sb-panel sb-rail">
+   <input type="search" id="sbSearch" class="sb-search" aria-label="搜索投稿" placeholder="搜标题、期刊、稿号或科研条目">
    <div class="sb-list" id="sbList"></div>
   </div>
-  <div class="sb-panel" id="sbDetail"></div>
+  <div class="sb-panel" id="sbDetail" aria-label="投稿详情"></div>
  </div>
 </div>
 
@@ -298,23 +299,23 @@ root.innerHTML=`<style>
  <form id="sbForm">
   <input type="hidden" id="sbEditId">
   <div class="sb-form-grid">
+   <div class="sb-field sb-form-full"><label for="fTitle">论文标题 *</label><input id="fTitle" required autofocus placeholder="填写论文标题"></div>
+   <div class="sb-field sb-form-full"><label for="fPmLink">关联科研条目（可选）</label><select id="fPmLink"><option value="">不关联</option></select></div>
    <div class="sb-field sb-form-full">
-    <label>Elsevier 追踪链接（支持微信版 webapps.elsevier.cn 链接 或 国际版 uuid 链接）</label>
+    <label for="fElsUuid">Elsevier 追踪链接（微信版或国际版）</label>
     <div style="display:flex;gap:6px">
      <input id="fElsUuid" placeholder="粘贴 webapps.elsevier.cn/st-wechat/... 或 track.authorhub.elsevier.com/?uuid=...">
      <button class="btn" type="button" id="fElsFetchBtn" style="white-space:nowrap">自动读取</button>
     </div>
     <small id="fElsHint" style="font-size:11.5px;color:#547081;display:block;margin-top:3px"></small>
    </div>
-   <div class="sb-field sb-form-full"><label>论文标题 *</label><input id="fTitle" required placeholder="例如：Hierarchical Hard Carbon Anodes for Sodium-Ion Batteries"></div>
    <div class="sb-field"><label>目标期刊（写作中可留空）</label><datalist id="jNames">${journalOptions}</datalist><input id="fJournal" list="jNames" placeholder="输入刊名或点下方筛选"></div>
    <div class="sb-field"><label>当前状态</label><select id="fStage"></select></div>
    <div class="sb-field"><label>稿号（Manuscript ID）</label><input id="fMsId" placeholder="如 NCOMMS-26-12345"></div>
    <div class="sb-field"><label>影响因子 / 分区</label><input id="fIf" placeholder="如 IF 14.7 · Q1"></div>
    <div class="sb-field"><label>投稿日期</label><input type="date" id="fSubDate"></div>
    <div class="sb-field"><label>返修 / 目标截止日期</label><input type="date" id="fDeadline"></div>
-   <div class="sb-field"><label>投稿系统链接</label><input id="fUrl" placeholder="https://mts-ncomms.nature.com/..."></div>
-   <div class="sb-field"><label>关联科研条目（可选）</label><select id="fPmLink"><option value="">不关联</option></select></div>
+   <div class="sb-field sb-form-full"><label for="fUrl">投稿系统链接</label><input id="fUrl" placeholder="https://mts-ncomms.nature.com/..."></div>
    <div class="sb-field sb-form-full"><label>备注</label><textarea id="fNotes" placeholder="编辑姓名、共同作者分工、转投备选期刊等…"></textarea></div>
   </div>
   <div class="sb-dlg-foot">
@@ -371,43 +372,109 @@ pickerJ(q('#fJournal'),q('#fStage').parentElement);
 q('#fStage').innerHTML=STAGES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
 
 let items=[];
+// Keep the existing linkedPmId storage shape. Only the navigation APIs use a namespaced key.
 function entryId(p){return p.source==='pm'?p.id:p.key}
+function projectKey(it){
+ if(!it)return '';
+ if(typeof App.submissionProject==='function')return App.submissionProject(it)||'';
+ const id=it.linkedPmId;
+ return it.projectKey||(!id?'':id.startsWith('project:')?id:'pm:'+id);
+}
+function linkedId(it){
+ const key=projectKey(it);
+ return key.startsWith('pm:')?key.slice(3):key;
+}
+function linkPatch(it,id){
+ if(it&&linkedId(it)===id)return {};
+ return {linkedPmId:id,...(it?.projectKey?{projectKey:''}:{})};
+}
 function entryOptions(id){
- return '<option value="">不关联</option>'+ (id&&!pmList.some(p=>entryId(p)===id)?'<option value="'+esc(id)+'">原条目不可用（保留关联）</option>':'')+pmList.map(p=>`<option value="${esc(entryId(p))}">${esc(p.name)}${p.archived?'（归档）':''} · ${esc(p.folder||'未设置目录')}</option>`).join('');
+ const missing=id&&!pmList.some(p=>entryId(p)===id);
+ return '<option value="">不关联</option>'+
+  (missing?'<option value="'+esc(id)+'">原条目不可用（保留关联）</option>':'')+
+  pmList.map(p=>`<option value="${esc(entryId(p))}">${esc(p.name)}${p.archived?'（归档）':''} · ${esc(p.folder||'未设置文件夹')}</option>`).join('');
+}
+let projects=new Map(),reviewBySubmission=new Map();
+function collectReviews(rows){
+ const byId=new Map();
+ for(const r of rows){
+  if(!r?.submissionId)continue;
+  const info=byId.get(r.submissionId)||{count:0,last:r};
+  ++info.count;
+  if(Number(r.round)>Number(info.last.round))info.last=r;
+  byId.set(r.submissionId,info);
+ }
+ for(const info of byId.values()){
+  const entries=Array.isArray(info.last.entries)?info.last.entries:[];
+  const p=App.revisionProgress?.(info.last);
+  info.done=p?.done??entries.filter(e=>e.done).length;
+  info.total=p?.total??entries.length;
+  info.number=Number(info.last.round)||info.count;
+  info.nextId=p?.next?.id;
+  info.hint=String(p?.next?.comment||'');
+ }
+ return byId;
 }
 function folderLine(it){
- const p=pmList.find(x=>entryId(x)===it.linkedPmId);
- return `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px">
- <b>科研文件夹</b><select aria-label="关联科研条目" class="sb-select" style="min-width:135px;flex:1;max-width:100%" id="sbFolderSel">${entryOptions(it.linkedPmId)}</select>
- <button class="btn" id="sbBind" hidden>保存关联</button>
- ${p?'<button class="btn" id="sbEntry">查看条目</button>':''}
- ${p?.folder?'<button class="btn" id="sbFolder">打开文件夹</button>':''}</div>`;
+ const p=projects.get(projectKey(it)),id=linkedId(it);
+ const rev=reviewBySubmission?.get(it.id);
+ const hint=rev?(rev.total?`第 ${rev.number} 轮 · 已完成 ${rev.done}/${rev.total} 条`:`第 ${rev.number} 轮 · 待添加意见`):
+  reviewBySubmission===null?'返修进度暂不可用':it.comments?.length?`可导入 ${it.comments.length} 条审稿意见`:'新建返修轮次';
+ return `<div class="sb-links">
+  <section class="sb-project-link">
+   <div class="sb-link-title"><strong>科研条目</strong><div class="sb-link-buttons">
+    <button class="sb-link" type="button" id="sbBind" hidden>保存关联</button>
+    ${p?'<button class="sb-link" type="button" id="sbEntry">查看条目 →</button>':''}
+    ${p?.folder?'<button class="sb-link" type="button" id="sbFolder" title="'+esc(p.folder)+'">打开文件夹</button>':''}
+   </div></div>
+   <select aria-label="关联科研条目" class="sb-select" id="sbFolderSel" title="${esc(p?.name||'选择关联的科研条目')}">${entryOptions(id)}</select>
+  </section>
+  <button type="button" id="sbRevisionsBtn" title="${esc(rev?.hint?'下一条待处理意见 · '+rev.hint.slice(0,160):'按轮次整理审稿意见并生成回复信')}">
+   <span class="sb-link-title"><strong>返修工作台</strong><span>${rev?'共 '+rev.count+' 轮 ':''}→</span></span>
+   <span class="sb-round-status">${hint}</span>
+   ${rev?.total?`<span class="sb-mini-prog"><i style="width:${100*rev.done/rev.total}%"></i></span>`:''}
+  </button>
+ </div>`;
 }
 function bindFolder(it){
- const sel=q('#sbFolderSel'),save=q('#sbBind'),id=it.linkedPmId||'';
+ const sel=q('#sbFolderSel'),save=q('#sbBind'),id=linkedId(it);
  sel.value=id;
  sel.onchange=()=>{save.hidden=sel.value===id;for(const el of [q('#sbEntry'),q('#sbFolder')])if(el)el.hidden=!save.hidden};
- save.onclick=async()=>{save.disabled=true;try{await saveItem(it,{linkedPmId:sel.value});renderDetail()}catch(e){save.disabled=false;alert(e.message)}};
- const p=pmList.find(x=>entryId(x)===id);
- if(q('#sbEntry'))q('#sbEntry').onclick=()=>ResearchPM.open(p.key);
+ save.onclick=async()=>{
+  save.disabled=sel.disabled=true;
+  try{await saveItem(it,linkPatch(it,sel.value));renderDetail()}
+  catch(e){save.disabled=sel.disabled=false;App.toast(e.message,'error')}
+ };
+ const p=projects.get(projectKey(it));
+ if(q('#sbEntry'))q('#sbEntry').onclick=async()=>{await App.openProject(p.key)};
  if(q('#sbFolder'))q('#sbFolder').onclick=async()=>{try{const r=await window.api.pm.openFolder(p.key);if(!r.ok)alert(r.error||'无法打开文件夹')}catch(e){alert(e.message)}};
 }
 function showPapers(box,p){
  window.api.store.list('submissions').then(rows=>{
  if(!box.isConnected)return;
- const linked=rows.filter(x=>x.linkedPmId===entryId(p));
- box.innerHTML='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px"><b>投稿追踪 · '+linked.length+'</b><button class="btn" id="pmNewPaper">＋ 新增论文</button>'+linked.map((x,i)=>`<button class="btn" style="white-space:normal;text-align:left;overflow-wrap:anywhere" data-paper="${i}">${esc(x.title)} · ${esc(x.journal||'未定刊')} · ${esc(STAGE_MAP[x.stage]?.label||'')}</button>`).join('')+'</div>';
- box.onclick=e=>{
- const b=e.target.closest('button');if(!b)return;
- const x=linked[b.dataset.paper];
- selectedId=x?.id||null;filterMode='all';searchKey='';q('#sbSearch').value='';
- q('#sbFilterSeg').querySelectorAll('button').forEach(t=>t.classList.toggle('active',t.dataset.f==='all'));
- pendingEntry=x?null:entryId(p);App.navigate('submissions');
+ const linked=rows.filter(x=>projectKey(x)===p.key);
+ box.innerHTML=`<section class="pm-card paper-panel">
+   <header><strong>投稿追踪</strong><span class="paper-count">${linked.length}</span>
+     <button type="button" id="pmNewPaper">＋ 新增论文</button>
+   </header>
+   ${linked.map((x,i)=>{
+     const st=STAGE_MAP[x.stage];
+     return `<button type="button" class="paper-link" data-paper="${i}">
+       <svg class="paper-doc" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h4"/></svg>
+       <span class="paper-copy"><span class="paper-name">${esc(x.title||'未命名论文')}</span><span class="paper-journal">${esc(x.journal||'未定刊')}</span></span>
+       <span class="paper-stage" style="background:${st?.bg||'#eef2f6'};color:${st?.fg||'#4b6275'}">${esc(st?.label||'待确认')}</span>
+       <svg class="paper-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg>
+     </button>`;
+   }).join('')}
+ </section>`;
+ box.onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const x=linked[b.dataset.paper];
+  if(x)return openRecord(x.id);
+  if(await App.navigate('submissions'))newForProject(p.key);
  };
  }).catch(()=>{box.textContent='投稿记录读取失败'});
 }
-let pendingEntry=null;
-
 let pmList=[];
 let selectedId=null;
 let filterMode='all';
@@ -416,13 +483,19 @@ let detailTab='comments';
 let reviewerFilter='all';
 let onlyUndone=false;
 
-async function loadData(){
- try{
-  items=await window.api.store.list('submissions');
- }catch{items=[];}
- try{
-  pmList=await window.ResearchRecords.list(window.api.store);
- }catch{pmList=[];}
+async function loadData(includeProjects=true){
+ const store=window.api.store;
+ const [rows,entries,rounds]=await Promise.all([
+  store.list('submissions'),
+  includeProjects?window.ResearchRecords.list(store).catch(()=>[]):null,
+  includeProjects?store.list('revisions').catch(()=>null):null
+ ]);
+ items=rows;
+ if(includeProjects){
+  pmList=entries;
+  projects=new Map(entries.map(p=>[p.key,p]));
+  reviewBySubmission=rounds?collectReviews(rounds):null;
+ }
  items.sort((a,b)=>{
   const pa=(a.stage==='major_revision'||a.stage==='minor_revision')?0:(a.stage==='under_review'||a.stage==='submitted'?1:2);
   const pb=(b.stage==='major_revision'||b.stage==='minor_revision')?0:(b.stage==='under_review'||b.stage==='submitted'?1:2);
@@ -442,75 +515,87 @@ function updateNavBadge(){
  else navBadge.textContent='PAPER';
 }
 
+function stageGroup(it){
+ switch(it.stage){
+  case 'submitted':case 'under_review':return 'active';
+  case 'major_revision':case 'minor_revision':return 'revision';
+  case 'accepted':return 'accepted';
+  default:return 'other';
+ }
+}
 function filterItems(){
  return items.filter(it=>{
-  if(filterMode==='active'&&!(it.stage==='submitted'||it.stage==='under_review'))return false;
-  if(filterMode==='revision'&&!(it.stage==='major_revision'||it.stage==='minor_revision'))return false;
-  if(filterMode==='accepted'&&it.stage!=='accepted')return false;
-  if(filterMode==='other'&&!(it.stage==='ready'||it.stage==='drafting'||it.stage==='rejected'))return false;
-  if(searchKey){
-   const hay=([...(it.targets||[]),...rejectedJ(it)].join(' ')+' '+it.title+' '+it.journal+' '+(it.manuscriptId||'')).toLowerCase();
-   if(!hay.includes(searchKey))return false;
-  }
-  return true;
+  if(filterMode!=='all'&&stageGroup(it)!==filterMode)return false;
+  return !searchKey||[it.title,it.journal,it.manuscriptId,projects.get(projectKey(it))?.name,
+    ...it.targets||[],...rejectedJ(it)].join(' ').toLowerCase().includes(searchKey);
  });
 }
-
 function renderKpis(){
- const activeCnt=items.filter(x=>x.stage==='submitted'||x.stage==='under_review').length;
- const revItems=items.filter(x=>x.stage==='major_revision'||x.stage==='minor_revision');
- const accCnt=items.filter(x=>x.stage==='accepted').length;
- let totalC=0,doneC=0;
+ const counts={all:items.length,active:0,revision:0,accepted:0,other:0};
+ let next=null,total=0,done=0,linked=0;
  for(const it of items){
-  for(const c of (it.comments||[])){totalC++;if(c.done)doneC++;}
+  const group=stageGroup(it);
+  counts[group]++;
+  if(group==='revision'&&fmtCountdown(it.deadline,it.stage)&&(!next||it.deadline<next.deadline))next=it;
+  if(projects.has(projectKey(it)))linked++;
+  for(const c of it.comments||[]){total++;if(c.done)done++}
  }
- let nearestDue=null;
- for(const it of revItems){
-  const d=daysLeft(it.deadline);
-  if(d!==null&&(nearestDue===null||d<nearestDue))nearestDue=d;
+ q('#sbSub').textContent=items.length?`跟踪 ${items.length} 篇 · 已关联科研条目 ${linked} 篇${total?' · 投稿意见已完成 '+done+'/'+total+' 条':''}`:'从写作、选刊到返修，集中管理论文进度';
+ q('#sbFilterSeg').querySelectorAll('[data-f]').forEach(b=>{
+  const active=b.dataset.f===filterMode;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-pressed',String(active));
+  b.querySelector('b').textContent=counts[b.dataset.f];
+ });
+ const btn=q('#sbNextDue');
+ btn.hidden=!next;
+ if(next){
+  const due=fmtCountdown(next.deadline,next.stage);
+  btn.textContent='返修 · '+due.text+' →';
+  btn.title=next.title+' · '+next.deadline;
+  btn.className=due.cls;
+  btn.onclick=()=>open(next.id);
  }
- const dueHint=nearestDue===null?'暂无返修截止日':(nearestDue<0?`最近已逾期 ${-nearestDue} 天`:(nearestDue===0?'今天截止！':`最近截止剩 ${nearestDue} 天`));
- const pct=totalC?Math.round((doneC/totalC)*100):0;
-
- q('#sbSub').textContent=`共追踪 ${items.length} 篇论文 · 在投/外审 ${activeCnt} 篇 · 返修中 ${revItems.length} 篇 · 已录用 ${accCnt} 篇`;
- q('#sbKpis').innerHTML=[
-  `<div class="sb-kpi"><div class="sb-kpi-label">在投 / 外审中</div><strong style="color:#2e66d4">${activeCnt} 篇</strong><small>持续跟进期刊审稿进度</small></div>`,
-  `<div class="sb-kpi"><div class="sb-kpi-label">待返修</div><strong style="color:${nearestDue!==null&&nearestDue<=7?'#c23838':'#c45d10'}">${revItems.length} 篇</strong><small>${dueHint}</small></div>`,
-  `<div class="sb-kpi"><div class="sb-kpi-label">已录用 / 发表</div><strong style="color:#127848">${accCnt} 篇</strong><small>累计录用成果</small></div>`,
-  `<div class="sb-kpi"><div class="sb-kpi-label">审稿意见进度</div><strong>${doneC} / ${totalC}</strong><small>${totalC?('总完成度 '+pct+'%'):'添加审稿意见后自动统计'}</small></div>`
- ].join('');
 }
-
+function resetDetail(){
+ reviewerFilter='all';onlyUndone=false;detailTab='comments';
+ q('#sbDetail').scrollTop=0;
+}
 function renderList(){
  const list=filterItems();
- if(!selectedId&&list.length)selectedId=list[0].id;
- if(selectedId&&!items.some(x=>x.id===selectedId))selectedId=list[0]?.id||null;
-
+ if(!list.some(x=>x.id===selectedId)){
+  selectedId=list[0]?.id||null;
+  resetDetail();
+ }
  const el=q('#sbList');
  if(!list.length){
-  el.innerHTML='<div style="text-align:center;color:#78909f;padding:36px 12px;font-size:13px">暂无匹配的投稿记录<br><br>点击右上角「＋ 新增论文」开始追踪</div>';
+  el.innerHTML=items.length?'<div class="sb-empty">没有匹配的投稿记录<button type="button" class="sb-link" id="sbReset">清除筛选</button></div>':'<div class="sb-empty">尚无投稿记录</div>';
   return;
  }
  el.innerHTML=list.map(it=>{
   const st=STAGE_MAP[it.stage]||STAGES[0];
   const due=fmtCountdown(it.deadline,it.stage);
+  const p=projects.get(projectKey(it));
+  const r=reviewBySubmission?.get(it.id);
   const cs=it.comments||[];
-  const done=cs.filter(c=>c.done).length;
-  const prog=cs.length?`<div class="sb-mini-prog"><i style="width:${Math.round(done/cs.length*100)}%"></i></div>`:'';
+  const done=r?r.done:cs.filter(c=>c.done).length,total=r?r.total:cs.length;
+  const progress=r?`第 ${r.number} 轮${total?' · '+done+'/'+total:''}`:total?`意见 ${done}/${total}`:'';
   const rs=it.elsevierData?.ReviewSummary;
-  const elsTag=rs?`<span class="sb-els-pill" title="Elsevier 实时审稿：完成/接受 (邀请)">审稿 ${esc(rs.ReviewsCompleted??'0')}/${esc(rs.ReviewInvitationsAccepted??'0')} (邀${esc(rs.ReviewInvitationsSent??'0')})</span>`:'';
-  return `<div class="sb-item${it.id===selectedId?' active':''}" data-id="${it.id}">
-   <div class="sb-item-title">${esc(it.title)}</div>
-   <div class="sb-meta">
+  const elsTag=rs?`<span class="sb-els-pill" title="Elsevier 审稿进度">审稿 ${esc(rs.ReviewsCompleted??'0')}/${esc(rs.ReviewInvitationsAccepted??'0')} (邀${esc(rs.ReviewInvitationsSent??'0')})</span>`:'';
+  const selected=it.id===selectedId;
+  return `<button type="button" class="sb-item${selected?' active':''}" data-id="${esc(it.id)}" aria-current="${selected}" title="${esc(it.title)}">
+   <span class="sb-item-title">${esc(it.title)}</span>
+   <span class="sb-meta">
     <span class="sb-badge" style="background:${st.bg};color:${st.fg}">${st.label}</span>
-    <span><b>${esc(it.journal||"未定刊")} · 候选 ${(it.targets||[]).length} · 拒稿 ${rejectedJ(it).length}</b></span>
-    ${it.impactFactor?`<span>${esc(it.impactFactor)}</span>`:''}
-    ${elsTag}
+    <span class="sb-name">${esc(it.journal||'未定刊')}</span>
     ${due?`<span class="sb-due ${due.cls}">${due.text}</span>`:''}
-    ${cs.length?`<span style="margin-left:auto">意见 ${done}/${cs.length}</span>`:''}
-   </div>
-   ${prog}
-  </div>`;
+   </span>
+   ${p||progress||elsTag?`<span class="sb-meta sb-card-extra">
+    ${p?`<span class="sb-name" title="科研条目 · ${esc(p.name)}">${esc(p.name)}</span>`:''}
+    ${elsTag}${progress?`<span class="sb-progress-text">${progress}</span>`:''}
+   </span>`:''}
+   ${total?`<span class="sb-mini-prog"><i style="width:${100*done/total}%"></i></span>`:''}
+  </button>`;
  }).join('');
 }
 
@@ -518,7 +603,9 @@ function renderDetail(){
  const box=q('#sbDetail');
  const it=items.find(x=>x.id===selectedId);
  if(!it){
-  box.innerHTML='<div style="text-align:center;color:#78909f;padding:70px 20px">选择左侧一篇论文查看详情，或点击「＋ 新增论文」添加你的第一篇在投论文。</div>';
+  box.innerHTML=items.length?'<div class="sb-empty">调整状态筛选或搜索词，即可查看其他论文。</div>':
+   '<div class="sb-empty sb-start"><strong>开始追踪第一篇论文</strong><span>只需填写论文标题，投稿后可再补充期刊和稿号。</span><button id="sbStart" type="button" class="btn btn-primary">新增论文</button></div>';
+  if(q('#sbStart'))q('#sbStart').onclick=()=>openEditDialog(null);
   return;
  }
  const st=STAGE_MAP[it.stage]||STAGES[0];
@@ -598,13 +685,13 @@ function renderDetail(){
    <div class="sb-c-list" id="sbCList">
     ${shown.length?shown.map((c,i)=>{
      const sevColor=c.severity==='major'?'#fdeaea;color:#c23838':(c.severity==='editor'?'#eae8ff;color:#5243c2':'#e6f0ff;color:#2557c4');
-     return `<div class="sb-c-card${c.done?' done':''}" data-cid="${c.id}">
+     return `<div class="sb-c-card${c.done?' done':''}" data-cid="${esc(c.id)}" data-index="${cs.indexOf(c)}">
       <div class="sb-c-head">
        <input type="checkbox" class="sb-c-chk" ${c.done?'checked':''}>
        <b style="font-size:13px;color:#18374b">${esc(c.reviewer||'Reviewer #1')}</b>
        <span class="sb-badge" style="background:${sevColor}">${(c.severity||'major').toUpperCase()}</span>
        <span style="font-size:12px;color:#78909f">#${i+1}</span>
-       <button type="button" class="sb-c-del" title="删除此条">删除</button>
+       <button type="button" class="sb-c-del" title="将这条审稿意见及回复移入回收站">删除</button>
       </div>
       <div class="sb-c-text">${esc(c.comment)}</div>
       <div class="sb-c-edit">
@@ -632,19 +719,15 @@ function renderDetail(){
        <b>${esc(h.date||'')}</b>
        <span class="sb-badge" style="background:${hs.bg};color:${hs.fg}">${hs.label}</span>
        ${h.journal?`<span style="font-size:13px;color:#274457">${esc(h.journal)}</span>`:''}
-       <button type="button" class="sb-c-del sb-tl-del" data-hid="${h.id}">删除</button>
+       <button type="button" class="sb-c-del sb-tl-del" title="将这条历史记录移入回收站" data-hid="${esc(h.id)}" data-index="${it.history.indexOf(h)}">删除</button>
       </div>
       ${h.note?`<div style="font-size:13px;color:#4a6577;margin-top:4px">${esc(h.note)}</div>`:''}
      </div>`;
     }).join(''):'<div style="color:#78909f;font-size:13px;padding:18px 0">暂无状态变更记录</div>'}
    </div>`;
  }else{
-  const linkedPm=pmList.find(p=>entryId(p)===it.linkedPmId);
   bodyHtml=`
    <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
-    <div style="font-size:13px;color:#4a6577">
-     <b>关联科研条目：</b>${linkedPm?`<button type="button" class="btn" id="sbJumpPm" style="padding:3px 10px;font-size:12.5px">打开「${esc(linkedPm.title||linkedPm.name||'条目')}」→</button>`:'未关联（可在「编辑信息」中绑定）'}
-    </div>
     <div style="font-size:13px;color:#4a6577">
      <b>投稿系统链接：</b>${it.portalUrl?`<a href="javascript:void(0)" id="sbOpenUrl2" style="color:#2e66d4">${esc(it.portalUrl)}</a>`:'未填写'}
     </div>
@@ -683,23 +766,91 @@ function renderDetail(){
   <div class="sb-seg" id="sbDetailTabs">
    <button type="button" data-dt="comments" class="${detailTab==='comments'?'active':''}">审稿意见 (${doneCnt}/${cs.length})</button>
    <button type="button" data-dt="timeline" class="${detailTab==='timeline'?'active':''}">投稿时间线 (${(it.history||[]).length})</button>
-   <button type="button" data-dt="notes" class="${detailTab==='notes'?'active':''}">关联与备注</button>
+   <button type="button" data-dt="notes" class="${detailTab==='notes'?'active':''}">链接与备注</button>
   </div>
   ${bodyHtml}`;
 
  bindFolder(it);bindJ(it);bindDetailEvents(it);
 }
 
+// A click on Delete may first blur an edited reply or note. Let that write
+// finish so the recycle bin receives the same content the user just saw.
+const pendingWrites=new Map();
 async function saveItem(it,patch){
- const updated=await window.api.store.update('submissions',it.id,patch);
- const idx=items.findIndex(x=>x.id===it.id);
- if(idx>=0&&updated)items[idx]=updated;
- updateNavBadge();
- renderKpis();
- renderList();
+ const pending=pendingWrites.get(it.id)||new Set();
+ pendingWrites.set(it.id,pending);
+ const write=window.api.store.update('submissions',it.id,patch);
+ pending.add(write);
+ try{
+  const updated=await write;
+  const idx=items.findIndex(x=>x.id===it.id);
+  if(idx>=0&&updated)Object.assign(items[idx],updated);
+  updateNavBadge();
+  renderKpis();
+  renderList();
+ }finally{
+  pending.delete(write);
+  if(!pending.size)pendingWrites.delete(it.id);
+ }
+}
+
+async function recycleSubmission(it,field,index){
+ if(root.inert||it.id!==selectedId)return;
+ const changed=id=>{
+  const field=q(id);
+  if(!field)return false;
+  const original=field.tagName==='SELECT'?(field.querySelector('[selected]')||field.options[0])?.value:field.defaultValue;
+  return original!==field.value;
+ };
+ const quick=q('#sbQuickAdd');
+ const pending=(quick?.style.display==='block'&&['#qcText','#qcLoc','#qcRev','#qcSev'].some(changed))||
+  ['#tlNote','#tlJournal','#tlStage','#tlDate','#jName'].some(changed);
+ if(pending)return App.toast('还有未添加的内容。请先添加或清空，再执行删除。','error');
+ const value=field?it[field]?.[index]:null;
+ if(field&&value==null)return App.toast('找不到要删除的条目，请重新打开投稿。','error');
+ const scope=field==='comments'?'审稿意见和回复（'+(value.reviewer||'审稿人')+'）\n'+String(value.comment||'').slice(0,100):
+  field==='history'?'时间线记录 · '+[value.date,value.journal,STAGE_MAP[value.stage]?.label,value.note].filter(Boolean).join(' · ').slice(0,120):
+  field==='targets'?'备选期刊「'+value+'」':'整篇投稿记录及其审稿意见、时间线和期刊计划';
+ const message=field==='history'?'当前投稿状态保留。':field==='targets'?'当前投稿期刊保留。':
+  field?'返修工作台中已导入的内容保留。':'关联返修保留，恢复投稿后可重新打开原投稿。';
+ if(!confirm(`确认移入回收站？\n\n稿件：${it.title}\n删除范围：${scope}\n\n${message}可从投稿追踪的回收站恢复。`))return;
+ root.inert=true;
+ try{
+  await Promise.all(pendingWrites.get(it.id)||[]);
+  if(field){
+   const latest=it[field]?.[index];
+   if(field==='targets'?latest!==value:!latest||latest.id!==value.id)throw new Error('投稿内容已更新，请重新核对。');
+   const result=await window.api.bin.move({domain:'submissions',kind:'item',record:it,field,index});
+   if(!result?.ok||!result.record)throw new Error(result?.error||'未能移入回收站。');
+   const pos=items.findIndex(x=>x.id===it.id);
+   if(pos!==-1)items[pos]=result.record;
+   if(field==='comments'&&reviewerFilter!=='all'&&!result.record.comments.some(c=>(c.reviewer||'Reviewer #1')===reviewerFilter))reviewerFilter='all';
+  }else{
+   const removed=await window.api.store.remove('submissions',it.id,{updatedAt:it.updatedAt});
+   if(!removed)throw new Error('投稿已不存在，请刷新后查看。');
+   items=items.filter(x=>x.id!==it.id);
+   if(selectedId===it.id)selectedId=null;
+   expandedPlans.delete(it.id);
+  }
+  updateNavBadge();renderKpis();renderList();renderDetail();
+  App.toast('已移入回收站，可在投稿追踪中恢复。','ok');
+ }catch(error){App.toast(error.message||'移入回收站失败，请稍后重试。','error');}
+ finally{root.inert=false;}
 }
 
 function bindDetailEvents(it){
+ const rev=q('#sbRevisionsBtn');
+ if(rev)rev.onclick=async()=>{
+   rev.disabled=true;
+   try {
+    await App.loadScript('js/revisions.js');
+    const info=reviewBySubmission?.get(it.id);
+    if(info&&window.Revisions.openRound)await window.Revisions.openRound(info.last.id,info.nextId);
+    else await window.Revisions.open(it.id);
+   }
+   catch(error){App.toast(error.message,'error');}
+   finally {rev.disabled=false;}
+ };
  const qs=q('#sbQuickStage');
  if(qs)qs.onchange=async()=>{
   const nextStage=qs.value;if(!it.journal&&nextStage!=='drafting'){qs.value=it.stage;openEditDialog(it);q('#fStage').value=nextStage;q('#fJournal').focus();return}
@@ -722,13 +873,7 @@ function bindDetailEvents(it){
   const u=it.elsevierUuid?`https://track.authorhub.elsevier.com/?uuid=${it.elsevierUuid}`:it.elsevierWechatUrl;
   if(u)window.api.shell.openExternal(u);
  };
- const db=q('#sbDelBtn');if(db)db.onclick=async()=>{
-  if(!confirm(`确定删除投稿记录「${it.title}」吗？`))return;
-  await window.api.store.remove('submissions',it.id);
-  items=items.filter(x=>x.id!==it.id);
-  selectedId=items[0]?.id||null;
-  updateNavBadge();renderKpis();renderList();renderDetail();
- };
+ const db=q('#sbDelBtn');if(db)db.onclick=()=>recycleSubmission(it);
  q('#sbDetailTabs').onclick=e=>{
   const b=e.target.closest('button[data-dt]');
   if(!b)return;
@@ -780,9 +925,9 @@ function bindDetailEvents(it){
    clist.onchange=async e=>{
     const card=e.target.closest('.sb-c-card');
     if(!card)return;
-    const cid=card.dataset.cid;
-    const next=(it.comments||[]).map(c=>{
-     if(c.id!==cid)return c;
+    const index=Number(card.dataset.index);
+    const next=(it.comments||[]).map((c,i)=>{
+     if(i!==index)return c;
      if(e.target.classList.contains('sb-c-chk'))return {...c,done:e.target.checked};
      if(e.target.classList.contains('sb-c-resp'))return {...c,response:e.target.value};
      if(e.target.classList.contains('sb-c-loc'))return {...c,location:e.target.value};
@@ -795,9 +940,7 @@ function bindDetailEvents(it){
     if(!e.target.classList.contains('sb-c-del'))return;
     const card=e.target.closest('.sb-c-card');
     if(!card)return;
-    const next=(it.comments||[]).filter(c=>c.id!==card.dataset.cid);
-    await saveItem(it,{comments:next});
-    renderDetail();
+    return recycleSubmission(it,'comments',Number(card.dataset.index));
    };
   }
  }else if(detailTab==='timeline'){
@@ -812,17 +955,11 @@ function bindDetailEvents(it){
    renderDetail();
   };
   root.querySelectorAll('.sb-tl-del').forEach(b=>{
-   b.onclick=async()=>{
-    const hist=(it.history||[]).filter(h=>h.id!==b.dataset.hid);
-    await saveItem(it,{history:hist});
-    renderDetail();
-   };
+   b.onclick=()=>recycleSubmission(it,'history',Number(b.dataset.index));
   });
  }else{
   const nl=q('#sbNotesLive');
   if(nl)nl.onchange=()=>saveItem(it,{notes:nl.value});
-  const jp=q('#sbJumpPm');
-  if(jp)jp.onclick=()=>ResearchPM.open(pmList.find(p=>entryId(p)===it.linkedPmId).key);
  }
 }
 
@@ -857,24 +994,25 @@ function exportRebuttalMd(it){
 }
 
 let pendingElsData=null;
-function openEditDialog(it){
+function openEditDialog(it,initialLink=''){
  pendingElsData=it?(it.elsevierData||null):null;
- q('#fPmLink').innerHTML=entryOptions(it?.linkedPmId);
+ const id=it?linkedId(it):initialLink;
+ q('#fPmLink').innerHTML=entryOptions(id);
  q('#sbDlgTitle').textContent=it?'编辑投稿信息':'新增论文记录';
  q('#sbEditId').value=it?it.id:'';
  q('#fElsUuid').value=it?(it.elsevierUuid?`https://track.authorhub.elsevier.com/?uuid=${it.elsevierUuid}`:(it.elsevierWechatUrl||'')):'';
  q('#fElsHint').textContent='';
  q('#fTitle').value=it?it.title:'';
- q('#fJournal').value=it?it.journal:'';
+ q('#fJournal').value=it?.journal||'';
  q('#fStage').value=it?it.stage:'drafting';
  q('#fMsId').value=it?(it.manuscriptId||''):'';
  q('#fIf').value=it?(it.impactFactor||''):'';
  q('#fSubDate').value=it?(it.submittedAt||''):'';
  q('#fDeadline').value=it?(it.deadline||''):'';
  q('#fUrl').value=it?(it.portalUrl||''):'';
- q('#fPmLink').value=it?(it.linkedPmId||''):'';
+ q('#fPmLink').value=id;
  q('#fNotes').value=it?(it.notes||''):'';
- q('#fJournal').resetPicker();dlg.showModal();
+ q('#fJournal').resetPicker();dlg.showModal();dlg.scrollTop=0;
 }
 
 q('#fElsFetchBtn').onclick=async()=>{
@@ -1013,7 +1151,7 @@ async function syncElsevierAll(interactive){
  if(interactive&&window.App?.toast){
   App.toast(`已同步 ${tracked.length} 篇 Elsevier 论文${updated?`，发现 ${updated} 篇状态更新`:'，暂无新变动'}`,'ok');
  }
- if(root.classList.contains('active'))renderDetail();
+ if(root.classList.contains('active')&&!root.querySelector('input:focus,textarea:focus,select:focus,[contenteditable=true]:focus,dialog[open]'))renderDetail();
 }
 
 q('#sbSyncAllBtn').onclick=async()=>{
@@ -1023,6 +1161,7 @@ q('#sbSyncAllBtn').onclick=async()=>{
 };
 
 q('#sbNewBtn').onclick=()=>openEditDialog(null);
+q('#sbBinBtn').onclick=()=>window.RecycleBin.open('submissions');
 q('#sbDlgCancel').onclick=()=>dlg.close();
 q('#fJournal').onchange=()=>{const r=lookup(q('#fJournal').value);q('#fIf').value=r?'IF '+r[3]+' · '+r[2]:''};
 q('#sbForm').onsubmit=async e=>{
@@ -1039,13 +1178,18 @@ q('#sbForm').onsubmit=async e=>{
   submittedAt:q('#fSubDate').value,
   deadline:q('#fDeadline').value,
   portalUrl:q('#fUrl').value.trim()||(elsUuid?`https://track.authorhub.elsevier.com/?uuid=${elsUuid}`:(elsWxUrl||'')),
-  linkedPmId:q('#fPmLink').value,
+  ...linkPatch(items.find(x=>x.id===editId),q('#fPmLink').value),
   notes:q('#fNotes').value.trim(),
   elsevierUuid:elsUuid,
   elsevierWechatUrl:elsWxUrl,
   ...(pendingElsData?{elsevierData:pendingElsData,elsevierSyncedAt:new Date().toISOString()}:{})
  };
- if(!payload.journal&&payload.stage!=='drafting')return alert('请填写目标期刊');
+ if(!payload.title){q('#fTitle').focus();return alert('请填写论文标题')}
+ if(!payload.journal&&payload.stage!=='drafting'){q('#fJournal').focus();return alert('请填写目标期刊')}
+ const submit=q('#sbForm [type=submit]');
+ if(submit.disabled)return;
+ submit.disabled=true;
+ try{
  if(editId){
   const cur=items.find(x=>x.id===editId);
   const patch={...payload};
@@ -1060,10 +1204,14 @@ q('#sbForm').onsubmit=async e=>{
    comments:[]
   });
   items.unshift(created);
+  resetFilters();
+  resetDetail();
   selectedId=created.id;
  }
  dlg.close();
  updateNavBadge();renderKpis();renderList();renderDetail();
+ if(!editId)reveal();
+ }catch(err){alert(err.message||'保存投稿记录失败，请重试')}finally{submit.disabled=false}
 };
 
 q('#sbBatchCancel').onclick=()=>batchDlg.close();
@@ -1085,34 +1233,66 @@ q('#sbBatchOk').onclick=async()=>{
  renderDetail();
 };
 
+function resetFilters(){
+ filterMode='all';searchKey='';q('#sbSearch').value='';
+}
+function reveal(){
+ const card=q('#sbList .active'),list=q('#sbList');
+ if(!card)return;
+ const item=card.getBoundingClientRect(),bounds=list.getBoundingClientRect();
+ if(item.top<bounds.top)list.scrollTop+=item.top-bounds.top;
+ else if(item.bottom>bounds.bottom)list.scrollTop+=item.bottom-bounds.bottom;
+ const main=root.closest('main');
+ if(main&&q('#sbDetail').getBoundingClientRect().top<main.getBoundingClientRect().top)main.scrollTop=0;
+}
+function currentContext(){
+ const it=items.find(x=>x.id===selectedId);
+ return it?{id:it.id,title:it.title,projectKey:projectKey(it)}:null;
+}
+function newForProject(key=''){
+ if(!key){openEditDialog(null);return true}
+ const p=projects.get(key);
+ if(!p){App.toast('科研条目暂不可用，请重新打开条目。','error');return false}
+ openEditDialog(null,entryId(p));
+ return true;
+}
+function open(id){
+ if(!items.some(it=>it.id===id)){App.toast('这篇投稿已不存在。','info');return false}
+ resetFilters();resetDetail();selectedId=id;
+ renderKpis();renderList();renderDetail();reveal();
+ return true;
+}
+async function openRecord(id){
+ if(!await App.navigate('submissions'))return false;
+ return open(id);
+}
 q('#sbFilterSeg').onclick=e=>{
  const b=e.target.closest('button[data-f]');
  if(!b)return;
  filterMode=b.dataset.f;
- q('#sbFilterSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
- renderList();renderDetail();
+ renderKpis();renderList();renderDetail();reveal();
 };
 q('#sbSearch').oninput=e=>{
  searchKey=e.target.value.trim().toLowerCase();
- renderList();renderDetail();
+ renderList();renderDetail();reveal();
 };
 q('#sbList').onclick=e=>{
+ if(e.target.closest('#sbReset')){
+  resetFilters();renderKpis();renderList();renderDetail();q('#sbSearch').focus();return;
+ }
  const card=e.target.closest('.sb-item[data-id]');
- if(!card)return;
+ if(!card||selectedId===card.dataset.id)return;
  selectedId=card.dataset.id;
- reviewerFilter='all';
- renderList();renderDetail();
+ resetDetail();
+ renderList();renderDetail();reveal();
+ if(e.detail===0)q('#sbList .active')?.focus({preventScroll:true});
 };
-
 async function render(){
  await loadData();
- renderKpis();
- renderList();
- renderDetail();
- if(pendingEntry){const id=pendingEntry;pendingEntry=null;openEditDialog(null);q('#fPmLink').value=id}
+ renderKpis();renderList();renderDetail();reveal();
 }
-window.Submissions={render,showPapers};
+window.Submissions={render,showPapers,openRecord,open,newForProject,currentContext};
 // Update sidebar badge on startup & auto-poll Elsevier every 30 min
-loadData().then(()=>syncElsevierAll(false));
-setInterval(()=>syncElsevierAll(false),30*60*1000);
+loadData(false).then(()=>syncElsevierAll(false)).catch(error=>console.warn('投稿追踪暂不可用',error.message));
+setInterval(()=>syncElsevierAll(false).catch(error=>console.warn('投稿同步稍后重试',error.message)),30*60*1000);
 })();

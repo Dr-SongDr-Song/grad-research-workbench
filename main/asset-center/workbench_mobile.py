@@ -140,7 +140,26 @@ DEVICE_LIMIT = 20
 DEVICE_TTL_MS = 90 * 24 * 3600 * 1000
 SLOTS = BoundedSemaphore(3)
 DEVICE_LOCK = Lock()
-BOOTSTRAPPED_CACHE_DEVICES = set()
+BOOTSTRAPPED_CACHE_DEVICES = {}
+
+
+def needs_history_copy(device):
+    """Use numeric versions and a bounded registry, even when syncing old phones."""
+    if not device:
+        return None
+    match = re.fullmatch(r"(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:[-+].*)?", device["appVersion"])
+    if not match or tuple(map(int, match.groups())) < (4, 1, 15):
+        return None
+    key = (device["id"], device["appVersion"])
+    with DEVICE_LOCK:
+        return key if key not in BOOTSTRAPPED_CACHE_DEVICES else None
+
+
+def mark_history_copy(key):
+    with DEVICE_LOCK:
+        BOOTSTRAPPED_CACHE_DEVICES[key] = True
+        while len(BOOTSTRAPPED_CACHE_DEVICES) > 2 * DEVICE_LIMIT:
+            BOOTSTRAPPED_CACHE_DEVICES.pop(next(iter(BOOTSTRAPPED_CACHE_DEVICES)))
 LOCAL = build_opener(ProxyHandler({}))
 EMPTY = b""
 
@@ -195,7 +214,8 @@ def record_device(root, device, ok, error="", pending=0, protocol=PROTOCOL):
     with DEVICE_LOCK:
         try:
             now = int(time.time() * 1000)
-            devices = read_devices(root)
+            devices = {k: v for k, v in read_devices(root).items()
+                       if isinstance(v, dict) and isinstance(v.get("lastSeenMs", 0), int)}
             entry = devices.get(device["id"]) or {"firstSeenMs": now}
             entry.update({
                 "name": device["name"],
@@ -262,6 +282,8 @@ def apply_edit(cfg, edit, omit_snapshot=False):
     try:
         document = json.loads(result)
     except (ValueError, TypeError):
+        document = {}
+    if not isinstance(document, dict):
         document = {}
     if status == 200:
         if not omit_snapshot and isinstance(document.get("events"), list):
@@ -651,7 +673,12 @@ class Handler(BaseHTTPRequestHandler):
         # The console should show what is still queued, not what the phone had
         # queued before this batch.
         applied = sum(1 for item in response.get("edits") or [] if item.get("status") == 200)
-        record_device(cfg.root, device, True, "", max(0, pending - applied))
+        failures = [item for item in response.get("edits", []) if item.get("status") != 200]
+        if failures:
+            reason = "有修改需要核对" if any(item.get("status") == 409 for item in failures) else "部分修改尚未保存"
+            record_device(cfg.root, device, False, reason, max(len(failures), pending - applied))
+        else:
+            record_device(cfg.root, device, True, "", max(0, pending - applied))
         return response
 
     def apply_v2(self, operation, request, edits, cfg):
@@ -670,21 +697,24 @@ class Handler(BaseHTTPRequestHandler):
             result = apply_edit(cfg, single)
             response["edits"] = [result]
             if result.get("status") == 200:
-                response["agenda"] = result.get("agenda")
-                response["agendaHash"] = agenda_digest(result["agenda"])
+                snapshot = result.get("agenda")
+                if not isinstance(snapshot, dict):
+                    snapshot, _ = current_agenda(cfg)
+                if snapshot is not None:
+                    response["agenda"] = snapshot
+                    response["agendaHash"] = agenda_digest(snapshot)
             return response
         # ---- sync: assets first, then queued edits, then one agenda snapshot ----
         # 首次连接新版 4.1.15+ 时强制下发一次完整资产历史缓存，避免旧 cacheHash 导致手机走势图为空
-        dev = request.get("device") if isinstance(request.get("device"), dict) else {}
-        dev_key = f"{dev.get('id', '')}:{dev.get('appVersion', '')}"
-        force_cache = dev.get("appVersion", "") >= "4.1.15" and dev_key not in BOOTSTRAPPED_CACHE_DEVICES
+        dev_key = needs_history_copy(device_label(request.get("device")))
+        force_cache = dev_key is not None
         data = {"format": "asset-sync-request-v1", "sentAt": request["sentAt"],
                 "cacheHash": "" if force_cache else request.get("cacheHash", "")}
         if "history" in request:
             data["history"] = request["history"]
         asset = json.loads(asset_sync.exchange(data, cfg.root, archive))
         if force_cache and "cache" in asset:
-            BOOTSTRAPPED_CACHE_DEVICES.add(dev_key)
+            mark_history_copy(dev_key)
         asset.pop("format", None)  # keep the v2 envelope, not the legacy asset label
         response.update(asset)
         results = []

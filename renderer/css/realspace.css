@@ -1,0 +1,49 @@
+/* RealSpace 实景重建：嵌入本地 FastAPI + Web 工作台（iframe），独立漫游窗口 */
+#page-realspace .page-head {
+  margin-bottom: 16px !important;
+}
+
+.rs-frame-shell {
+  position: relative;
+  height: calc(100vh - 206px);
+  min-height: 600px;
+  border: 1px solid rgba(124, 140, 255, .28);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #070912;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .16);
+}
+
+.rs-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #070912;
+}
+
+.rs-frame-shell.is-loading .rs-frame {
+  visibility: hidden;
+}
+
+.rs-frame-state {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: #aab3d6;
+  font-size: 13px;
+  line-height: 1.8;
+  background: radial-gradient(600px 320px at 50% 30%, rgba(86, 100, 220, .22), transparent 70%), #070912;
+}
+
+.rs-frame-shell.is-ready .rs-frame-state {
+  display: none;
+}
+
+.rs-frame-state.is-error {
+  color: #ffb3bf;
+}

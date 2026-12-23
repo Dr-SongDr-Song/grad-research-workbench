@@ -17,7 +17,8 @@ const { bundle, python } = assets;
 const origin = 'http://127.0.0.1:' + gatewayPort;
 const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 const bundledCli = path.join(bundle, 'ttskill', 'bin', 'ttskill.cmd');
-const cli = fs.existsSync(bundledCli) ? bundledCli : path.join(local, 'TTFund', 'ttskill-base', 'bin', 'ttskill.cmd');
+const cli = process.env.WORKBENCH_FUND_CLI || bundledCli;
+const tunnelPath = process.env.WORKBENCH_NGROK || path.join(bundle, 'ngrok.exe');
 const root = () => assets.rootFor(store.getDataDirPath());
 const configFile = () => path.join(root(), 'tunnel.json');
 const settingsFile = () => path.join(root(), 'settings.json');
@@ -26,6 +27,12 @@ const previous = portable ? agenda : path.join(local, 'TTFund', 'WidgetSnapshot'
 let server, tunnel, tick, refreshTask, refreshChild, starting, remoteTask;
 let id, remoteReady = false, enabled = false, stopping = false, changing = false, quitting = false;
 let initialized = false, lastAttempt = 0, updateStatus = '', cachedDays = 0, lastLogError = '';
+
+let healthTask, retryTask, nextRetry=0, retryDelay=15000;
+function delayRetry() {
+  nextRetry = Date.now()+retryDelay;
+  retryDelay = Math.min(300000,retryDelay*2);
+}
 
 const MAX_LOG_BYTES = 256 * 1024;
 function logFile() { return path.join(root(), 'sync.log'); }
@@ -92,14 +99,20 @@ async function stopRemote() {
 }
 
 function ready(address, expected) {
+  // Socket timeouts alone do not cover DNS lookup or a stalled connection.
   return new Promise(resolve => {
-    const request = (address.startsWith('https:') ? https : http).get(address + '/__workbench_ready',
-      { timeout: 3500, headers: { 'ngrok-skip-browser-warning': '1' } }, response => {
-        response.resume();
-        resolve(response.statusCode === 204 && response.headers['x-workbench-instance'] === expected);
-      });
-    request.on('timeout', () => request.destroy());
-    request.on('error', () => resolve(false));
+    let request;
+    const timer = setTimeout(() => { request?.destroy(); finish(false); }, 4000);
+    function finish(ok) { clearTimeout(timer); resolve(ok); }
+    try {
+      request = (address.startsWith('https:') ? https : http).get(address + '/__workbench_ready',
+        { timeout:3500,headers:{'ngrok-skip-browser-warning':'1'} }, response => {
+          response.resume();
+          finish(response.statusCode === 204 && response.headers['x-workbench-instance'] === expected);
+        });
+      request.on('timeout', () => { request.destroy(); finish(false); });
+      request.on('error', () => finish(false));
+    } catch { finish(false); }
   });
 }
 
@@ -107,6 +120,7 @@ function startRemote() {
   if (remoteTask || server || !enabled || stopping || quitting) return remoteTask;
   const config = readJson(configFile());
   if (!config?.address || !config?.token) return;
+  if (!fs.existsSync(tunnelPath)) { updateStatus='请先安装 ngrok 并设置 WORKBENCH_NGROK'; return; }
   const marker = randomUUID();
   id = marker;
   const child = spawn(python, params('serve', root(), ['--instance', marker]), { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -125,7 +139,7 @@ function startRemote() {
     for (let i = 0; i < 20 && server === child; i++) {
       if (await ready(origin, marker)) {
         if (server !== child || !enabled || stopping || quitting) return;
-        const bridge = spawn(path.join(bundle, 'ngrok.exe'),
+        const bridge = spawn(tunnelPath,
           ['http', '--url=' + config.address, '--inspect=false', origin], {
             windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, NGROK_AUTHTOKEN: config.token }
           });
@@ -152,6 +166,10 @@ async function initializeStore() {
 
 function refresh(quick = false) {
   if (refreshTask) return refreshTask;
+  if (!fs.existsSync(cli)) {
+    updateStatus='请先安装基金工具并设置 WORKBENCH_FUND_CLI';
+    return Promise.resolve(status());
+  }
   if (stopping || quitting || !initialized) return status();
   const directory = root();
   updateStatus = '正在读取天天基金…';
@@ -184,9 +202,33 @@ function refresh(quick = false) {
   return refreshTask;
 }
 
-async function maintain() {
+async function initialize() {
+  if (retryTask) return retryTask;
+  retryTask = (async () => {
+    try {
+      assets.migrate(store.getDataDirPath());
+      await initializeStore();
+      if (stopping || quitting) return;
+      initialized = true;
+      enabled = Boolean(readJson(configFile())) && (readJson(settingsFile())?.remote ?? !portable);
+      nextRetry=0;retryDelay=15000;updateStatus='';
+    } catch {
+      enabled=false; initialized=false;
+      updateStatus='资产资料暂不可用';
+      delayRetry();
+    }
+  })().finally(()=>{retryTask=null;});
+  return retryTask;
+}
+
+async function probe() {
+  if (healthTask) return healthTask;
+  healthTask = probeNow().finally(()=>{healthTask=null;});
+  return healthTask;
+}
+async function probeNow() {
   if (!initialized || stopping || quitting) return;
-  if (enabled && !server) startRemote();
+  if (enabled && !server) await startRemote();
   if (tunnel && id) {
     const marker = id;
     const address = readJson(configFile())?.address;
@@ -195,10 +237,23 @@ async function maintain() {
       if (id === marker && tunnel) remoteReady = reachable;
     }
   }
+}
+async function check() {
+  if (changing || stopping || quitting) return status();
+  if (!initialized) await initialize();
+  if (initialized) await probe();
+  return status();
+}
+
+async function maintain() {
+  if (stopping || quitting) return;
+  if (!initialized && Date.now() >= nextRetry) await initialize();
+  if (!initialized || stopping || quitting) return;
+  await probe();
   if (stopping || quitting) return;
   const last = Date.parse(readJson(path.join(root(), 'snapshot.json'))?.fetchedAtUtc || '');
   const now = Date.now();
-  if (now - lastAttempt >= 3600000 && (!Number.isFinite(last) || now - last >= 3600000)) {
+  if (fs.existsSync(cli) && now - lastAttempt >= 3600000 && (!Number.isFinite(last) || now - last >= 3600000)) {
     lastAttempt = now;
     refresh(true).catch(() => {});
   }
@@ -213,15 +268,9 @@ function start() {
     cachedDays = 0;
     lastAttempt = 0;
     updateStatus = '';
-    try {
-      assets.migrate(store.getDataDirPath());
-      await initializeStore();
-      initialized = true;
-      enabled = Boolean(readJson(configFile())) && (readJson(settingsFile())?.remote ?? !portable);
-    } catch {
-      enabled = false;
-      updateStatus = '资产资料暂不可用';
-    }
+    retryDelay = 15000;
+    nextRetry = 0;
+    await initialize();
     if (!stopping && !quitting) {
       maintain().catch(() => {});
       tick = setInterval(() => maintain().catch(() => {}), 15000);
@@ -235,7 +284,7 @@ async function pause() {
   clearInterval(tick);
   tick = null;
   if (refreshChild) refreshChild.kill();
-  await Promise.allSettled([stopRemote(), refreshTask, starting, remoteTask]);
+  await Promise.allSettled([stopRemote(), refreshTask, starting, remoteTask, retryTask, healthTask]);
 }
 
 function stop() {
@@ -257,7 +306,7 @@ async function reconfigure(change) {
 
 function iso(value) {
   const stamp = Number(value);
-  return Number.isFinite(stamp) && stamp > 0 ? new Date(stamp).toISOString() : '';
+  return Number.isFinite(stamp) && stamp > 0 && stamp <= 8640000000000000 ? new Date(stamp).toISOString() : '';
 }
 
 /** Read-only view of the phone registry maintained by workbench_mobile.py. */
@@ -288,12 +337,14 @@ function status() {
     refreshStatus: updateStatus, fetchedAt: data?.fetchedAtUtc || '',
     total: data?.totalAssetsExcludingAccumulatedGold ?? '', cash: data?.cashAssets ?? '',
     protocol: 2, devices: devices(), lastLogError,
+    initializing:!!retryTask, unavailable:!initialized && !retryTask,
   };
 }
 
 async function setEnabled(value) {
   if (changing) throw new Error('正在切换数据目录');
   if (!initialized) throw new Error('资产资料暂不可用');
+  if (value && !fs.existsSync(tunnelPath)) throw new Error('请先安装 ngrok 并设置 WORKBENCH_NGROK');
   if (value && !readJson(configFile())?.address) throw new Error('请先保存固定地址配置');
   writeJson(settingsFile(), { remote: value });
   enabled = value;
@@ -410,4 +461,4 @@ function saveTrendsConfig(raw) {
   }
 }
 
-module.exports = { start, stop, reconfigure, status, devices, setEnabled, configure, refresh, copyPassword, copyAddress, copyPairingCode, trends, exportCsv, openData, saveTrendsConfig };
+module.exports = { start, stop, reconfigure, status, check, devices, setEnabled, configure, refresh, copyPassword, copyAddress, copyPairingCode, trends, exportCsv, openData, saveTrendsConfig };

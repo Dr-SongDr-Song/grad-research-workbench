@@ -288,3 +288,25 @@
 #wb-root .pm-dir-star:focus-visible { opacity: 1; }
 #wb-root .pm-dir-star:hover { color: var(--brand, #0a84ff); background: var(--brand-softer, #f5f9ff); border-color: var(--brand-border, #bfdcff); }
 #wb-root .pm-dir-star.is-on { opacity: 1; color: var(--brand, #0a84ff); }
+
+#wb-root #pmPapers {margin:12px 0;container-type:inline-size}
+#wb-root #pmPapers .paper-panel {padding:12px 18px;box-shadow:0 2px 6px #23375b08}
+#pmPapers header {display:flex;align-items:center;gap:8px;font-size:16px}
+#pmPapers .paper-count {font:600 12px/20px system-ui;color:#52647c;background:#eef2f7;border-radius:7px;padding:0 7px}
+#wb-root #pmPapers button {appearance:none;cursor:pointer;border:0;box-shadow:none;background:transparent;font:inherit;text-transform:none;letter-spacing:normal}
+#wb-root #pmPapers #pmNewPaper {margin-left:auto;color:#1165c7;font-size:13px;font-weight:600;padding:5px 8px;border-radius:7px}
+#wb-root #pmPapers .paper-link {display:grid;grid-template-columns:36px minmax(0,1fr) auto 16px;align-items:center;gap:12px;width:100%;padding:12px 8px;margin:6px 0 0;height:auto;white-space:normal;text-align:left;border-radius:10px;background:#f6f9fd;color:#192941;transition:background .15s}
+#pmPapers .paper-doc {color:#256cd1;width:22px;height:22px;padding:7px;box-sizing:content-box;background:#e5efff;border-radius:9px}
+#pmPapers .paper-copy {display:grid;gap:4px;overflow-wrap:anywhere}
+#pmPapers .paper-name {font-size:14px;font-weight:600;line-height:1.45}
+#pmPapers .paper-journal {font-size:12px;line-height:1.45;color:#566981}
+#pmPapers .paper-stage {font-size:12px;font-weight:600;border-radius:20px;padding:4px 10px;white-space:nowrap}
+#pmPapers .paper-arrow {width:16px;height:16px;color:#647f9e}
+#wb-root #pmPapers :is(.paper-link,#pmNewPaper):hover {background:#eaf3ff;color:#125cb4}
+#wb-root #pmPapers button:focus-visible {outline:2px solid #3182ef;outline-offset:2px}
+@container (max-width:520px) {
+ #wb-root #pmPapers .paper-link {grid-template-columns:minmax(0,1fr) 16px;gap:6px}
+ #pmPapers .paper-doc {display:none}
+ #pmPapers .paper-stage {grid-row:2;justify-self:start}
+ #pmPapers .paper-arrow {grid-column:2;grid-row:1/3}
+}

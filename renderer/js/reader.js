@@ -178,7 +178,7 @@ const Reader = {
 
   isActive() {
     const page = document.getElementById('page-reader');
-    return !!page && page.classList.contains('active');
+    return !document.hidden && !!page && page.classList.contains('active');
   },
 
   lastOf(list) {

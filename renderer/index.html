@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self'; frame-src http://127.0.0.1:* https://song-research-homepage.app.workbuddy.host; connect-src 'self' https://api.github.com https://api.zotero.org">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self'; frame-src http://127.0.0.1:*; connect-src 'self' https://api.github.com https://api.zotero.org">
   <title>科研工作台</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand/app-icon.svg">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/theme-minimal.css">
   <link rel="stylesheet" href="css/reader.css">
   <link rel="stylesheet" href="css/gallery.css">
+  <link rel="stylesheet" href="css/realspace.css">
   <link rel="stylesheet" href="css/achievements.css">
   <link rel="stylesheet" href="css/calendar.css">
   <link rel="stylesheet" href="css/today.css">
@@ -28,8 +29,16 @@
   <link rel="stylesheet" href="css/nav-groups.css">
   <link rel="stylesheet" href="css/graduation.css">
   <link rel="stylesheet" href="css/watermark.css">
-  <!-- 顶栏布局：把左侧导航整体改为顶部栏（最后加载，覆盖各主题侧栏样式） -->
-  <link rel="stylesheet" href="css/topbar.css">
+
+  <link rel="stylesheet" href="css/icon-rail.css">
+  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/lab-notebook.css">
+  <link rel="stylesheet" href="css/revisions.css">
+  <link rel="stylesheet" href="css/manuscript.css">
+  <link rel="stylesheet" href="css/submission-flow.css">
+  <link rel="stylesheet" href="css/data-care.css">
+  <link rel="stylesheet" href="css/recycle-links.css">
+  <link rel="stylesheet" href="css/workbench-flow.css">
 </head>
 <body id="wb-root">
   <div class="boot-sequence" id="bootSequence" role="status" aria-label="科研工作台正在加载" hidden>
@@ -47,22 +56,25 @@
       </div>
       <div class="boot-logo-divider"><i></i><span>×</span><i></i></div>
       <div class="boot-endfield-logo">
-        <img src="assets/official/blurred_logo.eccbe4f3.png" alt="终末地">
-        <div><strong>终末地</strong><span>ARKNIGHTS: ENDFIELD</span></div>
+        <div><strong>科研工作台</strong><span>LOCAL WORKSPACE</span></div>
       </div>
     </div>
     <div class="boot-status-copy" id="bootStatusCopy"><span>INITIALIZING</span><b>系统资源载入中</b></div>
     <div class="boot-yellow-wipe" id="bootYellowWipe" aria-hidden="true"></div>
   </div>
-  <div class="app">
+  <div class="app sidebar-collapsed">
     <!-- ============ 侧边导航 ============ -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar collapsed" id="sidebar" aria-label="工作台导航">
       <div class="brand">
         <img class="brand-mark" src="assets/brand/app-icon.svg" alt="科研工作台">
         <span class="brand-code" aria-hidden="true">RW / 01</span>
         <button class="sidebar-toggle" id="sidebarToggle" aria-label="收起侧边栏" title="展开 / 收起侧边栏"><span></span></button>
       </div>
-      <nav class="nav" id="nav">
+      <div class="rail-controls">
+        <button type="button" id="railSearch" title="查找条目与文件  Ctrl+P" aria-label="快速查找" aria-keyshortcuts="Control+p"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span>快速查找</span></button>
+        <button type="button" id="railLabels" aria-controls="nav" title="显示名称" aria-label="显示名称" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
+      </div>
+      <nav class="nav" id="nav" aria-label="功能页面">
         <a class="nav-item active" data-page="today" href="javascript:void(0)"><span class="nav-ico">00</span><span>今日科研</span><small>TODAY</small></a>
         <a class="nav-item" data-page="graduation" href="#page-graduation"><span class="nav-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg></span><span>毕业与求职</span><small>PhD</small></a>
         <a class="nav-item" data-page="assistant" href="#page-assistant"><span class="nav-ico"></span><span>AI 问答</span></a>
@@ -71,9 +83,13 @@
         <a class="nav-item" data-page="board" href="javascript:void(0)"><span class="nav-ico">02</span><span>进度看板</span><small>BOARD</small></a>
         <a class="nav-item" data-page="reader" href="javascript:void(0)"><span class="nav-ico">03</span><span>论文阅读助手</span><small>READER</small></a>
         <a class="nav-item" data-page="gallery" href="javascript:void(0)"><span class="nav-ico">16</span><span>顶刊图库</span><small>CNS</small></a>
+        <a class="nav-item" data-page="realspace" href="javascript:void(0)"><span class="nav-ico">17</span><span>实景重建</span><small>3DGS</small></a>
         <a class="nav-item" data-page="projects" data-visibility-key="researchProjects" href="javascript:void(0)" hidden><span class="nav-ico">04</span><span>科研项目</span><small>PROJECT</small></a>
         <a class="nav-item" data-page="pm" href="javascript:void(0)"><span class="nav-ico">15</span><span>科研条目</span><small>ITEMS</small></a>
+        <a class="nav-item" data-page="lab" href="#page-lab"><span class="nav-ico"></span><span>实验记录本</span><small>LAB</small></a>
         <a class="nav-item" data-page="submissions" href="javascript:void(0)"><span class="nav-ico"></span><span>投稿追踪</span><small id="subNavBadge">PAPER</small></a>
+        <a class="nav-item" data-page="revisions" href="#page-revisions"><span class="nav-ico"></span><span>返修工作台</span><small>REPLY</small></a>
+        <a class="nav-item" data-page="compare" href="#page-compare"><span class="nav-ico"></span><span>论文版本对比</span><small>DIFF</small></a>
         <a class="nav-item" data-page="inspirations" href="javascript:void(0)"><span class="nav-ico">05</span><span>创作灵感</span><small>IDEAS</small></a>
         <a class="nav-item" data-page="reports" href="javascript:void(0)"><span class="nav-ico">06</span><span>日报 / 周报</span><small>REPORT</small></a>
         <a class="nav-item" data-page="github" href="javascript:void(0)"><span class="nav-ico">07</span><span>GitHub 热点</span><small>SIGNAL</small></a>
@@ -84,6 +100,7 @@
         <a class="nav-item" data-page="site" href="javascript:void(0)"><span class="nav-ico">14</span><span>我的主页</span><small>HOMEPAGE</small></a>
       <a class="nav-item" data-page="originLayout" href="#page-originLayout"><span class="nav-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h18v16H3zM3 12h18M9 4v16m6-16v16"/></svg></span><span>Origin 组图</span><small>2024</small></a>
         <a class="nav-item" data-page="watermark" href="javascript:void(0)"><span class="nav-ico"></span><span>文本水印检测</span><small>CLEAN</small></a>
+        <a class="nav-item" data-page="cityCost" href="#page-cityCost"><span class="nav-ico"></span><span>城市生活成本</span></a>
         <a class="nav-item" data-page="assetTrends" href="#page-assetTrends"><span class="nav-ico"></span><span>资产与收支</span><small>FINANCE</small></a>
         <a class="nav-item" data-page="financeRecords" href="#page-financeRecords" hidden><span class="nav-ico"></span><span>收支记录</span></a>
         <a class="nav-item" data-page="power" href="javascript:void(0)"><span class="nav-ico"></span><span>硬件功耗</span><small id="powerNavBadge">POWER</small></a>
@@ -92,23 +109,38 @@
       </nav>
       <div class="sidebar-foot">
         <section class="agent-task-card idle" id="agentTaskCard" aria-live="polite" role="button" tabindex="0" aria-label="打开任务中心">
+          <svg class="queue-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 6h1M3 12h1M3 18h1"/></svg>
           <div class="agent-task-head"><span>AGENT QUEUE</span><b id="agentTaskCount">0</b></div>
           <strong id="agentTaskTitle">后台任务待命</strong>
           <small id="agentTaskDetail">摘要、扫描与同步进度会显示在这里</small>
           <div class="agent-task-progress"><i id="agentTaskProgress"></i></div>
         </section>
         <button type="button" class="app-restart-btn" id="appRestartBtn" title="重启科研工作台">
-          <span class="app-restart-ico" aria-hidden="true">↻</span>
+          <span class="app-restart-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.5 5M20 4v6h-6"/></svg></span>
           <span class="app-restart-label">重启软件</span>
         </button>
       </div>
     </aside>
 
     <!-- ============ 主内容区 ============ -->
+    <header id="flowTop" aria-label="工作台工具栏">
+      <div class="flow-path">
+        <button type="button" id="flowBack" title="返回上一页  Alt + ←" aria-label="返回上一页" aria-keyshortcuts="Alt+ArrowLeft" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" id="flowForward" title="前进  Alt + →" aria-label="前进" aria-keyshortcuts="Alt+ArrowRight" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" id="flowHome" aria-label="回到今日科研" title="今日科研"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-8 9 8v11h-7v-7h-4v7H3z"/></svg></button>
+        <span id="flowGroup"></span><span class="flow-slash">/</span><strong id="flowName"></strong>
+      </div>
+      <div class="flow-actions">
+        <button type="button" id="flowBin" aria-label="回收站" title="回收站和记录管理"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>回收站</span></button>
+        <button type="button" id="flowRecent" aria-expanded="false" aria-controls="flowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8.5 8.5 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/></svg>最近访问</button>
+        <button type="button" id="flowSearch" title="查找功能、项目及记录" aria-keyshortcuts="Control+k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>全局查找 <kbd>Ctrl K</kbd></button>
+        <button type="button" id="flowCreate" aria-expanded="false" aria-controls="flowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>新建</button>
+      </div>
+      <div id="flowMenu" hidden></div>
+    </header>
     <main class="main">
       <div class="system-bar" aria-hidden="true">
         <span class="system-id">WB / 08.05</span>
-        <img class="official-module-banner" src="assets/official/banner.7b4f80c9.jpg" alt="">
         <span class="system-track"><i></i></span>
         <span>LOCAL CORE</span>
         <span class="system-state">SYSTEM ONLINE</span>
@@ -120,36 +152,56 @@
             <p class="page-sub" id="todayResearchDate"></p>
           </div>
           <div class="head-actions">
-            <button class="btn" type="button" id="openResearchQuick" title="Ctrl+P">快速查找</button>
+            <button class="btn" type="button" id="openResearchQuick" aria-keyshortcuts="Control+p">
+              <svg class="wb-line" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>快速查找 <kbd>Ctrl P</kbd>
+            </button>
             <button class="btn btn-primary" type="button" data-template="blank">＋ 新建任务</button>
           </div>
         </header>
-        <nav class="research-shortcuts" aria-label="科研功能入口">
-          <button class="btn" type="button" data-destination="pm">科研条目</button>
-          <button class="btn" type="button" data-destination="reports">周回顾</button>
-          <button class="btn hidden" type="button" id="todayResume"></button>
-        </nav>
-        <div class="research-overview">
-          <section class="research-panel" aria-labelledby="researchAgendaTitle">
-            <header class="research-panel-head">
+        <div class="wb-home">
+          <section class="wb-schedule wb-surface" aria-labelledby="researchAgendaTitle">
+            <header class="wb-heading">
               <h2 id="researchAgendaTitle">今日安排</h2>
-              <div class="research-panel-links">
-                <button class="research-link" type="button" data-open-gantt="1">甘特图 →</button>
-                <button class="research-link" type="button" data-destination="dailyPlan">日程 →</button>
-                <button class="research-link" type="button" data-destination="tasks">全部待办 →</button>
+              <div class="wb-jumps">
+                <button type="button" data-open-gantt="1">甘特图</button>
+                <button type="button" data-destination="dailyPlan">日程</button>
+                <button type="button" data-destination="tasks">全部待办 ↗</button>
               </div>
             </header>
             <p class="research-summary" id="todayResearchSummary"></p>
+            <div id="todayWeek" class="wb-week" role="group" aria-label="本周截止任务，选择日期查看当天日程"></div>
+            <div id="todayViews" role="group" aria-label="查看待办"></div>
             <div id="todayResearchAgenda" aria-live="polite">正在读取计划…</div>
           </section>
+          <aside class="wb-day-side" aria-label="今日重点与科研进展">
+            <section class="wb-surface wb-focus" aria-labelledby="todayFocusTitle">
+              <header class="wb-heading">
+                <h2 id="todayFocusTitle"><svg viewBox="0 0 24 24" aria-hidden="true" class="wb-line"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="4.5"/><path d="M11 13 21 3m-4 4V3l3-2v3h3l-3 3z"/></svg>今日重点</h2>
+                <span id="todayFocusCount"></span>
+              </header>
+              <div id="todayResearchFocus" aria-live="polite"></div>
+              <input class="input" hidden id="todayFocusFilter" type="search" aria-label="筛选可加入重点的待办" placeholder="按标题或项目筛选待办">
+              <div id="todayFocusActions">
+                <select class="input" id="todayFocusTask" aria-label="选择今日重点"></select>
+                <button class="btn" type="button" id="todayFocusAdd" disabled>加入</button>
+              </div>
+            </section>
+            <section class="wb-surface" id="todayFollow" aria-label="待跟进的返修与实验" hidden></section>
+            <section class="wb-surface" id="todayProjectsPanel" aria-labelledby="todayProjectsTitle">
+              <header class="wb-heading">
+                <h2 id="todayProjectsTitle">近期科研条目</h2>
+                <button type="button" data-destination="pm">全部条目 ↗</button>
+              </header>
+              <div id="todayProjectsList"></div>
+              <button type="button" class="btn hidden" id="todayResume"></button>
+            </section>
+            <nav class="wb-shortcuts" aria-label="科研快捷入口">
+              <button type="button" data-destination="inspirations"><svg class="wb-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 17c0-3-3-4-3-8a7 7 0 0 1 14 0c0 4-3 5-3 8H8Zm1 3h6M11 23h2"/></svg>记灵感</button>
+              <button type="button" data-destination="reports"><svg class="wb-line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM9 8h4M9 12h6M9 16h6"/></svg>周回顾</button>
+              <button type="button" data-destination="time"><svg class="wb-line" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m0 4v4l3 2M18 8l2-2"/></svg>专注计时</button>
+            </nav>
+          </aside>
         </div>
-        <section class="research-panel research-project-preview hidden" id="todayProjectsPanel" aria-labelledby="todayProjectsTitle">
-          <header class="research-panel-head">
-            <h2 id="todayProjectsTitle">最近推进的科研条目</h2>
-            <button class="research-link" type="button" data-destination="pm">全部条目 →</button>
-          </header>
-          <div id="todayProjectsList"></div>
-        </section>
         <details class="research-templates" aria-labelledby="researchTemplatesTitle">
           <summary id="researchTemplatesTitle">从模板新建科研任务</summary>
           <p>选择一种工作，填好目标、材料和完成标准后保存。</p>
@@ -186,6 +238,17 @@
           </div>
         </header>
         <div class="stat-strip" id="taskStatStrip"></div>
+        <div class="filter-bar" id="taskControls">
+          <div class="seg" id="taskFilter" aria-label="筛选待办">
+            <button class="seg-btn active" data-f="all">全部</button>
+            <button class="seg-btn" data-f="today">今天</button>
+            <button class="seg-btn" data-f="overdue">已逾期</button>
+            <button class="seg-btn" data-f="high">高优先级</button>
+            <button class="seg-btn" data-f="done">已完成</button>
+          </div>
+          <input class="input" type="search" id="taskSearch" aria-label="搜索待办" placeholder="搜索标题、备注或项目" maxlength="180">
+          <span id="taskMatchCount" role="status"></span>
+        </div>
         <div class="task-calendar" id="taskCalendar">
           <div class="tc-head">
             <div class="tc-title" id="tcTitle"></div>
@@ -205,15 +268,6 @@
             <span><i class="tc-dot is-overdue"></i>已逾期</span>
             <span><i class="tc-dot is-done"></i>已完成</span>
             <span class="tc-legend-hint">点日期只看当天任务 · 点任务条可编辑</span>
-          </div>
-        </div>
-        <div class="filter-bar">
-          <div class="seg" id="taskFilter">
-            <button class="seg-btn active" data-f="all">全部</button>
-            <button class="seg-btn" data-f="today">今天</button>
-            <button class="seg-btn" data-f="overdue">已逾期</button>
-            <button class="seg-btn" data-f="high">高优先级</button>
-            <button class="seg-btn" data-f="done">已完成</button>
           </div>
         </div>
         <div class="task-list" id="taskList"></div>
@@ -957,11 +1011,24 @@
         <header class="page-head">
           <div>
             <h1>设置</h1>
-            <p class="page-sub">AI 模型配置 · GitHub Token · 本地数据管理</p>
+            <p class="page-sub">管理工作台偏好、连接和本地数据</p>
           </div>
         </header>
+        <div class="wb-settings-tools">
+          <nav id="settingsTabs" aria-label="设置分组">
+            <button type="button" data-area="general" aria-pressed="true">常规</button>
+            <button type="button" data-area="nav" aria-pressed="false">侧栏</button>
+            <button type="button" data-area="sync" aria-pressed="false">手机同步</button>
+            <button type="button" data-area="data" aria-pressed="false">本地数据</button>
+            <button type="button" data-area="ai" aria-pressed="false">AI 助手</button>
+            <button type="button" data-area="services" aria-pressed="false">Zotero 与 GitHub</button>
+            <button type="button" data-area="all" aria-pressed="false">全部</button>
+          </nav>
+          <input type="search" id="settingsSearch" class="input" aria-label="搜索全部设置" placeholder="搜索设置" maxlength="80">
+        </div>
+        <p id="settingsNoResults" role="status" hidden>没有找到相关设置，请换一个关键词。</p>
         <div class="settings-grid">
-          <div class="settings-card">
+          <div data-section="ai" class="settings-card">
             <div class="chart-title">AI 服务配置</div>
             <label class="field-label">模型服务商（预设模板）</label>
             <select class="input" id="setProvider"></select>
@@ -994,7 +1061,7 @@
             </div>
             <div class="hint">支持 OpenAI 兼容接口。默认保留约 32K tokens 历史；可按模型能力调整，数值越大，请求耗时与费用可能越高。DeepSeek V4 可设置更高预算，但还需为系统提示、工具定义和模型输出预留空间。</div>
           </div>
-          <div class="settings-card">
+          <div data-section="ai" class="settings-card">
             <div class="chart-title">Agent 个性化资料</div>
             <label class="check"><input type="checkbox" id="setAgentProfileEnabled"> 允许 Agent 只读使用以下资料</label>
             <div class="row2" style="margin-top:10px">
@@ -1014,14 +1081,14 @@
             <button class="btn btn-primary" id="setAgentProfileSave">保存个性化资料</button>
             <div class="hint">仅将这里主动填写的字段加入 Agent 上下文；API Key、GitHub Token、Zotero 凭据及本地路径不会提供给模型。</div>
           </div>
-          <div class="settings-card">
+          <div data-section="services" class="settings-card">
             <div class="chart-title">GitHub 配置</div>
             <label class="field-label">Personal Access Token（可选，提升限流至 5000 次/小时）</label>
             <input class="input" type="password" id="setGhToken" placeholder="ghp_...">
             <button class="btn" id="setGhSave">保存</button>
             <div class="hint">不配置也可匿名使用（限 60 次/小时）。获取：GitHub → Settings → Developer settings → Tokens。</div>
           </div>
-          <div class="settings-card zotero-settings-card">
+          <div data-section="services" class="settings-card zotero-settings-card">
             <div class="chart-title">Zotero 只读同步</div>
             <div class="row2">
               <div>
@@ -1047,7 +1114,7 @@
             </div>
             <div class="hint">只读取条目、分类和标签；不会修改或删除 Zotero 中的任何内容。Library ID 可在 Zotero API Keys 页面查看。</div>
           </div>
-          <div class="settings-card">
+          <div data-section="general" class="settings-card">
             <div class="chart-title">文献界面</div>
             <label class="field-label">文献字号</label>
             <div class="seg" id="setLitFont">
@@ -1057,16 +1124,14 @@
             </div>
             <div class="hint">文献列表、详情与分类树的字号三档切换；三栏宽度可在文献页拖动分隔条调整、点击栏头 ◀ 折叠。</div>
           </div>
-          <div class="settings-card">
+          <div data-section="general" class="settings-card">
             <div class="chart-title">桌面宠物</div>
-            <label class="check"><input type="checkbox" id="setPetEnabled"> 启用桌面宠物（塞西）</label>
+            <label class="check"><input type="checkbox" id="setPetEnabled"> 启用桌面宠物</label>
             <div class="row" style="margin-top:10px">
               <label class="field-label" style="margin:0">头像</label>
               <select class="input" id="setPetAvatar" style="flex:1">
                 <option value="frog">奶蛙 · 弯腰爆笑</option>
-                <option value="sprite">塞西 · 小机器人</option>
-                <option value="xaihi-half">塞西 · 半身像</option>
-                <option value="xaihi-full">塞西 · 全身像</option>
+                <option value="sprite">小机器人</option>
                 <option value="custom">自定义图片…</option>
               </select>
               <button class="btn" id="setPetPick">选择图片</button>
@@ -1080,10 +1145,15 @@
             </div>
             <div class="hint">点击宠物可展开聊天框与 AI 助手对话；自定义头像需选择本地图片（PNG/JPG，限 5MB）。</div>
           </div>
-          <section class="settings-card ach-data-card" id="setWorkbenchAssets">
+          <section data-section="sync" class="settings-card ach-data-card" id="setWorkbenchAssets">
             <div class="chart-title">手机同步控制台</div>
             <label class="check"><input type="checkbox" id="setWorkbenchRemote"> 允许手机通过移动数据或 Wi-Fi 同步</label>
-            <div class="hint" id="setWorkbenchSyncStatus" role="status"></div>
+            <div id="syncStateBar">
+              <strong id="setWorkbenchSyncStatus" role="status">正在读取同步状态…</strong>
+              <span id="syncDetail"></span>
+              <button type="button" class="btn" id="syncRetry">重新检查</button>
+            </div>
+            <p class="hint" id="syncAdvice"></p>
             <label class="check"><input type="checkbox" id="setAutoLaunch"> 登录 Windows 后自动打开科研工作台</label>
             <label class="field-label" for="setWorkbenchSyncAddress">手机连接地址</label>
             <div class="row">
@@ -1092,7 +1162,7 @@
               <button class="btn" id="setWorkbenchCopyPassword">复制同步密码</button>
               <button class="btn" id="setWorkbenchCopyPairing" title="复制包含地址与密码的一键配对口令">一键配对口令</button>
             </div>
-            <div class="hint">APK 中填一次地址和密码，即可同步科研日程、基金和每日余额。电脑需联网，工作台可最小化运行。</div>
+            <div class="hint">手机填一次地址和密码即可配对。配对口令包含密码，请只在自己的设备间使用。同步时电脑需联网，工作台可最小化运行。</div>
             <details style="margin-top:10px">
               <summary>固定地址设置</summary>
               <div class="row" style="margin-top:8px;flex-wrap:wrap">
@@ -1111,13 +1181,24 @@
               <button class="btn" id="setWorkbenchExport">导出资产历史 CSV</button>
             </div>
           </section>
-          <div class="settings-card ach-data-card">
+          <div data-section="data" class="settings-card ach-data-card">
+            <section id="backupPanel" aria-label="本地自动备份">
+              <div class="care-head"><h3>自动备份</h3><span id="backupBadge">正在检查</span></div>
+              <div id="backupStatus" role="status"></div>
+              <p class="hint">启动时检查，保存后约 30 秒合并备份，另每 15 分钟检查变化。仅功耗、资产库或同步心跳等后台数据变化时，最多每 6 小时备份一次。保留最近 10 份自动副本。手动备份单独存放，需自行管理空间。外部文件与未保存的编辑内容请另行保存。</p>
+              <div class="row">
+                <button type="button" class="btn" id="checkBackup">现在备份</button>
+                <button type="button" class="btn" id="openAutoBackups">打开自动备份目录</button>
+                <button type="button" class="btn" id="settingsBin">回收站与记录管理</button>
+              </div>
+            </section>
             <div class="chart-title">本地数据 / 独立数据文件夹</div>
+            <p class="hint">备份含本地设置和同步凭据，请妥善保管。未保存在数据目录中的外部文件需要单独备份。</p>
             <label class="field-label">当前数据目录（全部数据保存在本机，一个文件夹即可整体拷走）</label>
             <div class="code-line" id="setDataDir"></div>
             <div class="row">
               <button class="btn" id="setOpenDir">打开目录</button>
-              <button class="btn" id="setBackup">立即备份</button>
+              <button class="btn" id="setBackup">另存手动备份</button>
               <button class="btn btn-primary" id="setDataSwitch">更换数据文件夹…</button>
               <button class="btn" id="setDataCopy">复制到文件夹…</button>
               <button class="btn" id="setDataRestore">从文件夹还原…</button>
@@ -1129,25 +1210,32 @@
               · <b>从文件夹还原</b>：用副本里的数据覆盖当前全部数据；还原前会自动备份当前数据到 backups 目录。
             </div>
           </div>
-          <div class="settings-card">
-            <div class="chart-title">顶栏显示项</div>
-            <p class="hint">勾选顶部导航要显示哪些功能，也可用箭头调整顺序。「今日科研」「待办事项」和「设置」始终保留，改动立即生效，并随数据一起备份、复制与还原。</p>
+          <div data-section="nav" class="settings-card">
+            <div class="chart-title">侧栏显示与排序</div>
+            <p class="hint">勾选要显示的图标，用箭头调整顺序，改动立即生效。隐藏设置后，点击左上角工作台标志即可重新进入。</p>
             <div class="ach-nav-toggles" id="setNavVisible"></div>
           </div>
-          <div class="settings-card">
-            <div class="chart-title">启动偏好</div>
+          <div data-section="general" class="settings-card">
+            <div class="chart-title" id="startupPrefs">启动偏好</div>
             <label class="form-label" for="setStartupPage">启动页面</label>
             <select class="input" id="setStartupPage">
               <option value="today">今日科研</option>
                 <option value="graduation">毕业与求职</option>
                 <option value="tasks">待办事项</option>
                 <option value="pm">科研条目</option>
+              <option value="lab">实验记录本</option><option value="revisions">返修工作台</option>
+              <option value="compare">论文版本对比</option>
+              <option value="submissions">投稿追踪</option><option value="literature">文献中心</option>
+              <option value="assistant">AI 问答</option><option value="inspirations">创作灵感</option>
+              <option value="board">进度看板</option><option value="dailyPlan">每日计划</option>
+              <option value="time">时间规划</option><option value="settings">设置</option>
             </select>
             <div class="ach-nav-toggles">
               <label class="ach-nav-toggle"><input type="checkbox" id="setStartupAnimation"><span>播放开场动画</span></label>
             </div>
             <button class="btn" type="button" id="setStartupSave">保存启动偏好</button>
-            <p class="hint">下次打开工作台时生效。</p>
+            <p class="hint">下次打开工作台时生效。播放时可按 Esc 或点击跳过。</p>
+            <div class="wb-key-guide"><span>全局查找 <kbd>Ctrl K</kbd></span><span>快速查找 <kbd>Ctrl P</kbd></span><span>保存任务 <kbd>Ctrl Enter</kbd></span></div>
           </div>
         </div>
       </section>
@@ -1662,8 +1750,178 @@
           <iframe class="cns-frame" id="galleryFrame" title="CNS 顶刊论文主图灵感画廊" loading="lazy"></iframe>
         </div>
       </section>
+      <!-- RealSpace 实景重建（本地 FastAPI 后端 + 嵌入工作台，支持独立漫游窗口） -->
+      <section class="page" id="page-realspace">
+        <header class="page-head">
+          <div>
+            <h1>实景重建</h1>
+            <p class="page-sub" id="realspaceSummary">RealSpace · 视频 → 高斯泼溅三维场景 → 第一人称实景漫游 · 本地运行、原始视频保留</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="realspaceRefreshBtn" type="button">重新加载</button>
+            <button class="btn btn-primary" id="realspaceOpenBtn" type="button">在浏览器打开</button>
+          </div>
+        </header>
+        <div class="rs-frame-shell is-loading" id="realspaceShell">
+          <div class="rs-frame-state" id="realspaceState" role="status">正在启动 RealSpace 本地服务…</div>
+          <iframe class="rs-frame" id="realspaceFrame" title="RealSpace 实景重建工作台" allow="fullscreen; clipboard-read; clipboard-write" loading="lazy"></iframe>
+        </div>
+      </section>
       <section class="page" id="page-originLayout"></section>
-      <section class="page" id="page-watermark"></section>
+      <section class="page" id="page-cityCost"><div id="family-city">
+<style>
+#family-city{container-type:inline-size;font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;--paper:light-dark(#fff,#202731);--ink:light-dark(#142a43,#f2f7ff);--mid:light-dark(#536981,#b2c3d8);--line:light-dark(#dce5ef,#374b64);--wash:light-dark(#f4f8fd,#18212e);--blue:light-dark(#0b62c9,#82bbff);--sea:light-dark(#f9fbfe,#1c2632);--land:light-dark(#dbe6f2,#334960);--edge:light-dark(#fbfdff,#1c2632);--yes:light-dark(#008674,#43cfba);--no:light-dark(#cc5d1c,#ffae69);color:var(--ink);font-variant-numeric:tabular-nums}
+#family-city *{box-sizing:border-box}
+#family-city .fcwrap{background:var(--paper);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+#family-city .fcbar{padding:16px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+#family-city h2{font-size:19px;font-weight:650;margin:0;letter-spacing:.01em;line-height:1.45}
+#family-city .fcsub{color:var(--mid);font-size:12px}
+#family-city .fcfield{display:grid;gap:4px;font-size:12px;color:var(--mid);min-width:0}
+#family-city .fcbar .fcfield{width:105px;max-width:calc(50% - 5px);flex:1 1 88px}
+#family-city .fcbar .fcname{flex:4 1 240px}
+#family-city :is(select,input){background:var(--paper);font-weight:500;color:var(--ink);font-family:inherit;font-size:14px;box-shadow:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;width:100%;height:35px;min-width:0}
+#family-city input:invalid{border-color:var(--no)}
+#family-city .fcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(322px,37%)}
+#family-city .fcmap{position:relative;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;background:var(--sea);padding:12px 8px}
+#family-city .fckey{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:12px;padding:0 8px;color:var(--mid)}
+#family-city .fckey span{display:inline-flex;align-items:center;gap:5px}
+#family-city .fckey i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--yes)}
+#family-city .fckey i.not{border-radius:2px;background:var(--no);transform:rotate(45deg)}
+#family-city .fckey i.none{background:none;border:1.5px solid var(--mid)}
+#family-city .fclayer{position:relative;width:100%;isolation:isolate}
+#family-city .fclayer svg{display:block;width:100%;overflow:visible}
+#family-city #fcpoints,#family-city #fcbase{position:absolute;inset:0}
+#family-city #fcpoints text{font-family:inherit;fill:var(--ink)}
+#family-city .fctip{position:absolute;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;box-shadow:0 4px 15px #05183513;pointer-events:none;font-size:12px;max-width:95%;z-index:3}
+#family-city .fcfootmap{font-size:12px;padding:0 9px;color:var(--mid)}
+#family-city .fcdetail{min-width:0;padding:18px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:13px}
+#family-city .fcresult{color:var(--blue);font-size:32px;font-family:"Segoe UI",sans-serif;line-height:1.3;font-weight:650;letter-spacing:-.025em}
+#family-city .fcresult small{font-size:13px;color:var(--mid);font-weight:400;letter-spacing:0}
+#family-city .fcpair{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#family-city .fcpair b{font-size:14px;font-weight:600}
+#family-city .fcrows{display:grid;gap:8px;font-size:13px;color:var(--mid)}
+#family-city .fcrows b{color:var(--ink)}
+#family-city .fcflow{padding:10px 12px;border-radius:10px;background:var(--wash);display:grid;gap:6px;font-size:13px}
+#family-city .fcflow b{font-size:15px}
+#family-city .fcinputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;padding:0 18px 15px}
+#family-city details{border-top:1px solid var(--line)}
+#family-city summary{padding:12px 18px;font-size:13px;font-weight:550;color:var(--ink)}
+#family-city summary span{font-weight:400;color:var(--mid);margin-left:8px}
+#family-city .fcsource{padding:9px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--mid)}
+#family-city .fcsource a{color:var(--blue);text-decoration:none}
+#family-city .fcmsg{color:var(--no);font-size:12px;padding:6px 18px}
+#family-city .fcmini{font-size:12px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#family-city .fcmini select{font-size:16px;font-weight:600;width:auto;max-width:100%;flex:1;min-width:110px}
+#family-city .fc-mini-label{font-size:12px;color:var(--mid);padding:0 3px}
+#family-city .fcunits{font-weight:600;font-size:13px;color:var(--ink);margin-right:auto}
+#family-city .fcinputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0}
+#family-city .fcdetail summary{padding:12px 0 8px}
+#family-city .fcdetail summary span{display:block;margin:4px 0 0}
+#family-city .fcinputs label{align-content:space-between}
+@container(max-width:750px){
+ #family-city .fcgrid{display:block}
+ #family-city .fcdetail{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px 20px}
+ #family-city .fcmini,#family-city .fcflow,#family-city details{grid-column:1/-1}
+ #family-city .fcrent{grid-column:1/-1}
+ #family-city .fcbar .fcname{flex-basis:100%}
+}
+@container(max-width:485px){
+ #family-city .fcdetail{display:flex;align-items:stretch;padding:14px}
+ #family-city .fcbar{padding:12px;gap:7px}
+ #family-city .fcbar .fcfield{flex-basis:76px}
+ #family-city .fckey{gap:6px 10px;font-size:11px}
+ #family-city .fcunits{flex-basis:100%}
+ #family-city .fcbar .fcname{padding-right:50px}
+ #family-city :is(input,select){font-size:16px;padding:5px}
+}
+@media(pointer:coarse){#family-city :is(input,select){min-height:44px;font-size:16px}}
+#family-city button{border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--blue);background:var(--wash);font:inherit;cursor:pointer}
+#family-city button:hover{background:var(--land)}
+#family-city table{width:100%;white-space:nowrap;font-size:13px;text-align:left;border-collapse:collapse}
+#family-city :is(td,th){padding:7px;border-bottom:1px solid var(--line)}
+#family-city td input{width:115px}
+#family-city #fcresults:not(:empty){padding:10px;display:flex;flex-wrap:wrap;gap:5px}
+#family-city .cursor-interaction,#family-city summary{cursor:pointer}
+#family-city .fckey i.warn{background:#e5b627}
+#family-city .fckey i.bad{background:#d53645}
+#family-city .fcbar .fcfield{min-width:112px}
+#family-city .fcbar .fcname{flex-basis:195px}
+#family-city .fcmap{justify-content:flex-start}
+#family-city .fclayer{margin:auto 0}
+#family-city .fcdetail{justify-content:flex-start}
+#family-city .fcwrap{color-scheme:light}
+</style>
+<section class="fcwrap" aria-label="城市生活成本试算">
+<header class="fcbar">
+  <div class="fcname"><h2>城市生活成本</h2><div class="fcsub">两位成人与一个孩子 · 按税后现金流估算</div></div>
+  <label class="fcfield">本人到手 / 月<input id="fcpay" type="number" min="0" max="10000000" step="1" value="9000"></label><label class="fcfield">配偶到手 / 月<input id="fcmate" type="number" value="6000" min="0" max="10000000"></label>
+  <label class="fcfield">住房面积 / ㎡<input id="fcsize" type="number" min="1" max="500" step="1" value="75"></label>
+  <label class="fcfield">目标储蓄 / %<input id="fcsave" type="number" min="0" max="95" step="1" value="10"></label>
+</header>
+<div class="fcbar">
+<label class="fcfield">生活档次<select id="fclevel"><option>基本</option><option selected>正常</option><option>舒适</option><option>宽裕</option></select></label>
+<label class="fcfield">孩子阶段<select id="fcchild"><option>婴幼儿</option><option>幼儿园</option><option selected>小学</option><option>初高中</option></select></label>
+<label class="fcfield">交通方式<select id="fccar"><option>无车</option><option>新能源车</option><option>燃油车</option></select></label>
+<label class="fcfield">赡养 / 月<input id="fcelder" type="number" value="0" min="0" max="1000000"></label>
+<label class="fcfield">固定月储蓄 / 元<input id="fcfixed" type="number" min="0" max="1000000" placeholder="优先于比例"></label>
+<label class="fcfield">查找地点<input type="search" id="fcfind" placeholder="输入城市名"></label>
+</div>
+<div id="fcresults"></div>
+<div class="fcsource">选城市即自动计算。14 地有公开租金参考，其他地区为模型估算。切换档次会载入该档预算及储蓄比例。孩子阶段、交通方式会替换对应预算，均可再改。固定储蓄留空使用比例。设置自动保存在本机。<span id="fcstatus"></span></div>
+<div class="fcmsg" role="alert" hidden></div>
+<div class="fcgrid">
+ <div class="fcmap">
+  <div class="fckey"><span class="fcunits">所需到手月薪 · 万元</span><span><i></i>达到储蓄目标</span><span><i class="not"></i>结余 0–5% 未达标</span><span><i class="warn"></i>结余 ≥5% 未达标</span><span><i class="bad"></i>赤字</span></div>
+  <div class="fclayer"><div id="fcbase"></div><div id="fcpoints"></div><div class="fctip" hidden></div></div>
+  <div class="fcfootmap" id="fctally"></div>
+ </div>
+ <div class="fcdetail">
+  <label class="fcmini"><span class="fc-mini-label">地区</span><select id="fccity" aria-label="选择城市或地区"></select></label>
+  <div aria-live="polite">
+    <div id="fcgoal" class="fcsub"></div>
+    <div class="fcresult"><span id="fctarget"></span> <small>元/月</small></div>
+    <div class="fcsub" id="fcdual"></div>
+  </div>
+  <div class="fcrows">
+    <div class="fcpair"><span>住房月支出</span><b id="fcmonthly"></b></div>
+    <div class="fcpair"><span>其余生活费</span><b id="fcother"></b></div>
+    <div class="fcpair"><span>收支平衡线</span><b id="fcflat"></b></div>
+  </div>
+  <div class="fcflow">
+   <div class="fcpair"><span id="fcleftlabel">每月可余</span><b id="fcleft"></b></div>
+   <div id="fccap" class="fcsub"></div>
+  </div>
+  <label class="fcfield">本地住房方式<select id="fchouse"><option>租房</option><option>还贷</option><option>自有无贷</option></select></label>
+<label class="fcfield fcrent">房租或月供（自动估算，可选改）<input id="fcrent" type="number" min="0" max="1000000" step="0.01" placeholder="留空按当地单价估算"><span class="fcsub" id="fcunit"></span></label>
+<button id="fcpin" type="button"></button><details open><summary class="cursor-interaction">本地家庭月度预算<span id="fcsubtitle"></span></summary>
+ <div id="fcsource" class="fcsub"></div><div class="fcinputs" id="fcedit"></div><button type="button" id="fcclear">恢复本城当前情景预算</button>
+</details>
+ </div>
+</div>
+<div class="fcbar" style="display:block"><h2>定居与择业比较</h2>
+<div class="fcsub">修改各地家庭到手月薪，可比较不同录用条件。留空沿用顶部收入。年结余按 12 个月计。</div>
+<div style="overflow:auto"><table><thead><tr><th>地点</th><th>到手合计 / 月</th><th>住房 / 月及依据</th><th>其余开支 / 月</th><th>所需月薪</th><th>年结余</th><th>达标余量 / 月</th><th></th></tr></thead><tbody id="fccompare"></tbody></table></div>
+</div>
+<details><summary>税前工资反推 · 本地缴费假设</summary>
+<div class="fcbar"><label class="fcfield">个人社保及公积金合计 %<input id="fcfee" type="number" min="0" max="50" step="0.01" placeholder="请填当地比例"></label>
+<label class="fcfield">缴费基数下限<input id="fclow" type="number" min="0" max="1000000" placeholder="留空不设"></label>
+<label class="fcfield">缴费基数上限<input id="fchigh" type="number" min="1" max="1000000" placeholder="留空不设"></label>
+<label class="fcfield">每人专项附加扣除 / 月<input id="fcdeduct" type="number" min="0" max="100000" value="0"></label></div>
+<div class="fcsource" id="fcgross"></div>
+<div class="fcsource">双人等薪，全年工资均匀，按每人每年 6 万元基本减除费用及综合所得七级税率反推。社保公积金按共同基数且全额可扣近似，不含年终奖及其他收入。未内置各地缴费政策。</div></details>
+<details><summary>预算依据与数据范围</summary>
+<div class="fcsource">2025 年消费数据口径为城镇居民人均支出，并非当地物价指数。六项预算分别用所在省份对应分项与全国的比值校正，水电物业仅借用居住项的 0.32 次方，避免把租金重复计入。衣物日用含其他服务。养车和孩子阶段另加情景金额。调整仅保存在当前地点和家庭情景。<br>
+35 城用 2025 年新建住宅销售均价，其余采用省均价 ×（2020 年辖区人口 / 300 万）的 0.12 次方，系数限 0.8–1.25。非直辖市另以住宅价格相对省均价的 0.22 次方（限 0.88–1.18）弱调整六项，指数分别为 0.65、0.55、0.9、0.8、0.35、0.6。人口和住房价格仅是代理变量，参数为情景假设。同省相近城市可能相同。<br>
+无租金参考时用住宅价 × 2.43% ÷ 12 估算每平方米月租。该比率取 11 个租售数据重合城市的中位数，样本偏向高租金城市，不是当地租金调查。月供按等额本息模拟，不含首付、税费及装修。家庭所需收入向上取整到百元。<br>
+<a href="https://www.stats.gov.cn/sj/ndsj/2026/html/C06-27.jpg" target="_blank" rel="noopener">2026 中国统计年鉴 6-27</a> · <a href="https://www.stats.gov.cn/sj/ndsj/2026/html/C19-16.jpg" target="_blank" rel="noopener">19-16 城市住宅</a> · <a href="https://www.stats.gov.cn/sj/ndsj/2026/html/C19-11.jpg" target="_blank" rel="noopener">19-11 省级住宅</a> · <a href="https://www.citypopulation.de/zh/china/admin/" target="_blank" rel="noopener">七普人口汇编</a></div>
+</details>
+<div class="fcsource">参考数据　<a href="https://www.creprice.cn/rank/citylease.html" target="_blank" rel="noopener noreferrer">中国房价行情</a>、<a href="https://www.creprice.cn/" target="_blank" rel="noopener noreferrer">首页租金榜</a> 2026.11　·　<a href="https://www.stats.gov.cn/sj/zxfb/202601/t20260119_1962321.html" target="_blank" rel="noopener noreferrer">国家统计局</a> 2025 年城镇人均支出　·　<a href="https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json" target="_blank" rel="noopener noreferrer">阿里云 DataV</a> v3 示意底图，2026.12 读取</div>
+</section>
+</div>
+</section><section class="page" id="page-watermark"></section>
+      <section class="page" id="page-lab"></section>
+      <section class="page" id="page-revisions"></section>
+      <section class="page" id="page-compare"></section>
       <section class="page" id="page-submissions"></section>
       <section class="page" id="page-graduation"></section>
     </main>
@@ -1836,6 +2094,14 @@
       <input type="datetime-local" class="input" id="tmRemind">
       <label class="field-label">备注</label>
       <textarea class="input" id="tmNote" rows="2"></textarea>
+      <section id="tmConflict" role="status" hidden>
+        <strong>任务已在其他地方修改</strong>
+        <div id="tmConflictText"></div>
+        <div class="row">
+          <button class="btn" type="button" id="tmUseRemote">采用最新内容</button>
+          <button class="btn" type="button" id="tmKeepMine">保留我的修改</button>
+        </div>
+      </section>
       <div class="modal-actions">
         <button class="btn" id="tmCancel">取消</button>
         <button class="btn btn-primary" id="tmSave">保存</button>
@@ -2089,21 +2355,22 @@
   </div>
 
   <div id="toastRoot"></div>
+  <script src="js/recycle-core.js"></script>
   <script src="js/browser-api.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/boot-sequence.js"></script>
-  <script src="vendor/echarts.min.js"></script>
+
   <script src="js/research-records.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/topbar.js"></script>
+  <script src="js/icon-rail.js"></script>
+
   <script src="js/today.js"></script>
   <script src="js/agent-tasks.js"></script>
   <script src="js/tasks.js"></script>
   <script src="js/board.js"></script>
   <script src="js/literature.js"></script>
   <script src="js/literature-layout.js"></script>
-  <script src="js/reader.js"></script>
-  <script src="js/gallery.js"></script>
+
   <script src="js/project-templates.js"></script>
   <script src="js/projects.js"></script>
   <script src="js/research-pm.js"></script>
@@ -2115,19 +2382,19 @@
   <script src="js/reports.js"></script>
   <script src="js/github.js"></script>
   <script src="js/settings.js"></script>
-  <script src="js/asset-trends.js"></script>
-  <script src="js/finance-records.js"></script>
   <script src="js/time.js"></script>
   <script src="js/daily-plan.js"></script>
   <script src="js/fitness.js"></script>
-      <script src="js/origin-layout.js"></script>
-  <script src="js/watermark.js"></script>
+
+
   <script src="js/assistant-actions.js"></script>
   <script src="js/agent/tool-registry.js"></script>
   <script src="js/agent/draft-memory.js"></script>
   <script src="js/assistant.js"></script>
   <script src="js/pet.js"></script>
-  <script src="js/graduation.js"></script>
+
+  <script src="js/workbench-flow.js"></script>
+  <script src="js/data-care.js"></script>
   <script src="js/init.js"></script>
   <!-- 桌面宠物（设置页开启后显示） -->
   <button class="pet-fab hidden" id="petFab" title="打开科研助手" aria-label="桌面宠物"></button>
@@ -2144,6 +2411,6 @@
       <button class="btn btn-primary" id="petSend">发送</button>
     </div>
   </div>
-<script src="./wb-power.js"></script><script src="./wb-usage.js"></script><script src="./wb-submissions.js"></script>
+<script src="./wb-submissions.js"></script>
 </body>
 </html>

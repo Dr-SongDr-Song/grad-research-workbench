@@ -1,0 +1,317 @@
+/* Workbench desktop. Keep the user's two-column rail, with an optional labelled view. */
+#wb-root {
+  --wb-ink:#162942;--wb-muted:#60738a;--wb-soft:#f1f5fa;--wb-edge:#dce4ef;
+  --wb-primary:#155bc4;--wb-accent:#087567;--wb-amber:#a46605;
+  --wb-shadow:0 2px 4px rgba(26,49,83,.035);
+}
+#wb-root .main.workspace-light { background:#f3f6fa!important; scrollbar-gutter:stable; }
+#wb-root :where(button,a,input,textarea,select,summary,[tabindex]):focus-visible {
+ outline:2px solid #3681de!important;outline-offset:2px;
+}
+#wb-root .wb-line,#wb-root .rail-controls svg,#wb-root .sidebar-foot svg {
+ display:inline-block;width:18px;height:18px;flex:none;stroke:currentColor;fill:none;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;
+}
+#wb-root #sidebar .rail-controls {
+ display:flex;justify-content:center;gap:6px;align-items:center;padding:8px 0 2px;margin:0 8px;flex:none;
+ -webkit-app-region:no-drag;
+}
+#wb-root .rail-controls button {
+ display:flex;justify-content:center;align-items:center;gap:8px;height:33px;width:42px;background:#f3f6fa;
+ color:#51667f;border:1px solid #e7edf5;border-radius:9px;cursor:pointer;font:inherit;font-size:13px;
+}
+#wb-root .rail-controls button:is(:hover,:focus-visible) {color:var(--wb-primary);background:#e6effc}
+#wb-root #sidebar:not(.rail-wide) .rail-controls span {display:none}
+#wb-root .app #sidebar.collapsed #agentTaskCard::before { display:none!important; }
+#wb-root .app #sidebar.collapsed #agentTaskCard .queue-icon {display:block!important}
+#wb-root .app #sidebar.collapsed #agentTaskCard:not(.idle) .queue-icon {display:none!important}
+#wb-root .app #sidebar.collapsed #agentTaskCard .agent-task-progress {width:28px}
+#wb-root .app #sidebar.collapsed .sidebar-foot :is(#appRestartBtn,#agentTaskCard) {color:#52657c!important}
+#wb-root .app #sidebar.collapsed #nav {scrollbar-width:thin;scrollbar-color:#c7d2df transparent}
+#wb-root #railHint {
+ position:fixed;left:113px;z-index:3000;transform:translateY(-50%);max-width:240px;background:#162942eb;color:white;
+ padding:7px 11px;font-size:13px;line-height:1.4;pointer-events:none;border-radius:7px;box-shadow:0 3px 9px #1c325526
+}
+#wb-root .app.sidebar-collapsed.rail-wide {--sidebar-width:187px!important;grid-template-columns:187px minmax(0,1fr)!important}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide {width:187px!important;min-width:187px!important}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav {
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:4px!important;padding:8px 10px!important;
+}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav .nav-item:not(.nav-hidden):not([hidden]) {
+ display:flex!important;width:100%!important;box-sizing:border-box;gap:11px!important;align-items:center!important;
+ justify-content:flex-start!important;padding:0 11px!important;font-size:13px!important;font-weight:550!important;
+}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav .nav-item:not(.nav-hidden):not([hidden]) > span:not(.nav-ico) {
+ display:block!important;position:static!important;width:auto!important;height:auto!important;max-width:none!important;opacity:1!important;
+ overflow:hidden;white-space:nowrap;color:inherit!important;transform:none!important;visibility:visible!important;
+}
+#wb-root .rail-wide #railSearch {flex:1}
+#wb-root .rail-wide #railLabels svg {transform:scaleX(-1)}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide .sidebar-foot {grid-template-columns:repeat(2,77px)!important}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide .sidebar-foot :is(#appRestartBtn,#agentTaskCard) {width:77px!important}
+#wb-root main.main.workspace-light :is(#page-today,#page-tasks,#page-settings) > .page-head {
+ padding:0!important;margin:0 0 22px!important;border:0!important;align-items:center!important;min-height:0!important;gap:12px!important
+}
+#wb-root main.main.workspace-light :is(#page-today,#page-tasks,#page-settings) > .page-head h1 {
+ color:var(--wb-ink)!important;font-size:clamp(23px,2vw,28px)!important;letter-spacing:.01em!important;line-height:1.3!important;font-weight:720!important;
+}
+#wb-root main.main.workspace-light :is(#page-today,#page-tasks,#page-settings) .page-sub {
+ margin:4px 0 0!important;color:var(--wb-muted)!important;font-size:13px!important;
+}
+#wb-root main.main.workspace-light :is(#page-today,#page-tasks,#page-settings) .btn {
+ box-shadow:none!important;font-size:13px!important;font-weight:500!important;border-radius:9px!important;
+}
+#wb-root main.main.workspace-light :is(#page-today,#page-tasks,#page-settings) .btn.btn-primary {
+ background:var(--wb-primary)!important;border-color:var(--wb-primary)!important;color:#fff!important;
+}
+#wb-root main.main.workspace-light :is(#page-today,#page-tasks,#page-settings) .btn.btn-primary:hover {background:#094ba8!important}
+#wb-root main.main.workspace-light #openResearchQuick {display:inline-flex!important;align-items:center;gap:7px!important;color:#4c627c!important;min-height:37px}
+#wb-root #openResearchQuick kbd {font:12px "Segoe UI",sans-serif;line-height:18px;padding:0 5px;border-radius:4px;color:#60738a;background:#f5f7fb;border:1px solid #e0e7f2}
+#wb-root #page-today .head-actions .btn-primary {min-height:37px;padding-inline:16px!important}
+#wb-root #page-today {color:var(--wb-ink);max-width:1350px!important;margin-inline:auto}
+.wb-home {display:grid;grid-template-columns:minmax(0,1.82fr) minmax(294px,1fr);gap:18px;align-items:start;line-height:1.5}
+.wb-home button:not(.btn) {cursor:pointer;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:inherit}
+.wb-home button:disabled {opacity:.55;cursor:default}
+.wb-day-side {display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.wb-surface {min-width:0;background:white;border:1px solid var(--wb-edge);border-radius:16px;padding:20px 22px;box-shadow:var(--wb-shadow)}
+.wb-heading,.wb-jumps {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#wb-root .main .wb-heading h2 {
+ display:flex;align-items:center;gap:8px;font-size:17px!important;font-weight:680!important;color:var(--wb-ink)!important;
+ line-height:1.5!important;margin:0!important;letter-spacing:0!important;padding:0!important;
+}
+#wb-root .wb-home :is(.wb-heading button,.wb-project button:last-child,.wb-empty button,.wb-blocks button,.wb-more) {
+ color:var(--wb-primary);font-size:13px;font-weight:500;padding-block:3px
+}
+#wb-root .wb-home :is(.wb-heading button,.wb-project button:last-child,.wb-empty button,.wb-blocks button,.wb-more):hover {text-decoration:underline}
+#wb-root #todayResearchSummary {font-size:13px;color:var(--wb-muted);margin:5px 0 16px;white-space:pre-wrap}
+.wb-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:5px;background:#f3f6fb;border-radius:13px;gap:4px}
+#wb-root .wb-week button {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;color:var(--wb-muted);
+ font-size:12px;min-height:72px;transition:background-color .12s ease;
+}
+.wb-week button b {font:600 21px/1.2 "Segoe UI",sans-serif;color:var(--wb-ink);font-variant-numeric:tabular-nums}
+.wb-week button i {width:5px;height:5px;border-radius:50%}
+.wb-week button i.has-tasks {background:#4580d7}
+#wb-root .wb-week button:hover {background:#e2ebf8;color:var(--wb-primary)}
+#wb-root .wb-week button[aria-current=date] {color:#edf4ff;background:var(--wb-primary);box-shadow:0 3px 6px #0d4eab24}
+#wb-root .wb-week button[aria-current=date] b {color:white}
+#wb-root .wb-week button[aria-current=date] i.has-tasks {background:white}
+#todayViews {display:flex;align-items:center;gap:22px;margin:12px 0 2px;border-bottom:1px solid #e2e9f2}
+#todayViews button {padding:11px 0;color:#65788f;font-size:13px;font-weight:550;line-height:20px;border-bottom:2px solid transparent}
+#todayViews button span {font:600 12px "Segoe UI",sans-serif;margin-left:2px}
+#todayViews button[aria-pressed=true] {color:var(--wb-primary);border-color:var(--wb-primary)}
+#todayViews button:hover {color:var(--wb-primary)}
+.wb-task-list {padding:0;margin:0;list-style:none}
+.wb-task {display:flex;gap:12px;align-items:center;padding:13px 0;min-width:0;position:relative}
+.wb-task+.wb-task,.wb-focus-row+.wb-focus-row,.wb-project+.wb-project {border-top:1px solid #ecf0f6}
+#wb-root .wb-task button.wb-check {
+ width:20px;height:20px;display:grid;place-items:center;flex:none;border:1.6px solid #a9bad0;border-radius:50%;box-sizing:border-box;
+}
+#wb-root .wb-task button.wb-check svg {opacity:0;color:white;stroke-width:2.2}
+#wb-root .wb-task button.wb-check:hover,#wb-root .wb-task.is-done button.wb-check {background:var(--wb-accent);border-color:var(--wb-accent)}
+#wb-root .wb-task button.wb-check:hover svg,#wb-root .wb-task.is-done button.wb-check svg {opacity:1}
+.wb-open-task {display:grid;flex:1;gap:4px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.wb-task-name,.wb-task-info,.wb-project b,.wb-project small,.wb-focus-row span,#todayResume {
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0
+}
+.wb-task-name,.wb-project b {color:var(--wb-ink);font-weight:620;font-size:14px}
+.wb-task.is-done .wb-task-name {text-decoration:line-through;color:#60738a}
+.wb-task-info,.wb-project small,.wb-blocks time,.wb-blocks small {color:var(--wb-muted);font-size:12px;line-height:1.55}
+.wb-open-task:hover .wb-task-name,.wb-project button:hover b {color:var(--wb-primary)}
+.wb-tag {color:#385980;background:#eef4fc;font-size:12px;line-height:22px;border-radius:6px;padding:0 8px;font-weight:500}
+.wb-tag.is-overdue {color:#b5342c;background:#fff0ef}
+.wb-tag.is-today,.wb-tag.is-soon {color:#99550b;background:#fff5e3}
+.wb-tag.is-done {color:#086957;background:#e5f6ef}
+.wb-elapsed {background:#ecf0f6;width:min(70%,230px);border-radius:3px;overflow:hidden;height:3px}
+.wb-elapsed i {display:block;background:#5588d6;height:100%}
+#wb-root .wb-star {display:grid;place-items:center;flex:none;width:27px;height:27px;color:#93a6bf;border-radius:7px}
+#wb-root .wb-star:hover,#wb-root .wb-star[aria-pressed=true] {color:#ba740a;background:#fff6e0}
+#wb-root .wb-star[aria-pressed=true] svg {fill:#ffdc80}
+.wb-blocks {border-top:1px solid var(--wb-edge);margin-top:6px;padding-top:14px}
+.wb-blocks b {font-size:14px}
+.wb-blocks>div {display:flex;align-items:center;gap:13px;padding:7px 0}
+.wb-blocks time {min-width:80px}
+.wb-blocks span {font-size:13px;flex:1;overflow-wrap:anywhere}
+.wb-blocks small {color:var(--wb-accent)}
+.wb-empty {font-size:13px;line-height:1.75;margin:13px 0;color:var(--wb-muted)}
+.wb-focus {background:linear-gradient(125deg,#f7fbff,white 72%);border-color:#cfdef3}
+.wb-focus h2 svg {color:var(--wb-primary)}
+#todayFocusCount {font:600 13px "Segoe UI",sans-serif;color:var(--wb-primary);background:#e7f0fd;padding:3px 9px;border-radius:8px}
+#todayResearchFocus,#todayProjectsList {margin:7px 0}
+.wb-focus-row,.wb-project {display:flex;gap:10px;align-items:center;padding:10px 0;font-size:14px}
+.wb-project button:first-child,.wb-focus-row button:first-child {flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.wb-focus-row button:first-child {grid-template-columns:28px minmax(0,1fr)}
+.wb-focus-row b {color:var(--wb-primary);font:600 14px/1.5 "Segoe UI",sans-serif}
+#wb-root .wb-focus-row button:last-child {font-size:18px;color:#617793;min-width:26px;text-align:center}
+#wb-root .wb-focus-row button:hover {color:var(--wb-primary)}
+#todayFocusActions:not([hidden]) {display:flex;gap:8px;min-width:0;margin-top:10px}
+#wb-root #todayFocusTask {min-width:0;flex:1;width:0!important;font-size:13px!important}
+#wb-root #todayResume {display:block;width:100%;color:var(--wb-primary)!important;background:#f3f7fd!important;border-color:#e0e9f6!important;padding-inline:12px!important}
+#wb-root .wb-shortcuts {display:flex;gap:6px;flex-wrap:wrap;padding:0;margin:0}
+#wb-root .wb-shortcuts button {display:flex;align-items:center;justify-content:center;gap:6px;color:#415b7b;background:white;border:1px solid var(--wb-edge);border-radius:10px;flex:1;white-space:nowrap;min-height:42px;font-size:13px}
+#wb-root .wb-shortcuts button:hover {color:var(--wb-primary);border-color:#94b7e6}
+#wb-root #page-today .research-templates {margin:14px 0 0!important;padding:12px 16px!important;background:#ffffffa6!important;border:1px solid var(--wb-edge)!important;border-radius:11px!important;font-size:13px}
+#wb-root #page-today .research-templates>summary {color:#536980!important;font-weight:550!important;cursor:pointer}
+#wb-root #page-today .research-templates nav {margin:10px 0 0}
+#wb-root #page-tasks #taskStatStrip {margin:0 0 14px!important;gap:10px!important}
+#wb-root #page-tasks #taskStatStrip .stat-card {
+ display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:0!important;padding:13px 17px!important;border-radius:12px!important;
+ box-shadow:var(--wb-shadow)!important;border-color:var(--wb-edge)!important
+}
+#wb-root #page-tasks #taskStatStrip .num {font-size:23px!important;line-height:1.2!important;margin:0!important}
+#wb-root #page-tasks #taskStatStrip .lbl {font-size:13px!important;margin:0!important;color:var(--wb-muted)!important}
+#wb-root #page-tasks #taskControls {display:flex!important;flex-wrap:wrap;align-items:center;gap:10px!important;margin:0 0 14px!important}
+#wb-root #taskControls #taskSearch {max-width:380px;min-width:150px;width:auto!important;flex:1;margin-left:auto;font-size:13px!important}
+#wb-root #taskMatchCount {color:var(--wb-muted);font-size:13px;min-width:41px}
+#wb-root #page-tasks #taskCalendar {margin:0 0 14px!important;box-shadow:var(--wb-shadow)!important;border-radius:14px!important;border-color:var(--wb-edge)!important}
+#wb-root #page-tasks #tcGrid .tc-cell {min-height:86px!important}
+#wb-root #page-tasks #taskList .t-check {padding:0;cursor:pointer}
+#wb-root #page-tasks #taskList .task-item:not(.done) .t-check {background:transparent}
+#wb-root #tmConflict {padding:12px;border-radius:9px;margin:10px 0;border:1px solid #f1c78a;background:#fff7eb;color:#78440d;line-height:1.6;font-size:13px}
+#tmConflictText {margin:4px 0 8px;max-height:100px;overflow:auto;overflow-wrap:anywhere;white-space:pre-line}
+#wb-root #taskModal .modal {max-height:88vh;overflow:auto}
+@media(max-width:1140px) {
+ .wb-home {gap:12px;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr)}
+ .wb-surface {padding:16px}
+ .wb-task {gap:7px}
+ .wb-jumps {gap:9px}
+ #wb-root .wb-week button {min-height:60px}
+}
+@media(max-width:999px) {
+ .wb-home {grid-template-columns:minmax(0,1fr)}
+ .wb-day-side {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ #wb-root .wb-shortcuts {grid-column:1/-1}
+}
+@media(max-width:1190px){
+ .app.rail-wide .wb-home {grid-template-columns:minmax(0,1fr)}
+ .app.rail-wide .wb-day-side {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app.rail-wide .wb-shortcuts {grid-column:1/-1!important}
+}
+@media(max-width:850px){
+ #wb-root .wb-day-side {grid-template-columns:minmax(0,1fr)}
+ #wb-root .wb-home {gap:10px}
+ #wb-root .wb-task {flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+ #wb-root *,#wb-root *::before,#wb-root *::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+
+/* Preferences and search */
+#wb-root main.main.workspace-light:is([data-workspace="today"],[data-workspace="settings"],[data-workspace="tasks"]) {
+ padding-top:clamp(20px,2.1vw,32px)!important;padding-bottom:36px!important;
+}
+#wb-root main.main.workspace-light #page-settings .settings-grid {
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;gap:16px!important;
+ padding:0!important;box-shadow:none!important;background:none!important;border:0!important;overflow:visible!important;
+}
+#wb-root main.main.workspace-light #page-settings .settings-grid .settings-card {
+ border:1px solid var(--wb-edge)!important;box-shadow:var(--wb-shadow)!important;border-radius:14px!important;
+ padding:20px 22px!important;background:white!important;min-width:0!important;grid-column:auto!important;line-height:1.55;
+}
+#wb-root main.main.workspace-light #page-settings .settings-grid .settings-card[hidden] {display:none!important}
+#wb-root main.main.workspace-light #page-settings .settings-grid :is(.ach-data-card,.settings-card[data-section=nav]) {grid-column:1/-1!important}
+#wb-root main.main.workspace-light #page-settings .settings-card:has(#startupPrefs) {order:-1!important}
+#wb-root main.main.workspace-light #page-settings .settings-card:has(#setPetEnabled) {order:0!important}
+#wb-root main.main.workspace-light #page-settings .settings-card:has(#setLitFont) {order:1!important}
+#wb-root #page-settings {max-width:1300px;margin-inline:auto}
+#wb-root #page-settings .settings-card .row {flex-wrap:wrap;gap:9px!important}
+#wb-root #page-settings .settings-card .row2 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#wb-root #page-settings .settings-card .input {box-sizing:border-box;min-width:0;max-width:100%}
+#wb-root #page-settings .settings-card .field-label {color:#4e627a!important;font-size:13px!important;line-height:1.6!important}
+#wb-root #page-settings .settings-card .chart-title {color:var(--wb-ink)!important;font-weight:650!important;font-size:16px!important;padding-bottom:12px!important;margin:0 0 14px!important}
+#wb-root #page-settings .settings-card .hint {font-size:13px!important;color:var(--wb-muted)!important;line-height:1.8!important;overflow-wrap:anywhere}
+#wb-root #page-settings .settings-card .code-line {overflow-wrap:anywhere;white-space:normal!important}
+#wb-root #page-settings #setNavVisible {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))!important;gap:10px!important;padding-top:8px}
+#wb-root #setNavVisible .ach-nav-toggle {display:flex!important;align-items:center;gap:5px!important;min-width:0!important;padding:8px 10px;background:#f8fafd;border:1px solid #e7edf5;border-radius:9px}
+#wb-root #setNavVisible .ach-nav-toggle label {flex:1;line-height:20px;font-size:13px}
+#wb-root #page-settings #setNavVisible button.btn {padding:0!important;min-width:26px!important;width:26px!important;height:28px!important;min-height:28px!important;border-radius:6px!important}
+#wb-root #page-settings .wb-settings-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+#settingsTabs {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#settingsTabs button {border:1px solid transparent;background:transparent;border-radius:9px;color:#51657c;padding:8px 13px;font-size:14px;font-weight:550;cursor:pointer;line-height:20px}
+#settingsTabs button:hover {background:#e6edf6}
+#settingsTabs button[aria-pressed=true] {background:#e2edfc;color:#1456b6;border-color:#cbdff9}
+#wb-root #page-settings #settingsSearch {width:auto!important;margin-left:auto;flex:1;min-width:145px;max-width:300px}
+#wb-root #syncStateBar {display:flex;gap:14px;align-items:center;padding:11px 14px;background:#f0f4f9;border-radius:10px;margin:10px 0;flex-wrap:wrap}
+#syncStateBar strong {font-size:14px;color:#49627c}
+#syncStateBar[data-state=online] strong {color:#087363}
+#syncStateBar[data-state=waiting] strong {color:#99550b}
+#syncStateBar strong::before {content:"";background:currentColor;display:inline-block;vertical-align:middle;width:8px;height:8px;margin:0 8px 2px 0;border-radius:50%}
+#syncStateBar span {font-size:13px;color:var(--wb-muted);flex:1}
+#wb-root #page-settings .wb-key-guide {display:grid;gap:8px;border-top:1px solid var(--wb-edge);padding-top:13px;font-size:13px;color:var(--wb-muted)}
+.wb-key-guide>span {display:flex;align-items:center;justify-content:space-between;line-height:21px}
+.wb-key-guide kbd {background:#eef2f8;padding:1px 8px;border-radius:5px;color:#344d6e;font:600 12px/20px "Segoe UI",sans-serif}
+#wb-root #bootSequence .wb-skip {position:absolute;bottom:6%;right:5%;background:white;color:#172d46;padding:9px 16px;border:1px solid #9faec1;border-radius:9px;cursor:pointer;z-index:10;pointer-events:auto}
+#wb-root #researchQuick {
+ box-sizing:border-box;max-height:min(84vh,720px);border:1px solid #d8e1ec;border-radius:18px;box-shadow:0 22px 70px #142c552e;
+ width:min(680px,86vw);padding:20px 22px;color:var(--wb-ink);overflow:auto
+}
+#wb-root #researchQuick::backdrop {background:#1b34594f}
+#wb-root #researchQuick .pm-dialog-head {display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+#wb-root #researchQuick .pm-dialog-head h3 {font-size:19px;margin:0}
+#wb-root #researchQuick .pm-hint {color:var(--wb-muted);font-size:13px;line-height:1.65}
+#wb-root #researchQuickInput {width:100%;box-sizing:border-box;min-height:42px;font-size:15px;margin:6px 0 10px}
+#wb-root #researchQuickResults {display:flex;flex-direction:column;gap:3px;max-height:min(47vh,465px);overflow-y:auto;scrollbar-width:thin}
+#wb-root #researchQuickResults button {display:flex;align-items:center;gap:12px;color:var(--wb-ink);border:1px solid transparent;border-radius:10px;background:white;padding:10px;text-align:left;cursor:pointer;font-size:14px;min-height:44px;flex:none}
+#wb-root #researchQuickResults button[aria-selected=true],#wb-root #researchQuickResults button:hover {background:#edf4ff;border-color:#d8e6fa}
+#wb-root #researchQuickResults button>span {flex:1;min-width:0}
+#wb-root #researchQuickResults :is(strong,small) {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.55}
+#wb-root #researchQuickResults small {color:var(--wb-muted);font-size:12px;margin-top:2px}
+#wb-root #researchQuickResults em {font-size:12px;font-style:normal;color:#486a97;background:#f0f4fa;border-radius:6px;padding:3px 6px;flex:none}
+#wb-root #researchQuickResults [aria-selected=true] em {color:var(--wb-primary);background:#d9e9ff}
+#wb-root #researchQuickResults button[aria-selected=true]::after {content:"↵";font:600 18px/1 "Segoe UI",sans-serif;color:var(--wb-primary)}
+@media(max-width:1120px) {
+ #wb-root #page-tasks #taskCalendar .tc-head {flex-wrap:wrap!important;align-items:center!important;gap:9px!important}
+ #wb-root #page-tasks #taskCalendar .tc-title {flex:1 0 100%!important;max-width:none!important;display:flex;gap:10px;align-items:center}
+ #wb-root #page-tasks #taskCalendar .tc-title small {margin:0!important}
+ #wb-root #page-tasks #taskCalendar .tc-actions {flex:1!important;justify-content:space-between!important}
+ #wb-root #page-settings #settingsSearch {margin-left:0}
+ #wb-root #settingsTabs button {padding-inline:9px}
+}
+@media(max-width:960px){
+ #wb-root main.main.workspace-light #page-settings .settings-grid {grid-template-columns:minmax(0,1fr)!important}
+}
+
+
+#wb-root #todayFocusFilter:not([hidden]) {display:block;width:100%;min-width:0;margin-top:9px;font-size:13px}
+#todayFocusFilter[hidden] {display:none!important}
+#wb-root #setStartupSave {margin-top:8px}
+.wb-load-error {display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 18px;margin:0 0 15px;border:1px solid #f7c39f;border-radius:12px;color:#793915;background:#fff7ef}
+
+/* The global reset zeroes browser dialog margins. Restore native centering and
+   keep the search field anchored while the number of matches changes. */
+#wb-root dialog:is(.pm-dialog,.rp-dialog,.rd-dialog):modal {
+ position:fixed;inset:0;margin:auto!important;max-width:calc(100vw - 44px);max-height:calc(100vh - 48px)
+}
+#wb-root dialog#researchQuick:modal {
+ inset:clamp(36px,11vh,110px) 0 auto;
+ margin:0 auto!important;
+ max-height:82vh;
+ padding:0;
+ background:#fff;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column
+}
+#wb-root #researchQuick::backdrop {background:rgba(20,39,67,.37);backdrop-filter:blur(3px)}
+#wb-root #researchQuick .pm-dialog-head {padding:16px 22px 13px;margin:0;border-bottom:1px solid #e5ebf3}
+#wb-root #researchQuick .pm-dialog-body {display:flex;flex-direction:column;min-height:0;max-height:none;gap:10px;padding:15px 22px 18px;overflow:hidden}
+#wb-root #researchQuick .pm-hint {margin:0;line-height:1.55}
+#wb-root #researchQuickInput {margin:0;flex-shrink:0}
+#wb-root #researchQuickResults {min-height:0;overscroll-behavior:contain;scroll-padding:6px}
+#wb-root #taskModal .modal {width:min(648px,92vw)!important;max-height:calc(100vh - 52px);padding:22px 24px!important;scroll-padding:22px 0 76px}
+#wb-root #taskModal .row2 {display:grid!important;grid-template-columns:minmax(98px,.77fr) minmax(184px,1.13fr) minmax(150px,1.1fr)!important;gap:14px!important}
+#wb-root #taskModal .row2>div {min-width:0}
+#wb-root #taskModal .input {min-width:0;width:100%!important}
+#wb-root #taskModal .modal-actions {position:sticky;bottom:-22px;margin:12px -6px 0;padding:15px 6px 3px;border-top:1px solid #e4ebf5;background:white;z-index:2}
+@media(max-height:690px) {
+ #wb-root #taskModal .field-label {margin:6px 0 4px!important}
+ #wb-root #taskModal .row2 {margin-block:5px}
+ #wb-root #taskModal .modal {padding-block:16px!important;max-height:calc(100vh - 34px)}
+ #wb-root #taskModal .modal-actions {bottom:-16px}
+ #wb-root #researchQuick .pm-dialog-head {padding-block:10px}
+ #wb-root #researchQuick .pm-dialog-body {padding-block:10px}
+}
+@media(max-width:620px) {
+ #wb-root #taskModal .row2 {grid-template-columns:minmax(0,1fr)!important}
+}

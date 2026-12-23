@@ -24,127 +24,92 @@ const TodayResearch = {
     }
   },
 
+  view: 'agenda',
+  limit: 8,
   async render() {
+    const run = this.run = (this.run || 0) + 1;
     const today = App.todayStr();
-    document.getElementById('todayResearchDate').textContent = App.fmtDate(today);
     const [tasks, items, plans] = await Promise.all([
-      window.api.store.list('tasks'),
-      ResearchRecords.list(window.api.store),
-      window.api.store.list('dailyPlans')
+      window.api.store.list('tasks'), ResearchRecords.list(window.api.store), window.api.store.list('dailyPlans')
     ]);
-    if (App.state.activePage !== 'today') return;
-    this.renderTasks(tasks, items, today);
-    this.renderAgenda(tasks, plans.find((plan) => plan.date === today), items, today);
+    if (run !== this.run || App.state.activePage !== 'today') return;
+    App.el('todayResearchDate').textContent = new Intl.DateTimeFormat('zh-CN',
+      { year:'numeric', month:'long', day:'numeric', weekday:'long' }).format(new Date(today + 'T00:00:00')).replace('星期', '  星期');
+    App.state.projects = items.filter(i => i.source === 'project').map(i => i.raw);
+    App.state.projectChoices = items;
+    this.day = today;
+    this.tasks = tasks;
+    this.plan = plans.find(plan => plan.date === today);
+    this.names = new Map(items.map(item => [item.taskId, item.name]));
+    const pending = tasks.filter(task => task.status !== 'done');
+    const done = tasks.filter(task => task.status === 'done' && ResearchRecords.localDay(task.completedAt) === today);
+    const overdue = pending.filter(t => t.dueDate && t.dueDate < today).length;
+    const due = pending.filter(t => t.dueDate === today).length;
+    App.el('todayResearchSummary').textContent =
+      `${pending.length} 项待完成  ·  ${due} 项今日到期  ·  ${overdue} 项逾期`;
+    const agenda = this.ganttTasksForToday(pending, today);
+    const scheduled = new Set(agenda.map(t => t.id));
+    this.groups = {
+      agenda,
+      next: pending.filter(t => !scheduled.has(t.id)).sort((a,b) =>
+        String(a.dueDate || a.startDate || '9999').localeCompare(String(b.dueDate || b.startDate || '9999'))),
+      done: done.sort((a,b) => String(b.completedAt).localeCompare(String(a.completedAt)))
+    };
+    this.renderWeek(tasks, today);
+    this.renderFocus(pending,today);
+    this.renderAgenda();
     this.renderProjects(items);
-    const recent = ResearchRecords.recent(items.filter(item => !item.archived && item.raw.status !== 'done'));
-    const lastKey = localStorage.getItem(ResearchRecords.lastKey) ||
-      'project:' + localStorage.getItem('research-workbench.last-project');
-    const resume = recent.find(item => item.key === lastKey) || recent[0];
-    const resumeButton = App.el('todayResume');
-    resumeButton.classList.toggle('hidden', !resume);
-    if (resume) {
-      resumeButton.textContent = `继续 · ${resume.name}`;
-      resumeButton.dataset.entryKey = resume.key;
-    }
+    void WorkbenchFlow.followUps(run);
   },
 
-  /* 返回该范围的截止日上界（YYYY-MM-DD）。范围越大包含越多，形成单调递进。 */
-  rangeEnd(range, today) {
-    const d = new Date(`${today}T00:00:00`);
-    const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-    if (range === 'today') return today;
-    if (range === 'week') {
-      const mondayOffset = (d.getDay() + 6) % 7;
-      const end = new Date(d);
-      end.setDate(d.getDate() + 6 - mondayOffset);
-      return iso(end);
+  renderWeek(tasks, today) {
+    const day = new Date(today + 'T12:00:00');
+    const monday = day.getDate() - (day.getDay() + 6) % 7;
+    const counts = new Map();
+    for (const task of tasks) {
+      if (task.status !== 'done' && task.dueDate) counts.set(task.dueDate, (counts.get(task.dueDate) || 0) + 1);
     }
-    if (range === 'month') return iso(new Date(d.getFullYear(), d.getMonth() + 1, 0));
-    if (range === 'year') return iso(new Date(d.getFullYear(), 11, 31));
-    return '9999-12-31';
-  },
-
-  /* 五个范围同时展开，互不遮挡；顶部横排只负责定位 */
-  rangeGroups() {
-    return [
-      { key: 'today', label: '今日', hint: '今天到期与已逾期' },
-      { key: 'week', label: '本周', hint: '本周内、今日之后' },
-      { key: 'month', label: '本月', hint: '本月内、本周之后' },
-      { key: 'year', label: '本年', hint: '本年内、本月之后' },
-      { key: 'all', label: '全部', hint: '所有待完成（完整清单）' }
-    ];
-  },
-
-  taskRowHtml(task, projectNames, today) {
-    const project = projectNames.get(task.projectId);
-    const late = task.dueDate && task.dueDate < today;
-    const deadline = task.dueDate === today ? '今日到期' : App.fmtDate(task.dueDate) || '未设截止日期';
-    const status = task.status === 'doing' ? '进行中' : '待办';
-    return `<li class="research-focus-row"><button type="button" class="research-row" data-task-id="${App.esc(task.id)}">
-          <span class="research-row-main"><strong>${App.esc(task.title)}</strong><small>${App.esc(project ? `${project} · ${status}` : status)}</small></span>
-          <span class="research-row-meta${late ? ' is-late' : ''}">${App.esc(late ? `逾期 · ${deadline}` : deadline)}</span>
-        </button>${task.focusDate === today ? `<button class="research-link" type="button" data-unfocus-task="${App.esc(task.id)}">取消重点</button>` : ''}</li>`;
-  },
-
-  renderTasks(tasks, projects, today) {
-    const priority = { high: 0, medium: 1, low: 2 };
-    const pending = tasks.filter((task) => task.status !== 'done');
-    const overdue = pending.filter((task) => task.dueDate && task.dueDate < today).length;
-    const due = pending.filter((task) => task.dueDate === today).length;
-    const summaryEl = document.getElementById('todayResearchSummary');
-    if (summaryEl) {
-      summaryEl.textContent = `${overdue} 项逾期 · ${due} 项今日到期 · 共 ${pending.length} 项待完成`;
-    }
-    const focusEl = App.el('todayResearchFocus');
-    const tasksEl = document.getElementById('todayResearchTasks');
-    if (!focusEl || !tasksEl) return;
-    pending.sort((a, b) =>
-      Number(b.focusDate === today) - Number(a.focusDate === today) ||
-      (a.dueDate || '9999').localeCompare(b.dueDate || '9999') ||
-      (priority[a.priority] ?? 1) - (priority[b.priority] ?? 1) ||
-      Number(b.status === 'doing') - Number(a.status === 'doing')
-    );
-    const projectNames = new Map(projects.map((project) => [project.taskId, project.name]));
-    const focus = pending.filter(task => task.focusDate === today);
-    App.el('todayResearchFocus').innerHTML = focus.length
-      ? `<ul class="research-list">${focus.map(task => this.taskRowHtml(task, projectNames, today)).join('')}</ul>`
-      : '<p class="research-empty">选出今天要推进的 1–3 件事。</p>';
-    const eligible = pending.filter((task) => task.focusDate !== today);
-    App.el('todayFocusActions').classList.toggle('hidden', !eligible.length);
-    App.el('todayFocusTask').innerHTML = '<option value="">选择一项待办</option>' + eligible
-      .map((task) => `<option value="${App.esc(task.id)}">${App.esc(task.title)}</option>`).join('');
-
-    if (!pending.length) {
-      document.getElementById('todayResearchTasks').innerHTML =
-        '<p class="research-empty">没有待完成的任务。可以新建任务，或用下方模板开始。</p>';
-      return;
-    }
-    const groups = this.rangeGroups();
-    const ends = {};
-    groups.forEach((group) => { ends[group.key] = this.rangeEnd(group.key, today); });
-    /* 前四档互斥：一个任务只归到最贴近的范围，避免同一任务重复出现四次。
-       最后一档「全部」是有意保留的完整清单。 */
-    const assigned = new Set();
-    const pool = pending.filter(task => task.focusDate !== today);
-    document.getElementById('todayResearchTasks').innerHTML = groups.map((group) => {
-      const list = group.key === 'all'
-        ? pool
-        : pool.filter((task) => !!task.dueDate && task.dueDate <= ends[group.key] && !assigned.has(task.id));
-      if (group.key !== 'all') list.forEach((task) => assigned.add(task.id));
-      const shown = list.slice(0, 5);
-      const rows = shown.length
-        ? `<ul class="research-list">${shown.map((task) => this.taskRowHtml(task, projectNames, today)).join('')}</ul>`
-        : '<p class="research-empty">这个范围没有额外任务。</p>';
-      const more = list.length > shown.length
-        ? `<p class="research-range-more">还有 ${list.length - shown.length} 项 · <button class="research-link" type="button" data-destination="tasks">查看全部待办 →</button></p>`
-        : '';
-      const pref = localStorage.getItem('research-workbench.range.' + group.key);
-      return `<details class="research-range-group" id="todayRange-${group.key}" data-range-key="${group.key}" ${(pref ?? String(group.key === 'today')) === 'true' ? 'open' : ''}>
-          <summary class="research-range-group-head">
-            <strong>${group.label} · ${list.length}</strong>
-            <small>${group.hint}</small>
-          </summary>${rows}${more}</details>`;
+    App.el('todayWeek').innerHTML = Array.from('一二三四五六日', (label, i) => {
+      const date = new Date(day); date.setDate(monday+i);
+      const key = ResearchRecords.localDay(date);
+      const count = counts.get(key) || 0;
+      const hint = App.fmtDate(key) + (count ? ` · ${count} 项待办到期` : ' · 没有待办到期');
+      return `<button type="button" data-day="${key}" title="${hint}" aria-label="${hint}" ${key===today?'aria-current="date"':''}>
+        <span>${key === today ? '今天' : '周' + label}</span><b>${date.getDate()}</b>
+        <i class="${count?'has-tasks':''}" aria-hidden="true"></i></button>`;
     }).join('');
+  },
+
+  renderFocus(pending, today) {
+    const focus = pending.filter(t => t.focusDate === today);
+    const eligible = pending.filter(t => t.focusDate !== today);
+    App.el('todayFocusCount').textContent = focus.length + ' / 3';
+    App.el('todayResearchFocus').innerHTML = focus.length
+      ? focus.map((t,i) => `<div class="wb-focus-row">
+          <button type="button" data-task-id="${App.esc(t.id)}" title="${App.esc(t.title)}"><b>0${i+1}</b><span>${App.esc(t.title)}</span></button>
+          <button type="button" data-unfocus-task="${App.esc(t.id)}" aria-label="取消重点 ${App.esc(t.title)}" title="取消重点">×</button>
+        </div>`).join('')
+      : `<p class="wb-empty">${pending.length?'选出今天最想推进的 1–3 项任务。':'暂无待办，可以先新建一项任务。'}</p>`;
+    App.el('todayFocusActions').hidden = !eligible.length || focus.length >= 3;
+    const input = App.el('todayFocusFilter');
+    input.hidden = eligible.length <= 80 || App.el('todayFocusActions').hidden;
+    if (input.hidden) input.value = '';
+    this.eligible = eligible;
+    this.refreshChoices();
+  },
+
+  refreshChoices() {
+    const term = App.el('todayFocusFilter').value.trim().toLocaleLowerCase();
+    const eligible = term ? this.eligible.filter(t => [t.title, this.names.get(t.projectId)]
+      .some(v => String(v || '').toLocaleLowerCase().includes(term))) : this.eligible;
+    const select = App.el('todayFocusTask');
+    const old = select.value;
+    const hint = eligible.length > 80 ? `显示前 80 项，共 ${eligible.length} 项` : eligible.length ? '从待办中选择' : '没有匹配的待办';
+    select.innerHTML = `<option value="">${hint}</option>` + eligible.slice(0,80).map(t =>
+      `<option value="${App.esc(t.id)}">${App.esc(t.title)}</option>`).join('');
+    if (old && eligible.slice(0,80).some(t => t.id === old)) select.value = old;
+    else if (term && eligible.length===1) select.value = eligible[0].id;
+    App.el('todayFocusAdd').disabled = !select.value;
   },
 
   diffDays(a, b) {
@@ -191,7 +156,6 @@ const TodayResearch = {
     const hasRange = Boolean(task.startDate && task.dueDate && task.startDate <= task.dueDate);
     const rem = task.dueDate ? this.diffDays(today, task.dueDate) : null;
     const isOverdue = rem !== null && rem < 0;
-    const tone = isOverdue ? 'is-overdue' : `p-${task.priority || 'medium'}`;
 
     let pct = 100;
     let rangeLabel = '';
@@ -229,85 +193,90 @@ const TodayResearch = {
       badgeText = `进行第 ${elapsed} 天`;
     }
 
+    const done = task.status === 'done';
+    if (done) {
+      badgeText = '已完成'; badgeCls = 'is-done';
+      rangeLabel = '今天 ' + new Date(task.completedAt).toLocaleTimeString('zh-CN',{hour:'2-digit', minute:'2-digit'}) + ' 完成';
+    } else if (!task.dueDate && !task.startDate) {
+      badgeText = '待安排'; badgeCls = 'is-normal'; rangeLabel = '未设日期';
+    } else if (task.startDate > today && (!task.dueDate || task.dueDate > today)) {
+      badgeText = this.shortDate(task.startDate) + ' 开始'; badgeCls = 'is-normal';
+      if (!hasRange) rangeLabel = '未设截止日期';
+    } else if (task.dueDate > today && !hasRange) {
+      badgeText = `剩 ${rem} 天`; badgeCls = rem<=3?'is-soon':'is-normal';
+    }
     const scheduledTag = scheduledTaskIds.has(task.id) ? '<span class="research-gantt-tag">已排时段</span>' : '';
-    const subLeft = project ? `${App.esc(rangeLabel)} · ${App.esc(project)}` : App.esc(rangeLabel);
+    const subLeft = App.esc([project,rangeLabel].filter(Boolean).join(' · '));
+    const focus = task.focusDate === today;
+    const label = done ? '恢复为待办' : '标记完成';
+    const star = focus ? '取消重点' : '设为今日重点';
 
-    return `<li class="research-gantt-item">
-      <button type="button" class="research-gantt-check" data-toggle-task="${App.esc(task.id)}" aria-label="标记完成" title="标记完成"></button>
-      <button type="button" class="research-gantt-main" data-task-id="${App.esc(task.id)}">
-        <span class="research-gantt-top">
-          <span class="research-gantt-title">${App.esc(task.title)}</span>
-          <span class="research-gantt-badge ${badgeCls}">${App.esc(badgeText)}</span>
-        </span>
-        <span class="research-gantt-track" aria-hidden="true">
-          <span class="research-gantt-fill ${tone}" style="width:${pct}%"></span>
-        </span>
-        <span class="research-gantt-meta">
-          <span>${subLeft}</span>
-          ${scheduledTag}
-        </span>
+    return `<li class="wb-task ${done?'is-done':''}">
+      <button type="button" class="wb-check" data-toggle-task="${App.esc(task.id)}" aria-label="${label} ${App.esc(task.title)}" title="${label}">
+        <svg class="wb-line" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3.5 3.5L15 7"/></svg>
       </button>
+      <button type="button" class="wb-open-task" data-task-id="${App.esc(task.id)}">
+        <span class="wb-task-name" title="${App.esc(task.title)}">${App.esc(task.title)}</span>
+        <span class="wb-task-info">${subLeft} ${scheduledTag}</span>
+        ${hasRange && !done && task.startDate <= today && !isOverdue ?
+          `<span class="wb-elapsed" title="已过 ${pct}% 的排期"><i style="width:${pct}%"></i></span>` : ''}
+      </button>
+      <span class="wb-tag ${badgeCls}">${App.esc(badgeText)}</span>
+      ${!done?`<button type="button" class="wb-star" data-focus-id="${App.esc(task.id)}" aria-pressed="${focus}" aria-label="${star} ${App.esc(task.title)}" title="${star}">
+        <svg class="wb-line" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></svg>
+      </button>`:''}
     </li>`;
   },
 
-  renderAgenda(tasks, plan, projects = [], today = App.todayStr()) {
-    const taskStates = new Map(tasks.map((task) => [task.id, task]));
-    const projectNames = new Map(projects.map((project) => [project.taskId, project.name]));
-    const items = [...(plan?.items || [])].sort((a, b) =>
-      (a.startTime || '99:99').localeCompare(b.startTime || '99:99')
-    );
-    const scheduledTaskIds = new Set(items.map((item) => item.taskId).filter(Boolean));
-    const ganttTasks = this.ganttTasksForToday(tasks, today);
-
-    if (!ganttTasks.length && !items.length) {
-      document.getElementById('todayResearchAgenda').innerHTML =
-        '<p class="research-empty">今天还没有安排。可以在待办甘特图设置起止日期，或在每日计划里添加时间段。</p>';
-      return;
-    }
-
-    const sections = [];
-    if (ganttTasks.length) {
-      sections.push(`<div class="research-agenda-section">
-        <div class="research-agenda-section-head"><span>甘特排期 · 今日推进 (${ganttTasks.length})</span></div>
-        <ul class="research-list research-gantt-list">${ganttTasks.slice(0, 6).map((task) =>
-          this.agendaGanttRowHtml(task, projectNames, today, scheduledTaskIds)
-        ).join('')}</ul>
-        ${ganttTasks.length > 6 ? `<p class="research-summary">还有 ${ganttTasks.length - 6} 项排期任务，完整时间线见甘特图。</p>` : ''}
-      </div>`);
-    }
-
-    if (items.length) {
-      sections.push(`<div class="research-agenda-section">
-        <div class="research-agenda-section-head"><span>每日时间段 (${items.length})</span></div>
-        <ul class="research-list">${items.slice(0, 5).map((item) => {
-          const task = taskStates.get(item.taskId);
-          const done = task ? task.status === 'done' : !!item.done;
-          return `<li class="research-row research-agenda-row">
-            <span class="research-row-meta">${App.esc(item.startTime || '未定')}${item.endTime ? `–${App.esc(item.endTime)}` : ''}</span>
-            <span class="research-row-main"><strong>${App.esc(task?.title || item.title)}</strong></span>
-            ${done ? '<span class="research-row-meta is-done">已完成</span>' : ''}
-          </li>`;
-        }).join('')}</ul>
-        ${items.length > 5 ? `<p class="research-summary">共 ${items.length} 项，完整列表见每日计划。</p>` : ''}
-      </div>`);
-    } else if (ganttTasks.length) {
-      sections.push('<p class="research-agenda-foot">今日未划分具体时间段 · <button class="research-link" type="button" data-destination="dailyPlan">去每日计划排时间 →</button></p>');
-    }
-
-    document.getElementById('todayResearchAgenda').innerHTML = sections.join('');
+  renderAgenda() {
+    const views = { agenda:'今日推进', next:'其他待办', done:'今日完成' };
+    App.el('todayViews').innerHTML = Object.entries(views).map(([key,name]) =>
+      `<button type="button" data-view="${key}" aria-pressed="${this.view===key}">${name} <span>${this.groups[key].length}</span></button>`
+    ).join('');
+    const list = this.groups[this.view];
+    const items = this.view==='agenda' ? [...(this.plan?.items || [])].sort((a,b)=>
+      (a.startTime || '99:99').localeCompare(b.startTime || '99:99')) : [];
+    const linked = new Set(items.map(i=>i.taskId).filter(Boolean));
+    const states = new Map(this.tasks.map(t=>[t.id,t]));
+    const empty = { agenda:'今天没有待推进的排期任务。', next:'其余待办都已处理。', done:'今天还没有完成的任务。' };
+    const rows = list.slice(0,this.limit).map(t=>this.agendaGanttRowHtml(t,this.names,this.day,linked)).join('');
+    const block = items.length ? `<div class="wb-blocks"><b>每日时间段</b>${items.slice(0,6).map(i=>{
+      const task=states.get(i.taskId);
+      return `<div><time>${App.esc([i.startTime||'未定',i.endTime].filter(Boolean).join('–'))}</time>
+        <span>${App.esc(task?.title||i.title)}</span>${(task?task.status==='done':i.done)?'<small>已完成</small>':''}</div>`;
+    }).join('')}<button type="button" data-destination="dailyPlan">查看完整日程 →</button></div>` : '';
+    App.el('todayResearchAgenda').innerHTML =
+      (rows ? `<ul class="wb-task-list">${rows}</ul>` :
+        `<p class="wb-empty">${empty[this.view]} ${this.view==='agenda'?'<button type="button" data-template="blank">新建任务</button>':''}</p>`) +
+      (this.limit < list.length ? `<button class="wb-more" type="button" data-more="1">再显示 ${Math.min(list.length-this.limit,20)} 项</button>`:'') + block;
   },
 
   renderProjects(projects) {
-    const active = ResearchRecords.recent(projects.filter(item => !item.archived && item.raw.status !== 'done'));
-    document.getElementById('todayProjectsPanel').classList.toggle('hidden', active.length === 0);
-    document.getElementById('todayProjectsList').innerHTML = `<ul class="research-list">${active.slice(0, 3).map(item => {
+    const active = ResearchRecords.recent(projects.filter(i => !i.archived && i.raw.status !== 'done'));
+    App.el('todayProjectsList').innerHTML = active.length ? active.slice(0,3).map(item => {
       const note = ResearchRecords.visibleNotes(item)[0];
-      return `<li><button class="research-row" type="button" data-entry-key="${App.esc(item.key)}">
-        <span class="research-row-main"><strong>${App.esc(item.name)}</strong>
-          <small>${App.esc(note?.text || '还没记进度')}</small>
-        </span><span class="research-row-meta">${App.esc(ResearchRecords.localDay(note?.at))}</span>
-      </button><button class="research-link" type="button" data-entry-key="${App.esc(item.key)}" data-pane="notes">记进度</button></li>`;
-    }).join('')}</ul>`;
+      const hint = [this.shortDate(ResearchRecords.localDay(note?.at)),note?.text].filter(Boolean).join(' · ');
+      return `<div class="wb-project">
+        <button type="button" data-entry-key="${App.esc(item.key)}" title="${App.esc(item.name)}">
+          <b>${App.esc(item.name)}</b><small>${App.esc(hint||'还没有进度记录')}</small></button>
+        <button type="button" data-entry-key="${App.esc(item.key)}" data-pane="notes">记进度</button>
+      </div>`;
+    }).join('') : '<p class="wb-empty">在科研条目中整理论文、实验和进度记录。</p>';
+    const last = localStorage.getItem(ResearchRecords.lastKey) || 'project:' + localStorage.getItem('research-workbench.last-project');
+    const resume = active.find(item => item.key === last) || active[0];
+    const button = App.el('todayResume');
+    button.classList.remove('hidden');
+    if (resume) {
+      button.textContent = '继续 · ' + resume.name;
+      button.title = button.textContent;
+      button.dataset.entryKey = resume.key;
+      delete button.dataset.destination;
+    } else {
+      button.textContent = '打开科研条目';
+      button.title = button.textContent;
+      button.dataset.destination='pm';
+      delete button.dataset.entryKey;
+    }
   }
 };
 
@@ -320,10 +289,34 @@ document.getElementById('todayResearchTemplates').innerHTML = Object.entries(Tod
     <span>${App.esc(template.outcome)}</span>
   </button>`).join('');
 
+App.el('todayFocusFilter').addEventListener('input', e => {
+  if (!e.isComposing) TodayResearch.refreshChoices();
+});
+App.el('todayFocusFilter').addEventListener('compositionend', () => TodayResearch.refreshChoices());
+App.el('todayFocusFilter').addEventListener('keydown', e => {
+  if (e.key==='Enter' && !e.isComposing && App.el('todayFocusTask').value) {
+    e.preventDefault();
+    App.el('todayFocusAdd').click();
+  }
+});
+App.el('todayFocusTask').addEventListener('change', e => { App.el('todayFocusAdd').disabled = !e.target.value; });
 document.getElementById('page-today').addEventListener('click', async (event) => {
   const button = event.target.closest('button');
   if (!button) return;
   const { destination, taskId, template, entryKey, pane, unfocusTask, openGantt, toggleTask } = button.dataset;
+  if (button.dataset.view || button.dataset.more) {
+    if (button.dataset.view) {
+      TodayResearch.view = button.dataset.view;
+      TodayResearch.limit = 8;
+    } else TodayResearch.limit += 20;
+    TodayResearch.renderAgenda();
+    if (button.dataset.view) App.el('todayViews').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    return;
+  }
+  if (button.dataset.day) {
+    if (await App.navigate('tasks') && App.state.activePage==='tasks') Tasks.goToDate(button.dataset.day);
+    return;
+  }
   if (openGantt) {
     const ready = await App.navigate('tasks');
     if (ready && App.state.activePage === 'tasks' && window.Tasks && Tasks.setView) {
@@ -331,69 +324,69 @@ document.getElementById('page-today').addEventListener('click', async (event) =>
     }
     return;
   }
-  if (toggleTask) {
+  const focusId = button.dataset.focusId;
+  if (toggleTask || button.id === 'todayFocusAdd' || unfocusTask || focusId) {
+    const id = toggleTask || unfocusTask || focusId || App.el('todayFocusTask').value;
+    if (!id || TodayResearch.mutating) return;
     button.disabled = true;
-    try {
-      const tasks = await window.api.store.list('tasks');
-      const task = tasks.find((t) => t.id === toggleTask);
-      if (task) {
-        const done = task.status !== 'done';
-        await window.api.store.update('tasks', toggleTask, {
-          status: done ? 'done' : 'todo',
-          completedAt: done ? new Date().toISOString() : null
-        });
-        if (done) {
-          await window.api.store.create('activity', {
-            date: App.todayStr(),
-            taskId: toggleTask,
-            action: '完成',
-            content: `完成任务：${task.title}`
-          });
-        }
-        window.Board && window.Board.invalidate();
-        await TodayResearch.render();
-      }
-    } finally {
-      button.disabled = false;
-    }
-    return;
-  }
-  if (button.dataset.range) {
-    const target = document.getElementById(`todayRange-${button.dataset.range}`);
-    if (target && target.scrollIntoView) {
-      target.open = true;
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    return;
-  }
-  if (button.id === 'todayFocusAdd' || unfocusTask) {
-    const id = unfocusTask || App.el('todayFocusTask').value;
-    if (!id) return;
-    button.disabled = true;
+    TodayResearch.mutating = true;
     try {
       const today = App.todayStr();
       const tasks = await window.api.store.list('tasks');
-      if (!unfocusTask && tasks.filter((task) => task.status !== 'done' && task.focusDate === today).length >= 3) {
-        App.toast('今日重点最多三项，可先取消一项。');
+      const task = tasks.find(t=>t.id===id);
+      const previous = TodayResearch.tasks.find(t=>t.id===id);
+      if (!task || !previous || previous.status !== task.status || previous.focusDate !== task.focusDate) {
+        App.toast('该任务已变动，已刷新列表。');
+        await TodayResearch.render();
         return;
       }
-      await window.api.store.update('tasks', id, { focusDate: unfocusTask ? null : today });
+      if (toggleTask) {
+        const done = task.status !== 'done';
+        const fallback = task.statusBeforeDone==='doing' ? 'doing' : 'todo';
+        const clearFocus = !done && task.focusDate===today &&
+          tasks.filter(t=>t.status!=='done' && t.focusDate===today).length>=3;
+        const updated = await window.api.store.update('tasks', id, {
+          status: done ? 'done' : fallback, completedAt: done ? new Date().toISOString() : null,
+          statusBeforeDone: done ? task.status : null, ...(clearFocus ? {focusDate:null} : {})
+        }, {status:task.status, focusDate:task.focusDate});
+        if (updated && done) {
+          try { await window.api.store.create('activity', { date:today, taskId:id, action:'完成', content:`完成任务：${task.title}` }); }
+          catch { App.toast('任务已完成，活动记录写入失败。','error'); }
+        }
+        window.Board?.invalidate();
+      } else {
+        const remove = !!unfocusTask || (focusId && task.focusDate === today);
+        if (!remove && tasks.filter(t=>t.status!=='done' && t.focusDate===today).length >= 3) {
+          App.toast('今日重点最多三项，可先取消一项。');
+          return;
+        }
+        await window.api.store.update('tasks',id,{focusDate:remove ? null : today},{status:task.status,focusDate:task.focusDate});
+        if (!remove) App.el('todayFocusFilter').value='';
+      }
       await TodayResearch.render();
+    } catch (error) {
+      App.toast(error.message, 'error');
     } finally {
-      button.disabled = false;
+      TodayResearch.mutating = false;
+      button.disabled = button.id==='todayFocusAdd' && !App.el('todayFocusTask').value;
     }
     return;
   }
   if (destination) App.navigate(destination);
-  else if (entryKey) ResearchPM.open(entryKey, pane);
+  else if (entryKey) App.openProject(entryKey, pane).catch(error=>App.toast(error.message,'error'));
   else if (taskId) Tasks.openFromPage(taskId);
   else if (template) Tasks.openFromPage(null, TodayResearch.templates[template]);
 });
 
-const todayTasksContainer = App.el('todayResearchTasks');
-if (todayTasksContainer) {
-  todayTasksContainer.addEventListener('toggle', event => {
-    const key = event.target.dataset.rangeKey;
-    if (key) localStorage.setItem('research-workbench.range.' + key, String(event.target.open));
-  }, true);
+// 跨午夜后自动更新今日数据；后台恢复时补一次，不用常驻轮询。
+function syncTodayDate() {
+  if (document.hidden || App.state.activePage!=='today' || !TodayResearch.day || TodayResearch.day===App.todayStr()) return;
+  TodayResearch.view = 'agenda';
+  TodayResearch.render().catch(e=>App.toast(e.message,'error'));
 }
+function nextDay() {
+  const date = new Date(); date.setHours(24,0,1,0);
+  setTimeout(() => { syncTodayDate(); nextDay(); }, Math.max(1000,date.getTime()-Date.now()));
+}
+nextDay();
+document.addEventListener('visibilitychange', syncTodayDate);

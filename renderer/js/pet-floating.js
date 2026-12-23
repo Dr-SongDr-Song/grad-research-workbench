@@ -148,11 +148,10 @@ const PetFloat = {
 
   /** 清空宠物对话历史（消息 + 摘要重置） */
   async clearHistory() {
-    if (!confirm('清空宠物对话的全部历史？此操作不可撤销。')) return;
+    if (!confirm('将宠物对话历史移入工作台回收站？')) return;
     try {
-      const msgs = await window.api.store.list('assistantMessages');
-      for (const m of msgs.filter((x) => x.sessionId === 'pet-chat')) await window.api.store.remove('assistantMessages', m.id);
-    } catch (e) { /* 忽略 */ }
+      await window.api.bin.move({kind:'messages',domain:'assistantMessages',sessionId:'pet-chat'});
+    } catch (e) { return App.toast('未能移入回收站。'+e.message,'error'); }
     this.state.messages = [];
     this._historyRendered = false;
     const body = document.getElementById('petChatBody');
@@ -162,7 +161,7 @@ const PetFloat = {
       sess.summary = { goals: [], decisions: [], pending: [] };
       try { await window.api.store.update('assistantSessions', sess.id, { summary: sess.summary }); } catch (e) { /* 忽略 */ }
     }
-    App.toast('已清空宠物对话历史', 'ok');
+    App.toast('对话历史已移入回收站', 'ok');
   },
 
   /* 手动拖动：mousedown 记录起点 → 移动超阈值视为拖动（IPC 增量移动窗口）→ 未移动视为点击/双击 */
@@ -484,7 +483,7 @@ const PetFloat = {
       const r = await window.api.fs.readImage(cfg.customPath);
       if (r && r.ok) { apply(r.dataUri); return; }
     }
-    apply(avatar === 'xaihi-full' ? 'assets/pet/xaihi-full.png' : 'assets/pet/xaihi-half.png');
+    apply('assets/pet/sprite.svg');
   },
 
   /* ---------- 光球：原地动作（窗口不位移） ---------- */

@@ -11,7 +11,7 @@ const path = require('path');
 const crypto = require('crypto');
 const assets = require('./asset-storage');
 
-const DOMAINS = ['tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'monthlyFinances', 'dailyFinances', 'submissions', 'graduation'];
+const DOMAINS = ['recycleBin', 'workspaceState', 'figurePlots', 'figureLayouts', 'originStyles', 'experiments', 'revisions', 'tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'monthlyFinances', 'dailyFinances', 'submissions', 'graduation'];
 
 const memoryCache = {};
 let dirCache = null;
@@ -74,24 +74,27 @@ function load(domain) {
   if (memoryCache[domain]) return memoryCache[domain];
   const fp = fileFor(domain);
   let data = [];
-  if (fs.existsSync(fp)) {
+  let raw;
+  try {
+    raw = fs.readFileSync(fp, 'utf-8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw new Error(`无法读取 ${domain}.json，请检查目录权限或磁盘状态。`);
+  }
+  if (raw !== undefined) {
     try {
-      const raw = fs.readFileSync(fp, 'utf-8');
-      data = raw.trim() ? JSON.parse(raw) : [];
-    } catch (e) {
-      console.error(`[store] 读取 ${domain} 失败，已备份损坏文件并使用空数据:`, e.message);
-      try {
-        fs.copyFileSync(fp, `${fp}.corrupt-${Date.now()}.bak`);
-      } catch (bakErr) { /* 备份失败不阻塞启动 */ }
-      data = [];
+      data = JSON.parse(raw.replace(/^\uFEFF/, ''));
+      if (!Array.isArray(data)) throw new Error('invalid collection');
+    } catch {
+      // 读失败时不能在内存中伪装为空集合，否则下一次新增会覆盖原文件。
+      try { fs.copyFileSync(fp, fp+'.corrupt.bak', fs.constants.COPYFILE_EXCL); } catch {}
+      throw new Error(`${domain}.json 内容异常，已暂停读写该文件。请检查数据目录或从备份还原。`);
     }
   }
   memoryCache[domain] = data;
   return data;
 }
 
-function persist(domain) {
-  const data = memoryCache[domain] || [];
+function persist(domain, data) {
   const fp = fileFor(domain);
   const tmp = `${fp}.${process.pid}.${crypto.randomUUID().slice(0, 8)}.tmp`;
   try {
@@ -121,69 +124,109 @@ function get(domain, id) {
 function create(domain, record) {
   const listRef = load(domain);
   const item = { id: newId(), createdAt: new Date().toISOString(), ...record };
+  persist(domain, [...listRef, item]);
   listRef.push(item);
-  persist(domain);
   emitWrite(domain, 'create', item);
   return item;
 }
 
-function update(domain, id, patch) {
+// 先提交磁盘再发布内存变更，失败时保留原集合及引用。expected 仅用于校验编辑过的字段。
+function update(domain, id, patch, expected) {
   const listRef = load(domain);
-  const idx = listRef.findIndex((x) => x.id === id);
-  if (idx === -1) return null;
-  const previous = listRef[idx];
-  listRef[idx] = { ...previous, ...patch, updatedAt: new Date().toISOString() };
+  const idx = listRef.findIndex(x => x.id === id);
+  if (idx < 0) return null;
+  const current = listRef[idx];
+  if (expected && typeof expected === 'object' &&
+      Object.keys(expected).some(key => (current[key] ?? null) !== (expected[key] ?? null))) {
+    throw new Error('这条记录刚刚发生变化，请核对最新内容后再保存。');
+  }
+  const item = { ...current, ...patch, updatedAt: new Date().toISOString() };
+  const next = listRef.slice();
+  next[idx] = item;
+  persist(domain, next);
+  listRef[idx] = item;
+  emitWrite(domain, 'update', item);
+  return item;
+}
+
+// Commit the bin and live collections under one synchronous main-process operation.
+// If a disk write fails, repair already-written files before publishing any cache changes.
+function commitBin(changes, action, domain, id) {
+  const done=[];
   try {
-    persist(domain);
-  } catch (error) {
-    listRef[idx] = previous;
+    for (const [d,rows] of Object.entries(changes)) {
+      const original=load(d);
+      persist(d,rows);
+      done.push([d,original,rows]);
+    }
+  } catch(error) {
+    let failed=false;
+    for(const [d,original] of done.reverse()) {
+      try { persist(d,original); } catch { failed=true; }
+    }
+    if (failed) {
+      clearCache();
+      throw new Error('回收站写入中断，请检查磁盘和现有副本。'+error.message);
+    }
     throw error;
   }
-  emitWrite(domain, 'update', listRef[idx]);
-  return listRef[idx];
+  for(const [,items,rows] of done) {
+    items.length=rows.length;
+    for(let i=0;i<rows.length;i++) items[i]=rows[i];
+  }
+  for(const [d] of done) emitWrite(d,d===domain?action:'batch',d===domain&&id?{id}:null);
 }
 
-function remove(domain, id) {
-  const listRef = load(domain);
-  const idx = listRef.findIndex((x) => x.id === id);
-  if (idx === -1) return false;
-  listRef.splice(idx, 1);
-  persist(domain);
-  emitWrite(domain, 'remove', { id });
-  return true;
+const bin=require('../renderer/js/recycle-core').create({read:load,commit:commitBin,uuid:newId});
+function remove(domain,id,expected) {
+  return bin.remove(domain,id,expected);
 }
 
-/** 批量创建（单次持久化，降低 IPC 与磁盘写入次数） */
 function batchCreate(domain, records) {
   const listRef = load(domain);
-  const created = (records || []).map((r) => {
-    const item = { id: newId(), createdAt: new Date().toISOString(), ...r };
-    listRef.push(item);
-    return item;
-  });
+  const created = (records || []).map(r => ({ id:newId(), createdAt:new Date().toISOString(), ...r }));
   if (created.length) {
-    persist(domain);
+    persist(domain, listRef.concat(created));
+    for (const record of created) listRef.push(record);
     emitWrite(domain, 'batch', created);
   }
   return created;
 }
 
-/** 按唯一键 upsert（如 zoteroKey）：存在则更新并返回 {created:false}，否则创建 */
-function upsertBy(domain, keyField, record) {
-  const listRef = load(domain);
-  const key = record[keyField];
-  const idx = key !== undefined && key !== null && key !== '' ? listRef.findIndex((x) => x[keyField] === key) : -1;
-  if (idx >= 0) {
-    listRef[idx] = { ...listRef[idx], ...record, updatedAt: new Date().toISOString() };
-    persist(domain);
-    emitWrite(domain, 'update', listRef[idx]);
-    return { item: listRef[idx], created: false };
+// Build from the current cache under one IPC request. Persist once per changed file.
+function importZotero(input) {
+  const plan = require('../renderer/js/zotero-import');
+  const local = load('literature'), folders = load('litCollections');
+  const result = plan(local, folders, input, newId);
+  const papersChanged = result.counts.imported + result.counts.updated;
+  if (result.foldersChanged) persist('litCollections', result.folders);
+  try {
+    if (papersChanged) persist('literature', result.rows);
+  } catch (error) {
+    if (result.foldersChanged) {
+      try { persist('litCollections', folders); }
+      catch (rollbackError) {
+        clearCache();
+        throw new Error('文献未写入，分类回退失败，请确认磁盘可用空间。' + rollbackError.message);
+      }
+    }
+    throw error;
   }
-  const item = { id: newId(), createdAt: new Date().toISOString(), ...record };
-  listRef.push(item);
-  persist(domain);
-  emitWrite(domain, 'create', item);
-  return { item, created: true };
+  const replace = (target, rows) => {
+    for (let i = 0; i < rows.length; i++) target[i] = rows[i];
+  };
+  if (result.foldersChanged) replace(folders, result.folders);
+  if (papersChanged) replace(local, result.rows);
+  if (result.foldersChanged) emitWrite('litCollections', 'batch', result.folders);
+  if (papersChanged) emitWrite('literature', 'batch', result.rows);
+  return result.counts;
+}
+
+function upsertBy(domain, keyField, record) {
+  const key = record[keyField];
+  const old = key === undefined || key === null || key === '' ? null : load(domain).find(x => x[keyField] === key);
+  if (old) return { item: update(domain, old.id, record), created:false };
+  return { item:create(domain, record), created:true };
 }
 
 /* ---------------- 设置 ---------------- */
@@ -195,15 +238,11 @@ function getSettings() {
 }
 
 function saveSettings(patch) {
-  const cur = getSettings();
-  const merged = { ...cur, ...patch };
   const listRef = load('settings');
-  if (listRef.length === 0) {
-    listRef.push({ id: 'settings', ...merged });
-  } else {
-    listRef[0] = { ...listRef[0], ...merged };
-  }
-  persist('settings');
+  const next = { id:'settings', ...listRef[0], ...patch };
+  persist('settings', [next, ...listRef.slice(1)]);
+  listRef[0] = next;
+  emitWrite('settings','update',null);
   return listRef[0];
 }
 
@@ -248,7 +287,13 @@ function addAttachmentFiles(filePaths) {
 }
 
 function removeAttachment(stored) {
-  const fp = path.join(dataDir(), safeAttachmentRel(stored));
+  const rel=safeAttachmentRel(stored);
+  const uses=record=>record?.files?.some(f=>f.stored===rel);
+  if(load('achievements').some(uses)||load('recycleBin').some(t=>t.domain==='achievements'&&
+      (t.item?.stored===rel||t.rows?.some(row=>uses(row.value))))) {
+    throw new Error('该附件仍在个人成果或回收站中使用，已保留文件。');
+  }
+  const fp = path.join(dataDir(), rel);
   if (fs.existsSync(fp) && fs.statSync(fp).isFile()) fs.unlinkSync(fp);
   return true;
 }
@@ -294,14 +339,15 @@ function syncPowerMonitorPointer(dir) {
 
 function copyAttachments(srcRoot, destRoot, { replace = true } = {}) {
   const attachments = copyFileDirectory(srcRoot, destRoot, ATTACH_DIR, replace);
+  copyFileDirectory(srcRoot, destRoot, 'experiment-images', replace);
   copyFileDirectory(srcRoot, destRoot, 'project-versions', replace);
   copyFileDirectory(srcRoot, destRoot, 'power-monitor', replace);
   return attachments;
 }
 
-function backupAll() {
+function backupAll(protect = '') {
   const dir = dataDir();
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 23) + '-' + newId().slice(0, 8);
   const backupDir = path.join(app.getPath('userData'), 'backups', `backup-${stamp}`);
   fs.mkdirSync(backupDir, { recursive: true });
   DOMAINS.forEach((d) => {
@@ -310,17 +356,8 @@ function backupAll() {
   });
   copyAttachments(dir, backupDir, { replace: false });
   assets.copyBetween(dir, backupDir);
-  // 滚动保留最近 10 份自动备份，避免长期使用占满磁盘
-  try {
-    const backupsRoot = path.join(app.getPath('userData'), 'backups');
-    const folders = fs.readdirSync(backupsRoot)
-      .filter((name) => name.startsWith('backup-'))
-      .sort()
-      .reverse();
-    for (const stale of folders.slice(10)) {
-      fs.rmSync(path.join(backupsRoot, stale), { recursive: true, force: true });
-    }
-  } catch (e) { /* 清理失败不影响本次备份 */ }
+  writeBackupInventory(backupDir);
+  // Manual and pre-restore copies are retained. Only the dedicated auto-backups worker rotates its own copies.
   return backupDir;
 }
 
@@ -330,13 +367,100 @@ function backupAll() {
  * - 已有数据文件的文件夹：直接挂载（相当于把拷回来的文件夹接回来用）。
  * 原目录数据一律保留，不删除；指针写入 userData，重启后仍生效。
  */
+function sameOrInside(parent, child) {
+  const rel = path.relative(parent, child);
+  return rel === '' || (rel !== '..' && !rel.startsWith('..'+path.sep) && !path.isAbsolute(rel));
+}
+
+// The inventory is only required for newly generated backups. Older folders stay readable.
+function backupInventory(dir) {
+  const files = {};
+  for (const d of DOMAINS) {
+    const relative = d + '.json', fp = path.join(dir, relative);
+    if (fs.existsSync(fp)) files[relative] = fs.statSync(fp).size;
+  }
+  for (const name of [ATTACH_DIR, 'experiment-images', 'project-versions', 'power-monitor']) {
+    const folder = path.join(dir, name);
+    if (!fs.existsSync(folder)) continue;
+    for (const f of fs.readdirSync(folder, { withFileTypes: true })) {
+      if (f.isFile()) files[name + '/' + f.name] = fs.statSync(path.join(folder, f.name)).size;
+    }
+  }
+  return files;
+}
+
+function writeBackupInventory(dir) {
+  const manifest = { app: 'grad-research-workbench', kind: 'automatic', version: app.getVersion(),
+    exportedAt: new Date().toISOString(), domains: DOMAINS, sizes: backupInventory(dir) };
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
+}
+
+function checkBackupInventory(dir) {
+  const file = path.join(dir, 'manifest.json');
+  if(/^auto-\d{8}-\d{9}-[0-9a-f]{16}$/.test(path.basename(dir))){
+    if(!fs.existsSync(file)||!path.basename(dir).endsWith('-'+crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,16))) {
+      throw new Error('自动副本的校验清单缺失或有变化。未修改当前数据。');
+    }
+  }
+  if (!fs.existsSync(file)) return;
+  let info;
+  try { info = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); }
+  catch { throw new Error('副本清单不完整，未修改当前数据。'); }
+  if (info?.app !== 'grad-research-workbench' || !info.sizes) return;
+  const files = backupInventory(dir);
+  const missing = Object.entries(info.sizes).find(([name]) => !Object.hasOwn(files, name));
+  if (missing) throw new Error(`副本不完整，缺少 ${missing[0]}。未修改当前数据。`);
+  // A writable exported folder may have been used as live data and subsequently modified.
+  // Only immutable automatic backups are checked for truncation by byte count.
+  if (info.kind === 'automatic') {
+    if (info.automatic?.hashes) {
+      const all={...info.sizes,...info.assetSizes,...info.profileSizes};
+      const hashes=info.automatic.hashes;
+      const incomplete=()=>{throw new Error('自动副本校验失败，请选择其他完整副本。未修改当前数据。');};
+      if(Object.keys(all).length!==Object.keys(hashes).length) incomplete();
+      const buf=Buffer.alloc(1024*1024);
+      for (const [key,size] of Object.entries(all)) {
+        if(!Object.hasOwn(files,key)&&!/^asset-center\/[a-zA-Z0-9_.-]+$/.test(key)&&!/^profile-settings\/(site-sync|pet-pos|reminder-state)\.json$/.test(key)) incomplete();
+        if(key.split('/').some(p=>!p||p==='.'||p==='..'||/[\\:]/.test(p))) incomplete();
+        const fp=path.join(dir,key);
+        if (!fs.existsSync(fp)||fs.lstatSync(path.dirname(fp)).isSymbolicLink()) incomplete();
+        const stat=fs.lstatSync(fp);
+        if(!stat.isFile()||stat.size!==size) incomplete();
+        const fd=fs.openSync(fp,'r');
+        const hash=crypto.createHash('sha256');
+        try {
+          let n;
+          while ((n=fs.readSync(fd,buf,0,buf.length,null))) hash.update(buf.subarray(0,n));
+        } finally {fs.closeSync(fd);}
+        if(hash.digest('hex')!==hashes[key]) incomplete();
+      }
+      if(Object.keys(files).some(k=>!Object.hasOwn(all,k))) incomplete();
+    }
+    const bad = Object.entries(info.sizes).find(([name, size]) => files[name] !== size);
+    if (bad) throw new Error(`自动备份文件 ${bad[0]} 大小发生变化，请检查副本。未修改当前数据。`);
+  }
+}
+
+function validateCollections(dir, domains) {
+  for (const d of domains) {
+    const file = path.join(dir, d+'.json');
+    try {
+      const data = JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/, ''));
+      if (!Array.isArray(data)) throw new Error('array');
+    } catch {
+      throw new Error(`${d}.json 不完整或格式错误，未修改当前数据。`);
+    }
+  }
+}
+
 function setDataDir(targetDir) {
   const dir = path.resolve(String(targetDir || ''));
   if (!dir || dir === path.resolve('')) throw new Error('无效的文件夹路径');
   fs.mkdirSync(dir, { recursive: true });
   const cur = dataDir();
-  if (path.resolve(cur) !== dir) {
-    const hasData = DOMAINS.some((d) => fs.existsSync(path.join(dir, `${d}.json`))) ||
+  if (path.relative(fs.realpathSync(cur), fs.realpathSync(dir)) !== '') {
+    validateCollections(dir, DOMAINS.filter(d => fs.existsSync(path.join(dir, d+'.json'))));
+    const hasData = fs.existsSync(path.join(dir, 'experiment-images')) || DOMAINS.some((d) => fs.existsSync(path.join(dir, `${d}.json`))) ||
       fs.existsSync(path.join(assets.rootFor(dir), 'asset-history.sqlite'));
     let mode = 'mount';
     if (!hasData) {
@@ -348,7 +472,13 @@ function setDataDir(targetDir) {
       assets.copyBetween(cur, dir);
       mode = 'migrate';
     }
-    fs.writeFileSync(pointerPath(), dir, 'utf-8');
+    const tmp = pointerPath() + '.' + newId() + '.tmp';
+    try {
+      fs.writeFileSync(tmp, dir, 'utf8');
+      fs.renameSync(tmp, pointerPath());
+    } finally {
+      try { fs.unlinkSync(tmp); } catch {}
+    }
     clearCache();
     syncPowerMonitorPointer(dir);
     return { dir, mode };
@@ -358,7 +488,7 @@ function setDataDir(targetDir) {
 
 /** 切回默认的 userData/data 目录（自定义文件夹内的数据仍保留） */
 function resetDataDir() {
-  try { fs.unlinkSync(pointerPath()); } catch (e) { /* 指针不存在时忽略 */ }
+  try { fs.unlinkSync(pointerPath()); } catch (e) { if (e.code !== 'ENOENT') throw e; }
   clearCache();
   const d = dataDir();
   syncPowerMonitorPointer(d);
@@ -369,8 +499,9 @@ function resetDataDir() {
 function copyToFolder(targetDir) {
   const dir = path.resolve(String(targetDir || ''));
   const src = dataDir();
-  if (path.resolve(src) === dir) throw new Error('目标文件夹就是当前数据目录，无需复制');
+  if (!targetDir) throw new Error('请选择副本文件夹');
   fs.mkdirSync(dir, { recursive: true });
+  if (!path.relative(fs.realpathSync(src), fs.realpathSync(dir))) throw new Error('目标文件夹就是当前数据目录，无需复制');
   let files = 0;
   DOMAINS.forEach((d) => {
     const fp = path.join(src, `${d}.json`);
@@ -383,6 +514,7 @@ function copyToFolder(targetDir) {
     version: app.getVersion(),
     exportedAt: new Date().toISOString(),
     domains: DOMAINS,
+    sizes: backupInventory(dir),
     attachments
   }, null, 2), 'utf-8');
   return { dir, files, attachments };
@@ -396,28 +528,75 @@ function restoreFromFolder(sourceDir) {
   const dir = path.resolve(String(sourceDir || ''));
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new Error('所选文件夹不存在');
   const dest = dataDir();
-  if (path.resolve(dest) === dir) throw new Error('不能从当前数据目录还原到自身');
+  if (!path.relative(fs.realpathSync(dest), fs.realpathSync(dir))) throw new Error('不能从当前数据目录还原到自身');
   const found = DOMAINS.filter((d) => fs.existsSync(path.join(dir, `${d}.json`)));
   if (!found.length) throw new Error('该文件夹里没有找到可还原的数据文件');
   // 写入前先全部校验，避免还原到一半才发现文件损坏
-  found.forEach((d) => {
-    const raw = fs.readFileSync(path.join(dir, `${d}.json`), 'utf-8').trim();
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) throw new Error(`${d}.json 内容不是数组，已取消还原`);
+  validateCollections(dir, found);
+  checkBackupInventory(dir);
+  const sourceRoot = fs.realpathSync(dir), destRoot = fs.realpathSync(dest);
+  const folders = [ATTACH_DIR, 'experiment-images', 'project-versions', 'power-monitor', 'asset-center'];
+  for (const folder of folders) {
+    if (sameOrInside(path.join(sourceRoot, folder), destRoot) || sameOrInside(path.join(destRoot, folder), sourceRoot)) {
+      throw new Error('不能从当前正在使用的资料子目录还原。请先将副本放在独立目录。');
     }
-  });
-  const backupDir = backupAll();
-  assets.copyBetween(dir, dest);
-  DOMAINS.forEach((d) => {
-    const src = path.join(dir, `${d}.json`);
-    const dst = path.join(dest, `${d}.json`);
-    if (fs.existsSync(src)) fs.copyFileSync(src, dst);
-    else if (fs.existsSync(dst)) fs.unlinkSync(dst);
-  });
-  const attachments = copyAttachments(dir, dest, { replace: true });
-  clearCache();
-  return { dir, restored: found.length, backupDir, attachments };
+    for (const root of [sourceRoot, destRoot]) {
+      const fp = path.join(root, folder);
+      if (fs.existsSync(fp) && (fs.lstatSync(fp).isSymbolicLink() || !fs.statSync(fp).isDirectory())) {
+        throw new Error(`${folder} 不是独立的资料目录，请检查文件夹后重试。`);
+      }
+    }
+  }
+  const backupDir = backupAll(dir);
+  const scratch = fs.mkdtempSync(path.join(destRoot, '.workbench-restore-'));
+  const incoming = path.join(scratch, 'incoming'), old = path.join(scratch, 'previous');
+  const undo = [];
+  let preserve = false;
+  try {
+    fs.mkdirSync(incoming);
+    fs.mkdirSync(old);
+    for (const d of found) {
+      const fp = d + '.json';
+      fs.copyFileSync(path.join(sourceRoot, fp), path.join(incoming, fp));
+    }
+    validateCollections(incoming, found);
+    const attachments = copyAttachments(sourceRoot, incoming, { replace: false });
+    // No destination file changes until all incoming files have been copied successfully.
+    const previous = backupInventory(destRoot), next = backupInventory(incoming);
+    for (const name of new Set([...Object.keys(previous), ...Object.keys(next)])) {
+      const target = path.join(destRoot, name);
+      const staged = path.join(incoming, name), original = path.join(old, name);
+      const had = Object.hasOwn(previous, name), has = Object.hasOwn(next, name);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      if (had) {
+        fs.mkdirSync(path.dirname(original), { recursive: true });
+        fs.renameSync(target, original);
+      }
+      const entry = { target, staged, original, had, installed: false };
+      undo.push(entry);
+      if (has) {
+        fs.renameSync(staged, target);
+        entry.installed = true;
+      }
+    }
+    // The asset handler stages its own SQLite backup and directory swap. Run it last.
+    assets.copyBetween(dir, dest);
+    return { dir, restored: found.length, backupDir, attachments };
+  } catch (error) {
+    for (const entry of undo.reverse()) {
+      try {
+        if (entry.had) fs.renameSync(entry.original, entry.target);
+        else if (entry.installed) fs.renameSync(entry.target, entry.staged);
+      } catch { preserve = true; }
+    }
+    const status = preserve ? `个别文件无法回退。保留的现场目录为 ${scratch}。` : '本地文档与附件已回退。';
+    throw new Error(`还原未完成。${status}原数据备份在 ${backupDir}。${error.message}`);
+  } finally {
+    clearCache();
+    if (!preserve && path.dirname(scratch) === destRoot && path.basename(scratch).startsWith('.workbench-restore-')) {
+      try { fs.rmSync(scratch, { recursive: true, force: true }); } catch { /* 文件被占用时保留临时目录 */ }
+    }
+  }
 }
 
 /* ---------------- 统计（看板用） ---------------- */
@@ -461,7 +640,8 @@ function taskStats() {
 module.exports = {
   DOMAINS,
   onWrite,
-  list, get, create, update, remove, batchCreate, upsertBy,
+  notifySync(domain) { ensureDomain(domain); emitWrite(domain,'sync',null); },
+  list, get, create, update, remove, bin, batchCreate, importZotero, upsertBy,
   getSettings, saveSettings,
   getDataDirPath, backupAll,
   setDataDir, resetDataDir, copyToFolder, restoreFromFolder,

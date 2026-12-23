@@ -18,15 +18,32 @@ const BootSequence = {
 
     root.hidden = false;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const loadDelay = reduced ? 40 : 180;
-    const loadDuration = reduced ? 520 : 2700;
+    if (reduced) { root.remove(); return; }
+    const loadDelay = 60;
+    const loadDuration = 960;
     document.body.classList.add('booting');
+    const skip = e => {
+      if (e.type === 'keydown' && e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      root.getAnimations({subtree:true}).forEach(anim=>anim.cancel());
+      finish();
+    };
     const finish = () => {
+      document.removeEventListener('keydown',skip,true);
+      root.removeEventListener('click',skip);
       root.remove();
       document.body.classList.remove('booting');
     };
     // 动画或后台帧异常时解除遮罩，避免挡住工作台。
-    const watchdog = setTimeout(finish, 5000);
+    const watchdog = setTimeout(finish, 2600);
+    document.addEventListener('keydown',skip,true);
+    root.addEventListener('click',skip);
+    root.style.pointerEvents='auto';
+    root.title='点击或按 Esc 跳过';
+    const button=document.createElement('button');
+    button.className='wb-skip';button.type='button';button.textContent='跳过  Esc';
+    root.append(button);
 
     try {
       projectLogo.animate([
@@ -51,16 +68,16 @@ const BootSequence = {
         { transform: 'scaleY(1)' }
       ], { duration: loadDuration, delay: loadDelay, easing: 'cubic-bezier(.26,.02,.18,1)', fill: 'both' });
 
-      await this.driveCounter({ loader, value, number, status, delay: loadDelay, duration: loadDuration });
-      await fillAnimation.finished;
+      await Promise.all([this.driveCounter({ loader, value, number, status, delay:loadDelay, duration:loadDuration }),fillAnimation.finished]);
+      if (!root.isConnected) return;
       number.textContent = '100';
       status.innerHTML = '<span>READY</span><b>工作台加载完成</b>';
 
-      await this.pause(reduced ? 35 : 150);
+      await this.pause(40);
       const wipeIn = wipe.animate([
         { transform: 'scaleX(0)' },
         { transform: 'scaleX(1)' }
-      ], { duration: reduced ? 250 : 720, easing: 'cubic-bezier(.72,0,.18,1)', fill: 'both' });
+      ], { duration: 260, easing: 'cubic-bezier(.72,0,.18,1)', fill: 'both' });
       await wipeIn.finished;
 
       root.classList.add('reveal-ready');
@@ -68,10 +85,10 @@ const BootSequence = {
       const wipeOut = wipe.animate([
         { transform: 'scaleX(1)', opacity: 1 },
         { transform: 'scaleX(1)', opacity: 0 }
-      ], { duration: reduced ? 200 : 760, delay: reduced ? 20 : 110, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
+      ], { duration: 220, delay: 20, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
       await wipeOut.finished;
     } catch (error) {
-      console.warn('开屏动画已安全跳过：', error.message);
+      if (root.isConnected) console.warn('开屏动画已安全跳过：', error.message);
     } finally {
       clearTimeout(watchdog);
       finish();
@@ -83,6 +100,7 @@ const BootSequence = {
       const started = performance.now() + delay;
       let last = -1;
       const tick = (now) => {
+        if (!loader.isConnected) return resolve();
         const raw = Math.max(0, Math.min(1, (now - started) / duration));
         const eased = 1 - Math.pow(1 - raw, 3.25);
         const percent = Math.min(100, Math.round(eased * 100));

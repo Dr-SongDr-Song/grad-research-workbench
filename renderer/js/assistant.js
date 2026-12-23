@@ -139,21 +139,25 @@ const Assistant = {
   },
 
   async clearSession() {
-    const msgs = await window.api.store.list('assistantMessages');
-    for (const m of msgs.filter((x) => x.sessionId === this.state.sessionId)) await window.api.store.remove('assistantMessages', m.id);
+    if(this._isSending)return App.toast('请等待对话发送完毕。');
+    if(!this.state.messages.length||!confirm('将当前会话的全部消息移入回收站？'))return;
+    await window.api.bin.move({kind:'messages',domain:'assistantMessages',sessionId:this.state.sessionId});
     this.state.messages = [];
     chatBody().innerHTML = '';
     this.renderWelcome();
-    App.toast('已清空当前对话', 'ok');
+    App.toast('对话消息已移入回收站', 'ok');
   },
 
   async deleteSession(id) {
-    const msgs = await window.api.store.list('assistantMessages');
-    for (const m of msgs.filter((x) => x.sessionId === id)) await window.api.store.remove('assistantMessages', m.id);
+    if(this._isSending)return App.toast('请等待对话发送完毕。');
     await window.api.store.remove('assistantSessions', id);
     this.state.sessions = this.state.sessions.filter((s) => s.id !== id);
-    if (this.state.sessionId === id) await this.newSession();
-    else { await this.renderSessionList(); }
+    if (this.state.sessionId === id) {
+      if(this.state.sessions.length)await this.loadSession(this.state.sessions[0].id);
+      else await this.newSession();
+    }
+    await this.renderSessionList();
+    App.toast('会话及消息已移入回收站','ok');
   },
 
   async exportSession() {
@@ -190,7 +194,7 @@ const Assistant = {
     list.querySelector('#asClear').addEventListener('click', () => { Modal.close('assistantSessionsModal'); Assistant.clearSession(); });
     list.querySelectorAll('.assistant-session-row').forEach((row) => {
       row.querySelector('[data-act="open"]').addEventListener('click', () => { Modal.close('assistantSessionsModal'); Assistant.loadSession(row.dataset.sid); });
-      row.querySelector('[data-act="del"]').addEventListener('click', () => { if (confirm('删除该会话及其全部消息？此操作不可撤销。')) Assistant.deleteSession(row.dataset.sid); });
+      row.querySelector('[data-act="del"]').addEventListener('click', () => { if (confirm('将该会话及其全部消息移入回收站？')) Assistant.deleteSession(row.dataset.sid); });
     });
     Modal.open('assistantSessionsModal');
   },

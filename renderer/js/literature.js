@@ -15,11 +15,17 @@ const Literature = {
   graphFocusId: null,   // 图谱中心文献（默认=当前选中文献）
   graphFullMode: false, // 显式全图模式（不受中心回退影响）
   selectedIds: new Set(),   // 批量勾选的文献 id
+  collectionIds: new Set(),
 
   async render() {
-    this.current = await window.api.store.list('literature');
-    this.collections = await window.api.store.list('litCollections');
-    this.relations = await window.api.store.list('litRelations');
+    [this.current, this.collections, this.relations] = await Promise.all([
+      window.api.store.list('literature'), window.api.store.list('litCollections'), window.api.store.list('litRelations')
+    ]);
+    // Render orphaned children at the root while a parent is in the bin.
+    // Keep the stored parent, relation and membership IDs intact for restoration.
+    this.collectionIds=new Set(this.collections.map(row=>row.id));
+    this.collections=this.collections.map(c=>this.collectionIds.has(c.parentId)?c:{...c,parentId:null});
+    if (this.activeCollection!=='__uncat__' && !this.collectionIds.has(this.activeCollection)) this.activeCollection=null;
     // 清理已删除文献的勾选
     const ids = new Set(this.current.map((l) => l.id));
     for (const id of this.selectedIds) if (!ids.has(id)) this.selectedIds.delete(id);
@@ -28,8 +34,9 @@ const Literature = {
       this.renderGraphSide();
       return;
     }
-    if (!this.current.some((item) => item.id === this.activeId)) {
-      this.activeId = this.current.length ? this.current[0].id : null;
+    if (!ids.has(this.activeId)) {
+      this.activeId = this.currentVisible()[0]?.id || null;
+      this.editing=false;
     }
     this.renderCollections();
     this.renderList();
@@ -42,13 +49,17 @@ const Literature = {
     return this.current.filter((l) => (l.collectionIds || []).includes(colId)).length;
   },
 
+  uncategorized(row) {
+    return !(row.collectionIds || []).some(id=>this.collectionIds.has(id));
+  },
+
   renderCollections() {
     const box = document.getElementById('litColTree');
     if (!box) return;
     const total = this.current.length;
-    const uncat = this.current.filter((l) => !(l.collectionIds || []).length).length;
+    const uncat = this.current.filter(l=>this.uncategorized(l)).length;
     const node = (id, label, count, depth, extra = '', badge = '') => `
-      <div class="col-node ${this.activeCollection === id ? 'active' : ''}" data-cid="${id}" style="padding-left:${10 + depth * 13}px">
+      <div class="col-node ${this.activeCollection === id ? 'active' : ''}" data-cid="${App.esc(id)}" style="padding-left:${10 + depth * 13}px">
         <span class="col-caret"></span><span>${label}</span>${badge}<span class="col-count">${count}</span>${extra}
       </div>`;
     const treeHtml = (parentId, source, depth) => {
@@ -57,12 +68,12 @@ const Literature = {
         .sort((a, b) => (a.order || 0) - (b.order || 0));
       return children.map((c) => {
         const hasChildren = this.collections.some((x) => x.parentId === c.id);
-        const caret = hasChildren ? `<span class="col-caret" data-caret="${c.id}">${this.collapsed[c.id] ? '▸' : '▾'}</span>` : `<span class="col-caret"></span>`;
+        const caret = hasChildren ? `<span class="col-caret" data-caret="${App.esc(c.id)}">${this.collapsed[c.id] ? '▸' : '▾'}</span>` : `<span class="col-caret"></span>`;
         const badge = c.readOnly ? '<span class="col-badge-readonly">ZOTERO</span>' : '';
-        const ops = c.readOnly ? '' : `<span class="col-edit" data-edit="${c.id}">✎</span><span class="col-del" data-del="${c.id}">✕</span>`;
+        const ops = c.readOnly || c.zoteroKey ? '' : `<span class="col-edit" data-edit="${App.esc(c.id)}">✎</span><button type="button" class="col-del" data-del="${App.esc(c.id)}" title="将分类移入回收站" aria-label="将分类 ${App.esc(c.name)} 移入回收站">✕</button>`;
         const childrenHtml = (!this.collapsed[c.id] && hasChildren) ? treeHtml(c.id, source, depth + 1) : '';
         return `
-          <div class="col-node ${this.activeCollection === c.id ? 'active' : ''}" data-cid="${c.id}" style="padding-left:${10 + depth * 13}px">
+          <div class="col-node ${this.activeCollection === c.id ? 'active' : ''}" data-cid="${App.esc(c.id)}" style="padding-left:${10 + depth * 13}px">
             ${caret}<span>${App.esc(c.name)}</span>${badge}<span class="col-count">${this.colCount(c.id)}</span>${ops}
           </div>${childrenHtml}`;
       }).join('');
@@ -82,7 +93,7 @@ const Literature = {
   filteredItems() {
     let items = this.current;
     if (this.activeCollection === '__uncat__') {
-      items = items.filter((l) => !(l.collectionIds || []).length);
+      items = items.filter(l=>this.uncategorized(l));
     } else if (this.activeCollection) {
       items = items.filter((l) => (l.collectionIds || []).includes(this.activeCollection));
     }
@@ -103,11 +114,11 @@ const Literature = {
       return;
     }
     box.innerHTML = items.map((l) => `
-      <div class="lit-item ${l.id === this.activeId ? 'active' : ''}" data-id="${l.id}">
-        <label class="check lit-check" title="勾选用于批量操作"><input type="checkbox" data-sel="${l.id}" ${this.selectedIds.has(l.id) ? 'checked' : ''}></label>
+      <div class="lit-item ${l.id === this.activeId ? 'active' : ''}" data-id="${App.esc(l.id)}">
+        <label class="check lit-check" title="勾选用于批量操作"><input type="checkbox" data-sel="${App.esc(l.id)}" ${this.selectedIds.has(l.id) ? 'checked' : ''}></label>
         <div class="lit-item-body">
           <div class="l-title">${App.esc(l.title)}</div>
-          <div class="l-meta">${App.esc(l.authors || '未知作者')}${l.venue ? ` · ${App.esc(l.venue)}` : ''}${l.year ? ` · ${l.year}` : ''}</div>
+          <div class="l-meta">${App.esc(l.authors || '未知作者')}${l.venue ? ` · ${App.esc(l.venue)}` : ''}${l.year ? ` · ${App.esc(l.year)}` : ''}</div>
           ${this.tagList(l.tags).length ? `<div class="lit-tags">${this.tagList(l.tags).map((t) => `<span class="tag">${App.esc(t)}</span>`).join('')}</div>` : ''}
         </div>
       </div>`).join('');
@@ -129,7 +140,7 @@ const Literature = {
     if (count) count.textContent = `已选 ${this.selectedIds.size}`;
     const del = document.getElementById('litBatchDelete');
     const assign = document.getElementById('litBatchAssign');
-    const disabled = this.selectedIds.size === 0;
+    const disabled = this.removing || this.selectedIds.size === 0;
     if (del) del.disabled = disabled;
     if (assign) assign.disabled = disabled;
     const all = document.getElementById('litSelectAll');
@@ -153,20 +164,38 @@ const Literature = {
   },
 
   async batchDelete() {
-    if (!this.selectedIds.size) return;
-    if (!confirm(`确定删除选中的 ${this.selectedIds.size} 篇文献？（会同时清理相关文献关系）`)) return;
-    const delIds = [...this.selectedIds];
-    for (const id of delIds) await window.api.store.remove('literature', id);
-    // 清理指向已删文献的关系
-    for (const r of this.relations) {
-      if (delIds.includes(r.sourceId) || delIds.includes(r.targetId)) {
-        await window.api.store.remove('litRelations', r.id);
-      }
+    return this.recycle(this.current.filter(l=>this.selectedIds.has(l.id)));
+  },
+
+  async recycle(rows) {
+    if (this.removing || !rows.length) return;
+    if (this.editing) {
+      App.toast('请先保存或取消笔记编辑。','error');
+      return;
     }
-    if (delIds.includes(this.activeId)) this.activeId = null;
-    this.selectedIds.clear();
-    await this.render();
-    App.toast(`已批量删除 ${delIds.length} 篇文献`, 'ok');
+    const label=rows.length===1?`文献「${rows[0].title}」`:`选中的 ${rows.length} 篇文献`;
+    const visible=new Set(this.currentVisible().map(row=>row.id));
+    const hidden=rows.filter(row=>!visible.has(row.id)).length;
+    const warning=hidden?`其中 ${hidden} 篇不在当前筛选列表中。\n`:'';
+    if (!confirm(`将${label}移入回收站？\n${warning}保留 PDF、笔记、分类和图谱关系。${rows.some(l=>l.source==='zotero')?'Zotero 原库不会变动。':''}`)) return;
+    this.removing=true;
+    this.updateBulkBar();
+    let count=0;
+    try {
+      for (const row of rows) {
+        const removed=await window.api.store.remove('literature',row.id,{updatedAt:row.updatedAt || null});
+        if (!removed) throw new Error('文献已变更，请核对最新内容。');
+        count++;
+        this.selectedIds.delete(row.id);
+        if (this.activeId===row.id) this.activeId=null;
+      }
+      App.toast(`已将 ${count} 篇文献移入回收站。`,'ok');
+    } catch (error) {
+      App.toast((count?`已移入 ${count} / ${rows.length} 篇文献。`:'未移入回收站。')+error.message,'error');
+    } finally {
+      this.removing=false;
+      await this.render();
+    }
   },
 
   async openAssignBulk() {
@@ -178,7 +207,7 @@ const Literature = {
         .filter((c) => c.parentId === parentId && c.source === 'user')
         .sort((a, b) => (a.order || 0) - (b.order || 0));
       return children.map((c) => `<div class="col-node" style="padding-left:${8 + depth * 16}px"><label style="display:flex;align-items:center;gap:6px;width:100%">
-        <input type="checkbox" value="${c.id}">${App.esc(c.name)}</label></div>${treeHtml(c.id, depth + 1)}`).join('');
+        <input type="checkbox" value="${App.esc(c.id)}">${App.esc(c.name)}</label></div>${treeHtml(c.id, depth + 1)}`).join('');
     };
     box.innerHTML = this.collections.some((c) => c.source === 'user')
       ? treeHtml(null, 0)
@@ -216,26 +245,20 @@ const Literature = {
 
   async deleteCollection(id) {
     const col = this.collections.find((c) => c.id === id);
-    if (!col) return;
-    if (!confirm(`确定删除分类「${col.name}」？子分类将上移，文献将不再归属该分类。`)) return;
-    const children = this.collections.filter((c) => c.parentId === id);
-    const grandParent = col.parentId;
-    // 子分类上移
-    for (const child of children) {
-      await window.api.store.update('litCollections', child.id, { parentId: grandParent });
+    if (!col || col.readOnly || col.zoteroKey || this.removing) return;
+    if (this.editing) return App.toast('请先保存或取消笔记编辑。','error');
+    if (!confirm(`将分类「${col.name}」移入回收站？\n文献会保留，子分类暂列在顶层。恢复后会重新显示原分类关系。`)) return;
+    this.removing=true;
+    try {
+      const moved=await window.api.store.remove('litCollections',id,{updatedAt:col.updatedAt || null});
+      if (!moved) throw new Error('分类已变更，请刷新后核对。');
+      if (this.activeCollection===id) this.activeCollection=null;
+      App.toast('分类已移入回收站。','ok');
+    } catch (error) { App.toast(error.message,'error'); }
+    finally {
+      this.removing=false;
+      await this.render();
     }
-    // 文献移除该分类关联
-    const inCols = this.current.filter((l) => (l.collectionIds || []).includes(id));
-    for (const l of inCols) {
-      await window.api.store.update('literature', l.id, { collectionIds: (l.collectionIds || []).filter((x) => x !== id) });
-    }
-    // 删除相关关系
-    const rels = this.relations.filter((r) => r.sourceId === id || r.targetId === id);
-    for (const r of rels) await window.api.store.remove('litRelations', r.id);
-    await window.api.store.remove('litCollections', id);
-    if (this.activeCollection === id) this.activeCollection = null;
-    await this.render();
-    App.toast('分类已删除', 'ok');
   },
 
   /* 打开分类 Modal（新建 col=null / 重命名 col=对象） */
@@ -247,7 +270,7 @@ const Literature = {
     nameInput.value = col ? col.name : '';
     parentSelect.innerHTML = '<option value="">（顶层）</option>' + this.collections
       .filter((c) => c.source === 'user' && (!col || c.id !== col.id))
-      .map((c) => `<option value="${c.id}" ${col && col.parentId === c.id ? 'selected' : ''}>${App.esc(c.name)}</option>`).join('');
+      .map((c) => `<option value="${App.esc(c.id)}" ${col && col.parentId === c.id ? 'selected' : ''}>${App.esc(c.name)}</option>`).join('');
     title.textContent = col ? '重命名分类' : '新建分类';
     modal.dataset.editId = col ? col.id : '';
     Modal.open('litColModal');
@@ -259,6 +282,8 @@ const Literature = {
     if (l.source === 'zotero') { App.toast('Zotero 同步文献的分类由同步管理', 'info'); return; }
     Modal.open('litAssignModal');
     const box = document.getElementById('litAssignTree');
+    box.dataset.batch='';
+    document.getElementById('litAssignModal').querySelector('h3').textContent='设置分类';
     const checked = new Set(l.collectionIds || []);
     const treeHtml = (parentId, depth) => {
       const children = this.collections
@@ -267,7 +292,7 @@ const Literature = {
       return children.map((c) => {
         const childHtml = treeHtml(c.id, depth + 1);
         return `<div class="col-node" style="padding-left:${8 + depth * 16}px"><label style="display:flex;align-items:center;gap:6px;width:100%">
-          <input type="checkbox" value="${c.id}" ${checked.has(c.id) ? 'checked' : ''}>${App.esc(c.name)}</label></div>${childHtml}`;
+          <input type="checkbox" value="${App.esc(c.id)}" ${checked.has(c.id) ? 'checked' : ''}>${App.esc(c.name)}</label></div>${childHtml}`;
       }).join('');
     };
     box.innerHTML = this.collections.some((c) => c.source === 'user')
@@ -280,12 +305,16 @@ const Literature = {
     const box = document.getElementById('litAssignTree');
     const litId = box.dataset.litId;
     const ids = [...box.querySelectorAll('input[type="checkbox"]:checked')].map((i) => i.value);
+    const editable=new Set(this.collections.filter(c=>c.source==='user' && !c.readOnly).map(c=>c.id));
+    const assign=async row=>{
+      if (!row || row.source==='zotero') return;
+      const hidden=(row.collectionIds || []).filter(id=>!editable.has(id));
+      await window.api.store.update('literature',row.id,{collectionIds:[...new Set([...hidden,...ids])]});
+    };
     if (box.dataset.batch === '1') {
       // 批量模式：为所有勾选文献设置分类（覆盖）
-      const targets = [...this.selectedIds];
-      for (const id of targets) {
-        await window.api.store.update('literature', id, { collectionIds: ids });
-      }
+      const targets=this.current.filter(l=>this.selectedIds.has(l.id) && l.source!=='zotero');
+      for (const row of targets) await assign(row);
       this.selectedIds.clear();
       Modal.close('litAssignModal');
       box.dataset.batch = '';
@@ -294,7 +323,7 @@ const Literature = {
       return;
     }
     if (!litId) return;
-    await window.api.store.update('literature', litId, { collectionIds: ids });
+    await assign(this.current.find(l=>l.id===litId));
     Modal.close('litAssignModal');
     await this.render();
     App.toast('分类已更新', 'ok');
@@ -379,7 +408,7 @@ ${doc}`;
   graphScopeItems() {
     const scope = document.getElementById('litGraphScope').value || 'all';
     if (scope === 'category') {
-      if (this.activeCollection === '__uncat__') return this.current.filter((l) => !(l.collectionIds || []).length);
+      if (this.activeCollection === '__uncat__') return this.current.filter(l=>this.uncategorized(l));
       if (this.activeCollection) return this.current.filter((l) => (l.collectionIds || []).includes(this.activeCollection));
       return this.current;
     }
@@ -585,7 +614,7 @@ ${doc}`;
     if (this.editing) {
       box.innerHTML = `
         <h2>${App.esc(l.title)}</h2>
-        <div class="muted" style="margin-bottom:10px">${App.esc(l.authors || '')}${l.venue ? ` · ${App.esc(l.venue)}` : ''}${l.year ? ` · ${l.year}` : ''}</div>
+        <div class="muted" style="margin-bottom:10px">${App.esc(l.authors || '')}${l.venue ? ` · ${App.esc(l.venue)}` : ''}${l.year ? ` · ${App.esc(l.year)}` : ''}</div>
         <textarea class="summary-edit" id="summaryEdit"></textarea>
         <div class="row" style="margin-top:10px">
           <button class="btn btn-primary" id="summarySave">保存笔记</button>
@@ -609,7 +638,7 @@ ${doc}`;
       <div class="lit-detail">
         <h2>${App.esc(l.title)}</h2>
         <div class="ld-meta">
-          ${App.esc(l.authors || '未知作者')}${l.venue ? ` · ${App.esc(l.venue)}` : ''}${l.year ? ` · ${l.year}` : ''}
+          ${App.esc(l.authors || '未知作者')}${l.venue ? ` · ${App.esc(l.venue)}` : ''}${l.year ? ` · ${App.esc(l.year)}` : ''}
           ${l.doi ? ` · <a href="${App.esc(l.doi)}" style="color:var(--primary)">DOI 链接</a>` : ''}
         </div>
         ${l.pdfPath ? `<div class="pdf-attachment"><b>PDF ATTACHED</b><span>${App.esc(l.pdfName || '文献附件')}</span><small>${this.formatBytes(l.pdfSize)}</small></div>` : ''}
@@ -623,7 +652,7 @@ ${doc}`;
           <button class="btn" id="litAI">AI 生成摘要</button>
           <button class="btn" id="litEdit">编辑笔记</button>
           ${l.source === 'zotero' ? '' : '<button class="btn" id="litAssign">分类</button>'}
-          <button class="btn btn-danger" id="litDel">删除</button>
+          <button class="btn btn-danger" id="litDel">移入回收站</button>
         </div>
         <div class="lit-agent-progress hidden" id="litAgentProgress">
           <div><span id="litProgressLabel">正在准备文献信息</span><b id="litProgressValue">0%</b></div>
@@ -636,14 +665,7 @@ ${doc}`;
     document.getElementById('litEdit').addEventListener('click', () => { this.editing = true; this.renderDetail(); });
     const assignBtn = document.getElementById('litAssign');
     if (assignBtn) assignBtn.addEventListener('click', () => this.openAssign(l));
-    document.getElementById('litDel').addEventListener('click', async () => {
-      if (confirm('确定删除该文献记录？')) {
-        await window.api.store.remove('literature', l.id);
-        this.activeId = null;
-        this.render();
-        App.toast('已删除', 'ok');
-      }
-    });
+    document.getElementById('litDel').addEventListener('click', () => this.recycle([l]));
   },
 
   async aiSummary(l) {
@@ -798,8 +820,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const node = e.target.closest('.col-node');
-    if (!node || !node.dataset.cid) return;
-    Literature.activeCollection = node.dataset.cid;
+    if (!node || !node.hasAttribute('data-cid')) return;
+    Literature.activeCollection = node.dataset.cid || null;
+    const visible=Literature.currentVisible();
+    if (!Literature.editing && !visible.some(row=>row.id===Literature.activeId)) {
+      Literature.activeId=visible[0]?.id || null;
+      Literature.renderDetail();
+    }
     Literature.renderCollections();
     Literature.renderList();
   });
@@ -874,6 +901,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* 批量管理 */
   document.getElementById('litSelectAll').addEventListener('change', (e) => Literature.selectAll(e.target.checked));
+  document.getElementById('litGraphBtn').insertAdjacentHTML('beforebegin','<button type="button" class="btn btn-sm" id="litBin">回收站</button>');
+  document.getElementById('litBin').onclick=()=>window.RecycleBin.open('literature');
+  document.getElementById('litBatchDelete').textContent='移入回收站';
   document.getElementById('litBatchDelete').addEventListener('click', () => Literature.batchDelete());
   document.getElementById('litBatchAssign').addEventListener('click', () => Literature.openAssignBulk());
 

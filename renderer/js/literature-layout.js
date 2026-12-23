@@ -8,7 +8,7 @@ const LiteratureLayout = {
   _saveTimer: null,
 
   async load() {
-    const s = await window.api.store.getSettings();
+    const s = await (window.App?.initialSettings?.() || window.api.store.getSettings()).catch(() => ({}));
     const stored = (s && s.literatureLayout) || {};
     this.state = {
       widths: { ...this.defaults.widths, ...(stored.widths || {}) },
