@@ -103,7 +103,9 @@ const App = {
 
   /* ---------- 导航 ---------- */
   initNavProjection() {
-    for (const item of document.querySelectorAll('#nav .nav-item')) {
+    // Keep a stable tiebreaker for shortcuts absent from older saved orders.
+    this.navItems = [...document.querySelectorAll('#nav .nav-item')];
+    for (const item of this.navItems) {
       item.href = '#page-' + item.dataset.page;
       item.addEventListener('keydown', event => {
         if (event.key === ' ') { event.preventDefault(); item.click(); }
@@ -131,15 +133,17 @@ const App = {
   applyNavVisibility(visible) {
     const map = visible || (this.state.settings && this.state.settings.navVisible) || {};
     const nav = document.getElementById('nav');
-    const order = this.state.settings?.navOrder;
+    const {navGrouped,navGroupOrder,navOrder} = this.state.settings || {};
+    const order = navGrouped !== false && Array.isArray(navGroupOrder) && navGroupOrder.length
+      ? navGroupOrder : navOrder;
     if (Array.isArray(order) && order.length && nav) {
-      // 双列图标按设置中的全局顺序排列
+      // Grouped mode inherits the user's ordering until edited independently.
       const rank = new Map(order.map((page, index) => [page, index]));
       for (const [page,anchor] of [['lab','pm'],['revisions','submissions'],['compare','revisions'],
         ['cityCost','assetTrends'],['gallery','reader'],['realspace','gallery']]) {
         if (!rank.has(page)&&rank.has(anchor)) rank.set(page,rank.get(anchor)+.3);
       }
-      const sorted = [...nav.querySelectorAll('.nav-item')]
+      const sorted = Array.from(this.navItems || nav.querySelectorAll('.nav-item'))
         .sort((a, b) => (rank.get(a.dataset.page) ?? 999) - (rank.get(b.dataset.page) ?? 999));
       nav.replaceChildren(...sorted);
     } else if (nav) {
@@ -151,7 +155,7 @@ const App = {
       const show = this.navPageVisible(page, n.dataset.visibilityKey || page, map);
       n.classList.toggle('nav-hidden', !show);
     });
-    window.WorkbenchFlow?.groupNav(nav, Array.isArray(order) && order.length>0);
+    window.WorkbenchFlow?.groupNav(nav, Array.isArray(order) && order.length>0, navGrouped !== false);
   },
 
   // 核心页面同步可用。首次打开其他页面时才加载本机模块，重复点击共用一次读取。

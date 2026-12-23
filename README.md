@@ -2,11 +2,22 @@
 
 在一套本地工作台里记录实验、管理文献、跟进投稿和返修、比较论文版本，并为已有的 Origin 图统一排版。仓库包含 Electron 桌面端及配套 Android 手机端源码。
 
-**[下载 Windows x64 便携版 v3.10.0](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.10.0/Research-Workbench-Windows-x64-v3.10.0.zip)**　·　[发布记录与 SHA-256 校验文件](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.10.0)
+| 平台 | 下载 | 使用方式 |
+| --- | --- | --- |
+| Windows x64 | [科研工作台 v3.10.1 便携包](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.10.1/Research-Workbench-Windows-x64-v3.10.1.zip) | 完整解压后运行 |
+| Android 8.0 及以上 | [总资产与日程 · 新版 v4.1.21 APK](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.10.1/Research-Workbench-Mobile-4.1.21.apk) | 在安卓手机上下载并安装 |
+
+[查看发布说明与两个安装包的 SHA-256 校验文件](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.10.1)
+
+## 首次使用
 
 1. 完整解压到一个可写的新文件夹。
 2. 双击 `启动科研工作台.cmd` 或 `Workbench\ResearchWorkbench.exe`。首次运行会创建空白工作区。
 3. 需要完全退出时，请从系统托盘菜单退出。避免同时打开同一工作台的多个版本。
+
+**侧栏分组**　默认显示“日常安排”“科研与写作”“素材与工具”“个人与系统”。展开侧栏和双列图标模式都能看到标题。可在 **设置 → 侧栏 → 显示分组标题** 切换。组内排序与原来的自由排序分别保存。隐藏某一组的全部入口后，该组标题也会隐藏。
+
+**手机端**　APK 对应安卓配套应用“总资产与日程 · 新版”，支持资产、日程和桌面小组件。需要同步时，在 Windows 端的 **设置 → 手机同步** 中配置服务，再用手机配对。请勿公开配对码或同步密码。
 
 ## 从实验到返修
 
@@ -64,13 +75,15 @@ npm start
 
 ## 构建 Android 应用
 
-保留仓库现有的 `mobile/` 源码与构建脚本。配置 `ANDROID_SDK_ROOT`（或 `ANDROID_HOME`）和 `JAVA_HOME`，在 `mobile/` 中执行以下命令。
+发布页的 APK 是 **4.1.21**（`local.ioswidget.lite.plus`）。仓库中的 `mobile/` 源码是 **4.2.0 轻简版**（`local.ioswidget.lite`），二者包名不同，分别安装。需要发布页中的版本时，请直接下载上方 APK。
+
+如需自行构建轻简版，配置 `ANDROID_SDK_ROOT`（或 `ANDROID_HOME`）和 `JAVA_HOME`，在 `mobile/` 中执行以下命令。
 
 ```powershell
 .\build.ps1 -OutputFile .\Research-Workbench-Mobile.apk
 ```
 
-首次构建会在本机生成测试签名密钥，请妥善保存并避免提交。此版本只发布 Windows 成品包。
+首次构建会在本机生成测试签名密钥，请妥善保存并避免提交。
 
 ## 许可证
 

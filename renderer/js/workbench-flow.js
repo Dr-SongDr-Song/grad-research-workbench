@@ -49,18 +49,26 @@
     return true;
   };
 
-  function groupNav(nav,custom) {
+  function groupNav(nav,custom,grouped=true) {
     if (!nav) return;
     const items=[...nav.querySelectorAll('.nav-item')];
     if (!custom) items.sort((a,b)=>pages.indexOf(a.dataset.page)-pages.indexOf(b.dataset.page));
+    else if (grouped) {
+      // Stable sort preserves the saved order inside each section.
+      const rank=new Map(groups.flatMap(([,keys],i)=>keys.map(key=>[key,i])));
+      items.sort((a,b)=>(rank.get(a.dataset.page)??groups.length)-(rank.get(b.dataset.page)??groups.length));
+    }
+    nav.classList.toggle('flow-grouped',grouped);
     const next=[];
     let last='';
     for (const item of items) {
-      if (!item.hidden && !item.classList.contains('nav-hidden') && !custom) {
+      if (grouped && !item.hidden && !item.classList.contains('nav-hidden')) {
         const group=category(item.dataset.page);
         if (group!==last) {
           const title=document.createElement('div');
           title.className='flow-group';
+          title.setAttribute('role','heading');
+          title.setAttribute('aria-level','2');
           title.textContent=group;
           next.push(title);last=group;
         }
@@ -303,5 +311,5 @@
     };
     draw();
   }
-  window.WorkbenchFlow={commit,groupNav,projectRecords,followUps,contextKey};
+  window.WorkbenchFlow={commit,groupNav,category,projectRecords,followUps,contextKey};
 })();

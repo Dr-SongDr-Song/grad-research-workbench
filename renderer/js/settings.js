@@ -97,14 +97,21 @@ const Settings = {
     if (!box || !window.App || !App.navPages) return;
     const map = (s && s.navVisible) || {};
     const pages = App.navPages();
+    const grouped = s?.navGrouped !== false;
+    const option = document.getElementById('setNavGrouped');
+    if (option) option.checked = grouped;
+    const sections = pages.map(n => grouped ? window.WorkbenchFlow.category(n.page) : '');
     box.innerHTML = pages.map((n, index) => {
+      const first = sections[index] !== sections[index - 1];
+      const last = sections[index] !== sections[index + 1];
+      const title = grouped && first ? `<h3 class="nav-section-name">${App.esc(sections[index])}</h3>` : '';
       const fixed = App.fixedNavPages.has(n.page);
       const checked = App.navPageVisible(n.page, n.key, map);
-      return `<div class="ach-nav-toggle"><label>
+      return `${title}<div class="ach-nav-toggle"><label>
         <input type="checkbox" data-page="${App.esc(n.page)}" data-key="${App.esc(n.key)}" ${fixed ? 'disabled' : ''} ${checked ? 'checked' : ''}>
         <span>${App.esc(n.label)}${fixed ? ' · 固定' : ''}</span>
-      </label><button class="btn" type="button" data-move="${index}" data-step="-1" aria-label="上移 ${App.esc(n.label)}" ${index === 0 ? 'disabled' : ''}>↑</button>
-      <button class="btn" type="button" data-move="${index}" data-step="1" aria-label="下移 ${App.esc(n.label)}" ${index === pages.length - 1 ? 'disabled' : ''}>↓</button></div>`;
+      </label><button class="btn" type="button" data-move="${index}" data-step="-1" aria-label="上移 ${App.esc(n.label)}" ${first ? 'disabled' : ''}>↑</button>
+      <button class="btn" type="button" data-move="${index}" data-step="1" aria-label="下移 ${App.esc(n.label)}" ${last ? 'disabled' : ''}>↓</button></div>`;
     }).join('');
   },
 
@@ -514,6 +521,18 @@ document.addEventListener('DOMContentLoaded', () => {
     App.toast(`已切回默认目录：${r.dir}，即将刷新…`, 'ok', 5000);
     await window.DataCare.afterChange();
   });
+  document.getElementById('setNavGrouped')?.addEventListener('change', async (e) => {
+    const option = e.target;
+    option.disabled = true;
+    try {
+      App.state.settings = await window.api.store.saveSettings({ navGrouped: option.checked });
+      App.applyNavVisibility();
+      Settings.renderNavVisibility(App.state.settings);
+    } catch (error) {
+      option.checked = App.state.settings?.navGrouped !== false;
+      App.toast('分组设置保存失败。' + error.message, 'error');
+    } finally { option.disabled = false; }
+  });
   document.getElementById('setNavVisible').addEventListener('change', (e) => {
     const input = e.target.closest('input[data-page]');
     if (input) Settings.saveNavVisibility(input.dataset.page, input.dataset.key, input.checked);
@@ -524,9 +543,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const order = App.navPages().map(item => item.page);
     const from = Number(button.dataset.move);
     const to = from + Number(button.dataset.step);
+    const grouped = App.state.settings?.navGrouped !== false;
+    if (!order[from] || !order[to] || (grouped && window.WorkbenchFlow.category(order[from]) !== window.WorkbenchFlow.category(order[to]))) return;
     [order[from], order[to]] = [order[to], order[from]];
     try {
-      App.state.settings = await window.api.store.saveSettings({ navOrder: order });
+      App.state.settings = await window.api.store.saveSettings(grouped ? { navGroupOrder: order } : { navOrder: order });
       App.applyNavVisibility();
       Settings.renderNavVisibility(App.state.settings);
     } catch (error) { App.toast('排序保存失败。' + error.message, 'error'); }

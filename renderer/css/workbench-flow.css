@@ -38,7 +38,11 @@
 #wb-root #flowMenu[hidden],#wb-root #todayFollow[hidden],#wb-root #pmShortcuts[hidden],#wb-root #msTarget[hidden] {display:none!important}
 #wb-root #toastRoot .toast {pointer-events:none}
 #wb-root #toastRoot .toast :is(a,button) {pointer-events:auto}
-#wb-root .app #sidebar .flow-group {display:none}
+#wb-root .app #sidebar.sidebar.collapsed:not(.rail-wide) #nav.flow-grouped {grid-auto-rows:auto!important;row-gap:4px!important}
+#wb-root .app #sidebar.sidebar.collapsed:not(.rail-wide) #nav .flow-group {grid-column:1/-1;display:block;line-height:16px;padding:6px 0 1px;text-align:center!important;font-size:11px;letter-spacing:.06em;color:#566e8a;font-weight:600;white-space:nowrap}
+#wb-root .app #sidebar.sidebar.collapsed:not(.rail-wide) #nav .flow-group:first-of-type {padding-top:0}
+#wb-root #page-settings .nav-group-option {margin-top:10px;display:flex;align-items:center;gap:8px;font-size:14px}
+#wb-root #page-settings #setNavVisible .nav-section-name {grid-column:1/-1;color:#506989;font-size:13px;font-weight:650;line-height:20px;margin:8px 0 0}
 #wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav .flow-group {display:block;font-size:11px;font-weight:600;letter-spacing:.06em;color:#617895;padding:7px 10px 1px;line-height:16px;flex:none;text-align:left!important;align-self:stretch}
 #wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav .flow-group:first-child {padding-top:0}
 #wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav {gap:1px!important;scrollbar-gutter:stable}
