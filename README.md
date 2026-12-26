@@ -8,8 +8,10 @@
   <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Mobile-4.1.21.apk"><img alt="Android 配套应用 4.1.21" src="https://img.shields.io/badge/Android-APK_4.1.21-315DA2?style=for-the-badge"></a>
 </p>
 <p align="center">
-  <a href="#start">快速开始</a> · <a href="#origin">试一张图</a> · <a href="#revision">看看返修</a> · <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.12.0">更新记录与校验值</a> · <a href="docs/English.md">English</a>
+  <a href="docs/Features.md"><strong>完整功能手册</strong></a> · <a href="#features">功能一览</a> · <a href="#start">快速开始</a> · <a href="#origin">试一张图</a> · <a href="#revision">看看返修</a> · <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.12.0">更新记录与校验值</a> · <a href="docs/English.md">English</a>
 </p>
+
+从第一次实验到最后一轮返修，用一个科研条目把文件、实验、待办和稿件串起来。你可以只用本地记录和绘图，也可以按需接入 Origin、Zotero 和模型服务。
 
 同一个样品，在图 2 是蓝色，到图 5 又变成了红色？在配色库里打开「同名样品同色」，工作台会读取 Origin 当前图层的系列名，推荐三套配色。选中一套，先在图窗副本上看效果。
 
@@ -18,21 +20,51 @@
 <sub>截图均使用虚构数据。上图的样品由演示接口提供，右侧曲线是配色预览。</sub>
 
 <a id="start"></a>
-## 下载后，先做一件事
+## 下载与启动
 
 **[Windows x64 便携版](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Portable-Windows-x64-v3.12.0.zip)**　把 ZIP 完整解压到可写的新文件夹，双击 `启动科研工作台.cmd`。首次启动会创建空白工作区。更新前请从托盘退出旧版并备份，详见[数据迁移](#backup)。
 
-| 我想…… | 从这里开始 |
-| --- | --- |
-| 看实验条件改过几次 | 在 **条目与实验** 建一个课题，在实验记录本关联每次实验、图片和结论 |
-| 给同一篇论文的几张图统一配色 | 在 **顶刊图库 → 配色库** 试用精选色板，有 Origin 时直接应用到副本 |
-| 收好好看的图、网站和写作素材 | 打开 **顶刊图库 → 宝藏库**，按类别整理和检索 |
-| 核对这轮返修还有哪些遗漏 | 打开 **投稿与返修 → 返修工作台**，逐条核对，再用「版本对比」检查文稿 |
-| 看今年还差几篇一作 | 在 **个人成果** 设定论文目标，按期刊层级和署名查看进度 |
-
 **[Android 配套应用 4.1.21](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Mobile-4.1.21.apk)**　Android 8.0+，支持日程、资产和桌面小组件。需要同步时在 Windows 的「设置 → 手机同步」中配对。科研绘图与论文工作流在 Windows 端使用。
 
+<a id="features"></a>
+
+## 从一个课题到一篇论文
+
+点击功能名，直接看操作步骤。**没看到个人成果、进度看板或周报？** 在「设置 → 侧栏」勾选即可。合并显示时，同组工具在页面上方切换。
+
+| 要做的事 | 入口与用法 |
+| --- | --- |
+| 排一天的工作 | [今日科研与日程](docs/Features.md#today) 把三件要事放到今天，按周安排实验，设置到期提醒。[进度看板与周报](docs/Features.md#focus) 用于拖动任务、记录专注时间和回顾本周进展。 |
+| 管课题和实验 | [科研条目](docs/Features.md#project) 关联文件夹和待办，[项目与版本](docs/Features.md#versions) 留存阶段副本、导出交付材料。[实验记录本](docs/Features.md#notebook) 复用步骤和条件，比较 2–6 组数据，导出 Word。 |
+| 整理文献与想法 | [文献中心](docs/Features.md#papers) 读入 PDF、同步 Zotero 题录，整理摘要和文献关系。[阅读助手](docs/Features.md#reader) 可另行接入。[创作灵感与水印检测](docs/Features.md#ideas) 可以把想法转待办、查出复制文字里的隐藏字符。 |
+| 找图与存素材 | [顶刊图库与宝藏库](docs/Features.md#gallery) 分开看摘要附图、主图和实验结果图。收藏图片、网页、方法与写作片段，按课题、分类和标签找回。 |
+| 统一论文配色 | [科研配色库](docs/Features.md#colors) 按六种实验用途选色，从图片提色，识别当前 Origin 图里的样品，导出色板或 Python、R 代码。 |
+| 画单图、拼多图 | [修改子图](docs/Features.md#style) 统一字体、刻度、线宽、误差棒和画布。[自由组图](docs/Features.md#layout) 调整多层布局。[数据作图](docs/Features.md#plot) 从 Excel、CSV、TXT 生成 SVG 或 PNG。 |
+| 排投稿顺序 | [投稿追踪](docs/Features.md#submit) 排首投和备选，记录稿号、外审、截止日和转投历史。支持部分 Elsevier 稿件的在线进度查询。 |
+| 回复审稿意见 | [返修工作台](docs/Features.md#revise) 按审稿人和轮次拆意见。[版本对比](docs/Features.md#diff) 把改动段落关联到具体意见，查漏后导出 Word 回复信。 |
+| 看论文目标与毕业进度 | [荣誉墙](docs/Features.md#honors) 按署名、期刊层级点亮目标。[毕业与求职](docs/Features.md#graduate) 试算开题与答辩时间、核对成果、跟进大论文章节和面试。 |
+| 找资料和辅助工具 | [AI 问答](docs/Features.md#ai) 可查日程、拆任务、回顾进度。[GitHub 热点与实景重建](docs/Features.md#extras) 用于跟踪仓库动态、接入 RealSpace。[桌宠和我的主页](docs/Features.md#settings) 提供桌面提醒与个人网站资料管理。 |
+| 安排生活、查看电脑负载 | [财务与生活](docs/Features.md#finance) 查看资产、记录收支、比较城市成本。[系统监控](docs/Features.md#system) 回看电脑资源占用，可接入功耗和软件用时记录。 |
+| 找回记录、换机 | [全局查找](docs/Features.md#navigate) 用 `Ctrl + K` 搜记录，用 `Ctrl + P` 找文件。[回收站](docs/Features.md#restore) 可恢复误删内容。[备份与手机同步](docs/Features.md#backup) 说明数据存放位置和 Android 配对。 |
+
+### 三组实验之间有哪些差异？
+
+在「条目与实验 → 实验记录本」记下第一组实验。第二次点「复用设置」，只改变化的条件，再录入本次测量值。勾选三组实验，点「对比实验 → 只看差异」。要带到组会上讨论，可以直接导出 Word。
+
+![三组虚构薄膜实验按条件和测量对齐，便于逐项看差异](docs/lab-compare.png)
+
+<details>
+<summary><strong>没装 Origin？展开看如何用表格数据画出六联图</strong></summary>
+
+打开「Origin 组图 → 数据作图」，把 Excel 表格粘进来，第一列作为 X，其余列作为 Y。保存单图，在「自由组图」选择 3 × 2，把各图放进对应的框。双击任一图层可以继续编辑，完成后导出 SVG 或 PNG。
+
+![工作台内置数据作图与三列两行的六图布局](docs/layout-six.png)
+
+如果已经在 Origin 合并了多层图，可先在工作台安排位置，再将 LabTalk 排版命令复制到 Origin 中执行。[查看三种作图方式](docs/Features.md#figures)
+</details>
+
 <a id="origin"></a>
+
 ## 用一张图试试 Origin 联动
 
 | Origin 原图 | 应用论文单图模板后 |
@@ -43,7 +75,7 @@
 
 1. 下载 [CSV 示例](https://raw.githubusercontent.com/Dr-SongDr-Song/grad-research-workbench/main/docs/sample-series.csv) 或直接复制下面的表。示例故意打乱了浓度顺序，数值只用于演示。
 2. 在 Origin 将首列设为 X，后三列设为 Y，把 `5%`、`0%`、`1%` 填入各 Y 列的**长名称**。选中数据绘制点线图，保持图窗激活。
-3. 打开工作台的 **顶刊图库 → 配色库**，点「重新识别 Origin」。选一组渐变色，看看颜色如何按浓度高低对应，同时保留原来的曲线顺序。
+3. 打开工作台的 **顶刊图库 → 配色库**，点「识别 Origin 样品」或「重新识别 Origin」。选一组渐变色，看看颜色如何按浓度高低对应，同时保留原来的曲线顺序。
 4. 点 **应用到图窗副本**，或从 **配色与排版** 选择「论文单图 · 53 × 52 mm」。在 Origin 核对图例和坐标轴后自行保存。
 
 <details>
@@ -65,19 +97,31 @@ Time_min	5%	0%	1%
 **v3.12 的变化**　Origin 2027 实测覆盖折线、散点、点线、柱状和条形图。换色保留分组并启用组内独立编辑，原来的样式递增规则会改变。工作台在刷新后核对色值。小图可在「字体字号」里选择图例位置。图例很长、使用对数轴或有多层叠图时，请单独检查导出效果。
 
 <a id="revision"></a>
-## 把审稿意见和论文改动放在一起
 
-按稿件和轮次整理审稿意见。每条意见旁边就有修改位置、修改内容和英文回复。核对完再生成回复信，或用版本对比检查 DOCX、TXT、Markdown 的文字差异。
+## 一篇稿件从首投到返修
+
+在「投稿追踪」给稿件关联科研条目，把首投和备选期刊排好顺序。转投时沿用这条记录，仍能查看之前的状态时间线和审稿意见。适用的 Elsevier 稿件可绑定追踪链接，查看期刊返回的审稿进度。
+
+![示例稿件的投稿顺序、时间线和返修进度](docs/submission.png)
+
+**收到一封有几十条意见的邮件后，可以这样处理。**
+
+1. 从投稿导入意见，或直接粘贴邮件，按编辑、审稿人和返修轮次整理。
+2. 逐条填写修改位置、修改内容和作者回复。无需改稿的意见可标为「仅作说明」。
+3. 对比原稿与修订稿，把变更片段关联回对应意见。支持 DOCX、TXT、Markdown 和直接粘贴的文字。
+4. 用「检查缺漏」找出还没回复或核对的意见，预览并导出 Word 回复信。误删单条、整轮或整篇返修都能从回收站恢复。
 
 ![返修工作台示例，左侧按审稿人筛选，右侧核对修改位置和作者回复](docs/revisions.png)
 
 <details>
 <summary><strong>展开荣誉墙，看看论文、奖项和奖学金的下一步目标</strong></summary>
 
-每个类别都有独立的台阶。把已经取得的成果和下一项目标放在一起，按自己的标准调整层级。
+在「设置 → 侧栏」中开启「个人成果」。论文、奖项、奖学金、项目、知识产权、证书和其他成果都有自己的阶梯。论文可按一作、共同一作、通讯作者、其他作者区分颜色。年度篇数、目标期刊和层级突破各自记录进度。点「稿件进展」可回到投稿和返修，录用后再登记成果。[查看目标设置与成果档案](docs/Features.md#honors)
 
 ![使用虚构奖项和目标展示的荣誉墙](docs/award-wall.png)
 </details>
+
+**[打开完整功能手册](docs/Features.md)**　查看每个入口、操作步骤、支持格式、外部依赖和恢复方法。
 
 ## 数据如何使用
 

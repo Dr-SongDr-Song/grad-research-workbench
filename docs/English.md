@@ -1,6 +1,6 @@
 # Grad Research Workbench
 
-[中文](../README.md) · [Windows x64 portable](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Portable-Windows-x64-v3.12.0.zip) · [Release notes and checksums](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.12.0)
+[中文](../README.md) · [Full guide in Chinese](Features.md) · [Windows x64 portable](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Portable-Windows-x64-v3.12.0.zip) · [Release notes and checksums](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.12.0)
 
 A local-first desktop app for graduate researchers. Keep lab notes next to project files, track submissions, and match each reviewer comment to a change in the manuscript. **The desktop interface is primarily in Chinese.**
 
@@ -15,6 +15,24 @@ Extract the entire ZIP into a writable folder. Launch `Workbench\ResearchWorkben
 - **Peer review** · Open **投稿与返修 → 返修工作台** to track comments by reviewer and round. Compare two manuscript versions before submitting.
 
 ![Reviewer comments and responses using fictional data](revisions.png)
+
+## What you can do
+
+The links below open the illustrated guide in Chinese. Turn on hidden pages such as **个人成果** (achievements) in **设置 → 侧栏**.
+
+| Workflow | Features |
+| --- | --- |
+| [Projects and daily work](Features.md#today) | Link existing folders, keep milestone copies, export a handover folder, plan your week and draft a progress report. Use Ctrl+K to search records or Ctrl+P to find files. |
+| [Experiments](Features.md#notebook) | Reuse conditions and steps without copying old results. Compare two to six runs side by side, show only differences and export to Word. |
+| [Reading and writing](Features.md#papers) | Import PDF text, sync Zotero metadata in read-only mode, annotate papers, capture ideas and inspect invisible Unicode characters. Optional model services can summarize text and help plan tasks. |
+| [Inspiration and color](Features.md#gallery) | Browse an index of graphical abstracts and research figures, organize references by project, extract colors from your own images and export palettes for Origin, Python or R. Access to original figures depends on the source. |
+| [Plotting](Features.md#figures) | Paste a table or load CSV or TXT data. Plot lines, scatter plots or columns, arrange panels and export SVG or PNG without Origin. For existing Origin layers, generate LabTalk layout commands. |
+| [Submission and review](Features.md#submit) | Rank target journals, retain the submission timeline, check eligible Elsevier manuscripts, compare DOCX revisions and link changed passages to a reviewer’s comment. Export the response letter to Word. |
+| [Milestones](Features.md#honors) | Set authorship and journal targets, track awards, plan thesis chapters and follow up on job applications. |
+| [Optional tools](Features.md#extras) | Follow GitHub releases, connect RealSpace, track expenses, estimate living costs and inspect local system resource usage. |
+| [Recovery](Features.md#restore) | Restore supported records from the recycle bin, including a whole revision round. The portable edition retains the ten most recent automatic backups. |
+
+![Six charts arranged with the built-in editor using synthetic data](layout-six.png)
 
 ## Origin compatibility
 
