@@ -6,11 +6,11 @@
 })(function(){
   const fonts=['Arial','Times New Roman','Calibri','Cambria','Georgia','Verdana','Tahoma','Segoe UI','Consolas','宋体','微软雅黑','黑体','楷体','仿宋'];
   const initial={
-    scope:'active',layers:'1',duplicate:true,fixed:true,
+    scope:'active',layers:'1',palette:'',duplicate:true,fixed:true,
     usePage:false,pageW:8.5,pageH:6,useBox:false,boxW:'',boxH:'',boxL:'',boxT:'',
     axes:'xy',text:true,font:'Arial',tickFont:'',tickSize:8,labelFont:'',labelSize:9,legendFont:'',legendSize:8,tagFont:'',tagSize:10,axisBold:'',
     lines:true,axisWidth:.8,tickWidth:.8,minorWidth:.5,tickLength:'',minorLength:'',direction:'',gridWidth:'',minorGrid:'',
-    plots:true,lineWidth:1.2,symbolSize:'',symbolEdge:'',errorWidth:'',errorCap:'',independent:false
+    plots:true,lineWidth:1.2,symbolSize:'',symbolEdge:'',errorWidth:'',errorCap:'',independent:false,legendPos:''
   };
   const limits={
     pageW:['画布宽',.1,200],pageH:['画布高',.1,200],boxW:['图层宽',.01,200],boxH:['图层高',.01,200],boxL:['左边距',0,200],boxT:['上边距',0,200],
@@ -39,6 +39,8 @@
     for(const k of Object.keys(initial))if(Object.hasOwn(input,k))o[k]=input[k];
     for(const k of Object.keys(initial))if(typeof initial[k]==='boolean'&&typeof o[k]!=='boolean')bad('开关选项无效，请重新选择。');
     if(!['active','all','pick'].includes(o.scope)||!Object.hasOwn(axes,o.axes))bad('请选择目标图层和坐标轴。');
+    if(typeof o.palette!=='string'||(o.palette && !/^#[0-9a-fA-F]{6}(,#[0-9a-fA-F]{6}){1,11}$/.test(o.palette)))bad('配色需要 2 至 12 个有效的 HEX 色号。');
+    if(o.palette && o.scope!=='active')bad('配色只作用于当前图层。请切换到当前图层或选择保留原色。');
     const layers=o.scope==='pick'?parseLayers(o.layers):[];
     if(layers.length)o.layers=layers.join(',');
     for(const [flag,fields] of Object.entries(enable))for(const k of fields.split(' ')){
@@ -55,6 +57,7 @@
       if(['boxL','boxT','boxW','boxH'].every(k=>o[k]===''))bad('请填写至少一项图层框尺寸或位置。');
       if(o.usePage&&(Number(o.boxL)+Number(o.boxW)>o.pageW+.0001||Number(o.boxT)+Number(o.boxH)>o.pageH+.0001))bad('图层框超出了画布，请减小尺寸或边距。');
     }
+    if(!['','tl','tr','bl','br'].includes(o.legendPos))bad('请重新选择图例位置。');
     if(!['','0','1'].includes(o.axisBold)||!['','0','5','10','15'].includes(o.direction))bad('刻度选项无效。');
     for(const k of ['font','tickFont','labelFont','legendFont','tagFont'])if(o[k]!==''&&!(k!=='font'&&o[k]==='keep')&&!fonts.includes(o[k]))bad('请从列表里选择字体。');
     return {o,layers};
@@ -82,13 +85,21 @@
       notes.push('画布尺寸作用于当前整张图页，所有子图都随页面变化。');
     }
     if(o.useBox){summary.push('图层框');notes.push('图层框按坐标轴边界计算，联动层和等比例坐标层跳过位置与尺寸调整。');}
+    if(o.palette){
+      summary.push('组内独立配色');
+      notes.push('换色时保留分组并启用组内独立编辑，原有样式递增会改变。请在副本核对。');
+    }
+    if(o.text&&o.legendPos){
+      summary.push('图例位置');
+      notes.push('仅移动普通线性坐标内可容纳的图例，请按数据分布检查遮挡。');
+    }
     if(hasText)summary.push('文字');
     if(hasLines)summary.push('轴与刻度');
     if(hasPlot)summary.push('数据线条');
     if(hasPlot&&o.lineWidth!==''&&!Number.isInteger(o.lineWidth*10))notes.push('Origin 2024 可能把曲线线宽取整到 0.1 pt，建议使用一位小数。');
-    if(!summary.length)bad('请至少选择一项尺寸、文字或线条设置。');
-    if(hasPlot&&o.independent)notes.push('独立编辑会取消曲线组的样式递增。请先在副本核对配色与符号。');
-    if(hasPlot&&!o.independent&&(o.symbolSize!==''||o.symbolEdge!==''))notes.push('组内符号可能按原规则递增。需要逐条统一时可勾选“组内独立编辑”。');
+    if(!summary.length)bad('请至少选择一项配色、尺寸、文字或线条设置。');
+    if(!o.palette&&hasPlot&&o.independent)notes.push('独立编辑会取消曲线组的样式递增。请先在副本核对配色与符号。');
+    if(!o.palette&&hasPlot&&!o.independent&&(o.symbolSize!==''||o.symbolEdge!==''))notes.push('组内符号可能按原规则递增。需要逐条统一时可勾选“组内独立编辑”。');
     if(!o.duplicate)notes.push('当前将直接修改原图，请先保留工程副本。');
     if(!o.fixed)notes.push('保留原图层缩放因子，最终显示字号可能随图层缩放。');
     function layerLoop(body){
@@ -109,7 +120,7 @@
       block('for (wbsJ=1; wbsJ<=wbsCount; wbsJ++)',()=>{
         put('int wbsType=layer.plot$(wbsJ).pid;');
         const lines=o.lineWidth!=='',dots=o.symbolSize!==''||o.symbolEdge!=='';
-        if(o.independent&&(lines||dots)){
+        if(!o.palette&&o.independent&&(lines||dots)){
           const types=[...(lines?[200]:[]),...(dots?[201]:[]),202];
           block('if ('+types.map(t=>'wbsType=='+t).join(' || ')+')',()=>{
             put('range wbsGroup=!$(wbsJ);');put('set wbsGroup -gm 1;');
@@ -132,6 +143,57 @@
         });
       });
     }
+    // Enable independent editing before changing ANY series. Ungrouping
+    // would collapse clustered bars. Dependent colors reset on export.
+    function preparePalette(){
+      put('layer -c;');put('int wbaNum=count;');put('int wbaI;');
+      block('for (wbaI=1; wbaI<=wbaNum; wbaI++)',()=>{
+        put('int wbaT=layer.plot$(wbaI).pid;');
+        block('if (wbaT==200 || wbaT==201 || wbaT==202 || wbaT==203 || wbaT==215)',()=>{
+          put('range wbaRef=!$(wbaI);');put('set wbaRef -gm 1;');
+        });
+      });
+    }
+    function moveLegend(){
+      const right=o.legendPos.endsWith('r'),top=o.legendPos.startsWith('t');
+      block('if (exist(legend,16)==16 && layer.x.type==1 && layer.y.type==1)',()=>{
+        put('double wblX=layer.x.to-layer.x.from;');put('double wblY=layer.y.to-layer.y.from;');
+        block('if (legend.dx>0 && legend.dy>0 && legend.dx<wblX*0.83 && legend.dy<wblY*0.81)',()=>{
+          put(right?'legend.x=layer.x.to-0.08*wblX-legend.dx/2;':'legend.x=layer.x.from+0.08*wblX+legend.dx/2;');
+          put(top?'legend.y=layer.y.to-0.09*wblY-legend.dy/2;':'legend.y=layer.y.from+0.09*wblY+legend.dy/2;');
+        });
+      });
+    }
+    function recolor(){
+      const colors=o.palette.split(',');
+      put('int wpcSlot=1;');put('int wpcOK=0;');put('int wpcRGB=0;');put('int wpcRead=0;');put('int wpcFill=0;');
+      put('layer -c;');put('int wpcTotal=count;');put('int wpcIndex;');
+      block('for (wpcIndex=1; wpcIndex<=wpcTotal; wpcIndex++)',()=>{
+        put('int wpcType=layer.plot$(wpcIndex).pid;');
+        block('if (wpcType==200 || wpcType==201 || wpcType==202 || wpcType==203 || wpcType==215)',()=>{
+          put('range wpcData=!$(wpcIndex);');
+          colors.forEach((v,i)=>put('if (wpcSlot=='+(i+1)+') { wpcRGB=color("'+v+'"); };'));
+          put('wpcRead=0;');put('wpcFill=wpcRGB;');
+          block('if (wpcType==203 || wpcType==215)',()=>{
+            put('set wpcData -pfb wpcRGB;');put('get wpcData -pfb wpcRead;');
+          });
+          block('if (wpcType==200 || wpcType==201 || wpcType==202)',()=>{
+            put('set wpcData -c wpcRGB;');put('get wpcData -c wpcRead;');
+            block('if (wpcType==201 || wpcType==202)',()=>{
+              put('get wpcData -csf wpcFill;');
+              // Do not turn a transparent / hollow marker into a solid one.
+              block('if (wpcFill>=0)',()=>{
+                put('set wpcData -csf wpcRGB;');put('get wpcData -csf wpcFill;');
+              });
+            });
+          });
+          put('if (wpcRead==wpcRGB && (wpcFill==wpcRGB || wpcFill<0)) { wpcOK++; };');
+          put('wpcSlot++;');put('if (wpcSlot>'+colors.length+') { wpcSlot=1; };');
+        });
+      });
+      if(receipt)put(receipt+'p=1+wpcOK;');
+    }
+
     function style(){
       if(o.useBox)block('if (layer.link==0 && layer.isIsometric==0)',()=>{
         put('layer.unit=3;');
@@ -147,9 +209,12 @@
         if(hasLines)for(const [k,attr] of Object.entries({axisWidth:'thickness',tickWidth:'tickthickness',minorWidth:'mtickthickness',tickLength:'ticklength',minorLength:'mticklength',direction:'ticks',gridWidth:'grid.majorWidth',minorGrid:'grid.minorWidth'}))assign(a+attr,o[k]);
       }
       if(hasText){text('legend','legendFont','legendSize');text('plabel','tagFont','tagSize');}
+      if(o.palette)preparePalette();
       if(hasPlot)graphs();
+      if(o.palette)recolor();
+      if(o.text&&o.legendPos)moveLegend();
     }
-    const pageOnly=!(o.useBox||hasText||hasLines||hasPlot);
+    const pageOnly=!(o.palette||o.useBox||hasText||hasLines||hasPlot||(o.text&&o.legendPos));
     function apply(){
       if(receipt){put('int wbsDone=0;');if(o.useBox)put('int wbsFrame=0;');}
       put('int wbsI;');if(o.scope==='pick')put('int wbsPick;');

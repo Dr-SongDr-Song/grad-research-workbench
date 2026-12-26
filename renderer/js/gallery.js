@@ -17,6 +17,10 @@ const Gallery = {
     this.bound = true;
 
     const refresh = document.getElementById('galleryRefreshBtn');
+    document.getElementById('galleryTreasuresBtn')?.addEventListener('click', () => {
+      App.treasureArt = true;
+      App.navigate('treasures');
+    });
     const openBtn = document.getElementById('galleryOpenBtn');
     const frame = document.getElementById('galleryFrame');
 
@@ -43,8 +47,48 @@ const Gallery = {
     }
 
     if (frame) {
-      frame.addEventListener('load', () => this.setReady());
+      frame.addEventListener('load', () => {
+        this.setReady();
+        this.send({type:'treasure-connect'});
+      });
+      window.addEventListener('message', event => {
+        if (!this.url || event.source !== frame.contentWindow || event.origin !== new URL(this.url).origin) return;
+        const data = event.data;
+        if (data?.type === 'treasure-ready') {
+          this.send({type:'treasure-connect'});
+          return;
+        }
+        if (data?.type !== 'treasure-stars') return;
+        if (data.init) {
+          const ids = Array.isArray(data.ids) ? data.ids.filter(x=>typeof x==='string').slice(0,14000) : [];
+          this.syncStars({init:true,ids});
+        } else if (data.clear) this.syncStars({remove:'*'});
+        else if (typeof data.id==='string' && data.id!=='*') this.syncStars(data.add ? {ids:[data.id]} : {remove:data.id});
+      });
     }
+  },
+
+  send(message) {
+    if (this.url) document.getElementById('galleryFrame').contentWindow?.postMessage(message, new URL(this.url).origin);
+  },
+
+  syncStars(change={}) {
+    if (!this.url || !window.api.treasures) return;
+    this.pending = (this.pending || Promise.resolve()).then(async () => {
+      try {
+        const ids = await window.api.treasures.stars(change);
+        this.send({type:'treasure-state',ids,openId:this.openId || ''});
+        this.openId = '';
+        if (!change.init && change.ids?.length) {
+          App.toast('已存入宝藏库，保留已有分类和批注。','ok',1900);
+        } else if (change.remove) App.toast('已取消星标，宝藏库中的收藏仍保留。');
+        if (App.state.activePage==='treasures') await window.Treasures?.refresh();
+      } catch (err) {
+        App.toast('图库星标同步失败：'+err.message,'error');
+        try { if (!change.init) this.send({type:'treasure-state',ids:await window.api.treasures.stars({})}); } catch {}
+      }
+    });
+    return this.pending;
   },
 
   setLoading(text) {
@@ -96,6 +140,11 @@ const Gallery = {
       frame.src = this.url;
     }
     this.loaded = true;
+    if (App.treasureFigure) {
+      this.openId = App.treasureFigure;
+      delete App.treasureFigure;
+      if (currentSrc && currentSrc.startsWith(this.url)) await this.syncStars();
+    }
   },
 
   render() {

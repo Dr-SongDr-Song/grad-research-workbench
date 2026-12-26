@@ -78,13 +78,14 @@ const ResearchQuick = {
         }
       }
       const aliases = {
+        achievements:'我的荣誉墙 目标墙 徽章 成就 荣誉收藏 个人目标 成果档案',
         lab:'实验记录 参数 实验对比',revisions:'审稿意见 回复信 修改说明',compare:'论文版本 差异 比较 Word DOCX',
         today:'首页 主界面', tasks:'甘特图 待办任务 日历',settings:'配置 偏好',literature:'论文 文献库 文献图谱 Zotero',
-        pm:'项目 论文 实验',submissions:'审稿 投稿进度',time:'专注 番茄钟',usage:'使用时长',assetTrends:'基金 收支记账',power:'耗电'
+        pm:'项目 论文 实验',submissions:'审稿 投稿进度',time:'专注 番茄钟',usage:'使用时长',assetTrends:'资产走势 基金 收支记账',palette:'配色与收藏 科研配色库 色板 配色方案 图片取色 Origin',treasures:'配色与收藏 绘图收藏',power:'耗电'
       };
-      for (const n of App.navPages()) add({type:'功能',title:n.label,page:n.page},n.page,aliases[n.page]);
+      for (const n of App.navPages()) add({type:'功能',title:n.label,page:n.page},n.page,aliases[n.page],window.CompactNav.alias(n.page));
       add({type:'功能',title:'每日计划',page:'dailyPlan'},'日程 时间段');
-      add({type:'功能',title:'收支记录',page:'financeRecords'},'记账');
+      add({type:'功能',title:'收支记录',page:'financeRecords'},'记账 财务与生活');
       add({type:'设置',title:'手机同步控制台',page:'settings',area:'sync'},'配对 手机连接 同步密码 天天基金');
       add({type:'设置',title:'备份和还原本地数据',page:'settings',area:'data'},'数据目录 备份 还原');
       add({type:'设置',title:'启动偏好',page:'settings',area:'general'},'动画 桌面宠物');

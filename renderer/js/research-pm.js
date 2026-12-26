@@ -167,6 +167,7 @@ const ResearchPM = {
           <button class="btn" data-act="experiment">＋ 实验记录</button>
           <button class="btn" data-act="ask">回顾进度</button>
           <details class="pm-more"><summary>更多操作</summary>
+            <button class="btn" data-act="treasures">关联收藏</button>
             <button class="btn" data-act="edit">编辑条目</button>
             <button class="btn" data-act="archive">${item.archived ? '恢复为进行中' : '归档条目'}</button>
             ${item.source === 'project' ? '<button class="btn" data-act="advanced">版本与交付</button>' : ''}
@@ -723,6 +724,9 @@ const ResearchPM = {
       case 'advanced':
         Projects.activeId = item.id;
         return App.navigate('projects');
+      case 'treasures':
+        App.treasureProject = item.key;
+        return App.navigate('treasures');
       case 'advanced-any': return App.navigate('projects');
       case 'pane-files': return this.setPane('files');
       case 'pane-notes': return this.setPane('notes');

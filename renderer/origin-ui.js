@@ -18,7 +18,7 @@ X 轴标题<input id="x">Y 轴标题<input id="y">字号<select id="size"><optio
 <button id="native">导入可信 .otpu</button><small id="tpl"></small><button id="clear">恢复内置样式</button></aside>
 <section><button id="demo">填入示例</button> <button id="load">导入 CSV / TXT</button><input hidden type="file" id="file" accept=".csv,.txt,.tsv">
 <p>从 Excel 粘贴含表头的数据，首列 X，其余每列一个样品。</p>
-<textarea rows="7" placeholder="Temperature    NiAl    NiCe&#10;200             12      18"></textarea>
+<textarea rows="7" placeholder="Temperature    SampleA    SampleB&#10;200             12      18"></textarea>
 <div id="summary"></div><div id="colors"></div><p><small>折线和点线图沿用同名样品已选颜色，分组柱图使用 Origin 默认填色。原生模板优先使用文件中的样式和轴标题，请匹配图种。仅支持共用数值 X 的完整数据表。</small></p>
 <input id="name" placeholder="我的模板名称"> <button id="save">另存模板</button> <button id="del">删除自定义</button>
 <p><button class="go" id="run">生成 Origin 工程和图片</button></p><footer></footer></section></main>`
@@ -42,7 +42,7 @@ const rows=lines.map((l,i)=>{const cells=l.split(sep);if(cells.length!==names.le
 return {names,rows}}
 function update(){el('colors').replaceChildren();say('');try{const {names,rows}=parse();el('summary').textContent=rows.length+' 行 · '+(names.length-1)+' 组数据'
 names.slice(1,64).forEach((s,i)=>{const a=document.createElement('input');a.type='color';a.value=palette.get(s)||['#3668ad','#d55448','#239586','#df9735','#8560ae','#52616b'][i%6];a.onchange=()=>{palette.set(s,a.value);localStorage.ogColors=JSON.stringify([...palette])};el('colors').append(a,' '+s+'　')})}catch(e){el('summary').textContent=e.message}}
-area.oninput=update;el('demo').onclick=()=>{if(area.value&&!confirm('用模拟数据替换当前输入？'))return;area.value='Temperature\tNiAl\tNiCe\n200\t12\t18\n250\t28\t42\n300\t57\t74\n350\t76\t90';update()}
+area.oninput=update;el('demo').onclick=()=>{if(area.value&&!confirm('用模拟数据替换当前输入？'))return;area.value='Temperature\tSampleA\tSampleB\n200\t12\t18\n250\t28\t42\n300\t57\t74\n350\t76\t90';update()}
 el('load').onclick=()=>el('file').click();el('file').onchange=async e=>{if(e.target.files[0]){area.value=await e.target.files[0].text();update();e.target.value=''}}
 el('run').onclick=async()=>{try{const data=parse(),colors=[...el('colors').children].map(a=>a.value.slice(1).match(/../g).map(h=>parseInt(h,16)).join(','));el('run').disabled=true;say('Origin 正在绘制，请稍候…');say('已保存至 '+await window.ogBridge.plot({...config(),...data,colors,custom:native?.id}))}catch(e){say(e.message)}finally{el('run').disabled=false}}
 })()

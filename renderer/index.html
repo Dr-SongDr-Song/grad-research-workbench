@@ -39,6 +39,11 @@
   <link rel="stylesheet" href="css/data-care.css">
   <link rel="stylesheet" href="css/recycle-links.css">
   <link rel="stylesheet" href="css/workbench-flow.css">
+  <link rel="stylesheet" href="css/honor-wall.css">
+  <link rel="stylesheet" href="css/honor-links.css">
+  <link rel="stylesheet" href="css/resource-meter.css">
+  <link rel="stylesheet" href="css/treasures.css">
+  <link rel="stylesheet" href="css/compact-nav.css">
 </head>
 <body id="wb-root">
   <div class="boot-sequence" id="bootSequence" role="status" aria-label="科研工作台正在加载" hidden>
@@ -82,6 +87,8 @@
         <a class="nav-item" data-page="literature" href="javascript:void(0)"><span class="nav-ico">13</span><span>文献中心</span><small>LIBRARY</small></a>
         <a class="nav-item" data-page="board" href="javascript:void(0)"><span class="nav-ico">02</span><span>进度看板</span><small>BOARD</small></a>
         <a class="nav-item" data-page="reader" href="javascript:void(0)"><span class="nav-ico">03</span><span>论文阅读助手</span><small>READER</small></a>
+        <a class="nav-item" data-page="treasures" href="javascript:void(0)"><span class="nav-ico">★</span><span>宝藏库</span><small>SAVED</small></a>
+        <a class="nav-item" data-page="palette" href="#page-palette"><span class="nav-ico"></span><span>配色库</span><small>COLOR</small></a>
         <a class="nav-item" data-page="gallery" href="javascript:void(0)"><span class="nav-ico">16</span><span>顶刊图库</span><small>CNS</small></a>
         <a class="nav-item" data-page="realspace" href="javascript:void(0)"><span class="nav-ico">17</span><span>实景重建</span><small>3DGS</small></a>
         <a class="nav-item" data-page="projects" data-visibility-key="researchProjects" href="javascript:void(0)" hidden><span class="nav-ico">04</span><span>科研项目</span><small>PROJECT</small></a>
@@ -104,6 +111,7 @@
         <a class="nav-item" data-page="assetTrends" href="#page-assetTrends"><span class="nav-ico"></span><span>资产与收支</span><small>FINANCE</small></a>
         <a class="nav-item" data-page="financeRecords" href="#page-financeRecords" hidden><span class="nav-ico"></span><span>收支记录</span></a>
         <a class="nav-item" data-page="power" href="javascript:void(0)"><span class="nav-ico"></span><span>硬件功耗</span><small id="powerNavBadge">POWER</small></a>
+        <a class="nav-item" data-page="resources" href="#page-resources"><span class="nav-ico"></span><span>资源监控</span><small>METER</small></a>
         <a class="nav-item" data-page="usage" href="javascript:void(0)"><span class="nav-ico"></span><span>使用监控</span><small id="usageNavBadge">USAGE</small></a>
         <a class="nav-item" data-page="settings" href="javascript:void(0)"><span class="nav-ico">12</span><span>设置</span><small>SYSTEM</small></a>
       </nav>
@@ -132,8 +140,8 @@
       </div>
       <div class="flow-actions">
         <button type="button" id="flowBin" aria-label="回收站" title="回收站和记录管理"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>回收站</span></button>
-        <button type="button" id="flowRecent" aria-expanded="false" aria-controls="flowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8.5 8.5 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/></svg>最近访问</button>
-        <button type="button" id="flowSearch" title="查找功能、项目及记录" aria-keyshortcuts="Control+k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>全局查找 <kbd>Ctrl K</kbd></button>
+        <button type="button" id="flowRecent" aria-label="最近访问" title="最近访问" aria-expanded="false" aria-controls="flowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8.5 8.5 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/></svg>最近访问</button>
+        <button type="button" id="flowSearch" aria-label="全局查找" title="查找功能、项目及记录" aria-keyshortcuts="Control+k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>全局查找 <kbd>Ctrl K</kbd></button>
         <button type="button" id="flowCreate" aria-expanded="false" aria-controls="flowMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>新建</button>
       </div>
       <div id="flowMenu" hidden></div>
@@ -587,102 +595,7 @@
 
       <!-- 个人成果 -->
       <section class="page" id="page-achievements">
-        <header class="page-head">
-          <div>
-            <h1>个人成果</h1>
-            <p class="page-sub">论文 · 专利 · 获奖 · 项目 — 集中归档，随时导出成果清单</p>
-          </div>
-          <div class="head-actions">
-            <button class="btn" id="achExport">导出清单 (Markdown)</button>
-          </div>
-        </header>
-        <div class="ach-stats">
-          <div class="ach-stat"><b id="achStatTotal">0</b><span>成果总数 / TOTAL</span></div>
-          <div class="ach-stat"><b id="achStatYear">0</b><span>本年度 / THIS YEAR</span></div>
-          <div class="ach-stat"><b id="achStatPaper">0</b><span>论文类 / PAPERS</span></div>
-          <div class="ach-stat"><b id="achStatOther">0</b><span>获奖·专利·其他 / OTHERS</span></div>
-        </div>
-        <div class="inspiration-workspace">
-          <aside class="inspiration-compose ach-compose">
-            <div class="chart-title" id="achFormTitle">录入新成果</div>
-            <label class="field-label" for="achTitle">成果名称 <em>*</em></label>
-            <input class="input" id="achTitle" maxlength="160" placeholder="论文标题 / 专利名称 / 奖项名称">
-            <div class="inspiration-fields">
-              <div>
-                <label class="field-label" for="achType">类型</label>
-                <select class="input" id="achType">
-                  <option value="journal">期刊论文</option>
-                  <option value="conference">会议论文</option>
-                  <option value="patent">专利</option>
-                  <option value="software">软件著作权</option>
-                  <option value="award">竞赛 / 获奖</option>
-                  <option value="project">科研项目</option>
-                  <option value="talk">学术报告</option>
-                  <option value="thesis">学位论文</option>
-                  <option value="other">其他</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label" for="achDate">取得日期</label>
-                <input class="input" type="date" id="achDate">
-              </div>
-            </div>
-            <label class="field-label" for="achAuthors">作者 / 完成人</label>
-            <input class="input" id="achAuthors" placeholder="张三, 李四, 王五">
-            <div class="inspiration-fields">
-              <div>
-                <label class="field-label" for="achRole">本人署名 / 角色</label>
-                <select class="input" id="achRole">
-                  <option value="first">第一作者</option>
-                  <option value="cofirst">共同一作</option>
-                  <option value="corresponding">通讯作者</option>
-                  <option value="lead">负责人</option>
-                  <option value="participant">参与</option>
-                  <option value="other">其他</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label" for="achLevel">级别 / 收录</label>
-                <input class="input" id="achLevel" placeholder="SCI 一区 / EI / 国家级">
-              </div>
-            </div>
-            <label class="field-label" for="achVenue">期刊 / 会议 / 授予单位</label>
-            <input class="input" id="achVenue" placeholder="例如：IEEE TNNLS / 全国研究生数学建模竞赛">
-            <label class="field-label" for="achLink">链接 / DOI（可选）</label>
-            <input class="input" id="achLink" placeholder="https://... 或 10.xxxx/...">
-            <label class="field-label" for="achNote">备注</label>
-            <textarea class="input ach-note" id="achNote" maxlength="1000" placeholder="引用格式、结题情况、补充说明……"></textarea>
-            <label class="field-label">证明材料（PDF / 图片 / 文档，可多选）</label>
-            <div class="ach-upload">
-              <button class="btn" id="achAddFiles">＋ 上传材料</button>
-              <span class="ach-upload-hint" id="achFilesCount">未添加</span>
-            </div>
-            <div class="ach-pending" id="achPendingFiles"></div>
-            <div class="row">
-              <button class="btn btn-primary" id="achSave">保存成果</button>
-              <button class="btn hidden" id="achCancelEdit">取消编辑</button>
-            </div>
-            <p class="hint">带 <em>*</em> 为必填。证明材料会复制进数据文件夹，与记录一起备份、复制和还原（单个文件限 50MB）。</p>
-          </aside>
-          <section class="inspiration-feed ach-feed">
-            <div class="inspiration-toolbar ach-toolbar">
-              <div class="chart-title">成果档案 / ACHIEVEMENTS</div>
-              <input class="input" id="achSearch" placeholder="搜索名称、作者、单位或备注">
-            </div>
-            <div class="ach-filters">
-              <div class="ach-filter-row">
-                <span class="ach-filter-label">类型</span>
-                <div class="ach-chips" id="achTypeChips" role="group" aria-label="按类型筛选"></div>
-              </div>
-              <div class="ach-filter-row">
-                <span class="ach-filter-label">年份</span>
-                <div class="ach-chips" id="achYearChips" role="group" aria-label="按年份筛选"></div>
-                <span class="ach-count" id="achCount">0 条记录</span>
-              </div>
-            </div>
-            <div class="ach-list" id="achList"></div>
-          </section>
-        </div>
+        <div id="honorWall"></div>
       </section>
 
       <!-- 我的主页：成果同步 + 站内预览 -->
@@ -1212,6 +1125,8 @@
           </div>
           <div data-section="nav" class="settings-card">
             <div class="chart-title">侧栏显示与排序</div>
+            <label class="check nav-group-option"><input type="checkbox" id="setNavCompact" checked> 合并同类功能</label>
+            <p class="hint">同类功能共用一个入口，点击顶部标签切换。点击侧栏箭头或右键可直达子页面。取消勾选可逐项显示。</p>
             <label class="check nav-group-option"><input type="checkbox" id="setNavGrouped" checked> 显示分组标题</label>
             <p class="hint">开启后可在各组内调整顺序，关闭后恢复原来的自由排序。两种排序分别保存。点击左上角工作台标志可随时打开设置。</p>
             <div class="ach-nav-toggles" id="setNavVisible"></div>
@@ -1733,15 +1648,20 @@
         </div>
       </section>
       <section class="page" id="page-power"></section>
+      <section class="page" id="page-resources"></section>
       <section class="page" id="page-usage"></section>
+      <section class="page" id="page-treasures" aria-label="宝藏库"></section>
       <!-- CNS 顶刊论文主图灵感画廊（本地静态站点，主进程 127.0.0.1 托管，iframe 内嵌） -->
+      <section class="page" id="page-palette" aria-label="科研配色库"></section>
+
       <section class="page" id="page-gallery">
         <header class="page-head">
           <div>
             <h1>顶刊图库</h1>
-            <p class="page-sub" id="gallerySummary">Cell · Nature · Science 论文主图 8,270 张 / 实验结果图 4,778 张 · 本地离线可用</p>
+            <p class="page-sub" id="gallerySummary">Cell · Nature · Science 论文主图 8,270 张 / 实验结果图 4,778 张 · 本地索引，原图需联网</p>
           </div>
           <div class="head-actions">
+            <button class="btn" id="galleryTreasuresBtn" type="button" title="星标图片自动存入绘图参考，取消星标保留收藏">★ 绘图收藏</button>
             <button class="btn" id="galleryRefreshBtn" type="button">重新加载</button>
             <button class="btn btn-primary" id="galleryOpenBtn" type="button">在浏览器打开</button>
           </div>
@@ -2362,8 +2282,10 @@
   <script src="js/boot-sequence.js"></script>
 
   <script src="js/research-records.js"></script>
+  <script src="js/origin-palette.js"></script>
   <script src="js/app.js"></script>
   <script src="js/icon-rail.js"></script>
+  <script src="js/compact-nav.js"></script>
 
   <script src="js/today.js"></script>
   <script src="js/agent-tasks.js"></script>
@@ -2378,7 +2300,203 @@
   <script src="js/research-quick.js"></script>
   <script src="js/project-workflow.js"></script>
   <script src="js/inspirations.js"></script>
+  <dialog id="honorDialog" aria-label="个人成果与目标">
+    <button type="button" id="honorClose" aria-label="关闭">×</button>
+    <div id="honorNotice" role="status" hidden></div>
+    <div class="hw-sheet" id="honorConfig">
+      <div class="hw-heading" id="hcHeading"></div>
+      <p class="hw-tip">按层级从高到低排列，可改名或调换顺序。移除层级后，原记录仍可在待分层中找到。</p>
+      <div id="hcRows"></div>
+      <div class="hw-actions">
+        <button class="btn" type="button" id="hcAdd">＋ 添加层级</button>
+        <button class="btn" type="button" id="hcDefault">恢复默认</button>
+        <button class="btn btn-primary" type="button" id="hcSave">保存分层</button>
+      </div>
+    </div>
+    <div class="hw-sheet" id="honorCompose"><aside class="ach-compose">
+            <div class="hw-heading" id="achFormTitle">记录成果</div>
+            <label class="field-label" for="achTitle">成果名称 <em>*</em></label>
+            <input class="input" id="achTitle" maxlength="500" placeholder="论文标题 / 专利名称 / 奖项名称">
+            <div class="inspiration-fields">
+              <div>
+                <label class="field-label" for="achType">类型</label>
+                <select class="input" id="achType">
+                  <option value="journal">期刊论文</option>
+                  <option value="conference">会议论文</option>
+                  <option value="patent">专利</option>
+                  <option value="software">软件著作权</option>
+                  <option value="award">奖项</option>
+                  <option value="scholarship">奖学金</option>
+                  <option value="certificate">证书</option>
+                  <option value="project">科研项目</option>
+                  <option value="talk">学术报告</option>
+                  <option value="thesis">学位论文</option>
+                  <option value="other">其他</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="achDate">取得日期</label>
+                <input class="input" type="date" id="achDate">
+                <span class="hw-tip" id="achOldDate" hidden></span>
+              </div>
+            </div>
+            <div class="inspiration-fields">
+              <div><label class="field-label" for="achVenue">期刊名称（选填）</label>
+              <input class="input" id="achVenue" placeholder="期刊全名"></div>
+              <div><label class="field-label" for="achTier">所属层级</label>
+              <select class="input" id="achTier"></select></div>
+            </div>
+            <div class="hw-alias">
+              <div><label class="field-label" for="achRole">本人署名</label>
+                <select class="input" id="achRole">
+                  <option value="">未填写</option>
+                  <option value="first">一作</option>
+                  <option value="cofirst">共同一作</option>
+                  <option value="corresponding">通讯作者</option>
+                  <option value="other">其他作者</option>
+                  <option value="lead">负责人</option>
+                  <option value="participant">参与</option>
+                </select>
+              </div>
+              <div><label class="field-label" for="achAlias">展示简称（选填）</label>
+              <input class="input" id="achAlias" maxlength="30" placeholder="论文默认显示期刊名"></div>
+              <label><input type="checkbox" id="achPin"> 本层置顶</label>
+            </div>
+            <div id="achGoalLink" hidden>
+              <label class="field-label" for="achGoal">关联目标</label>
+              <select class="input" id="achGoal"></select>
+            </div>
+            <div id="achPreview" aria-live="polite" hidden></div>
+            <details id="achMore">
+            <summary>作者、级别、链接和备注</summary>
+            <div class="inspiration-fields">
+              <div>
+                <label class="field-label" for="achAuthors">作者 / 完成人</label>
+                <input class="input" id="achAuthors" placeholder="张三, 李四, 王五">
+              </div>
+              <div>
+                <label class="field-label" for="achLevel">原始级别 / 收录</label>
+                <input class="input" id="achLevel" placeholder="SCI 一区 / EI / 国家级">
+              </div>
+            </div>
+            <label class="field-label" for="achLink">链接 / DOI（可选）</label>
+            <input class="input" id="achLink" placeholder="https://... 或 10.xxxx/...">
+            <label class="field-label" for="achNote">备注</label>
+            <textarea class="input ach-note" id="achNote" maxlength="1000" placeholder="引用格式、结题情况、补充说明……"></textarea>
+            </details>
+            <label class="field-label">证明材料（PDF / 图片 / 文档，可多选）</label>
+            <div class="ach-upload">
+              <button class="btn" id="achAddFiles">＋ 上传材料</button>
+              <span class="ach-upload-hint" id="achFilesCount">未添加</span>
+            </div>
+            <div class="ach-pending" id="achPendingFiles"></div>
+            <p class="hw-tip">证明材料随成果一起备份，单个文件限 50 MB。</p>
+            <div class="hw-actions">
+              <button class="btn" id="achCancelEdit">取消</button>
+              <button class="btn btn-primary" id="achSave">保存成果</button>
+            </div>
+          </aside></div>
+    <div class="hw-sheet" id="honorFeed"><section class="ach-feed">
+            <div id="honorPortrait"></div>
+            <div class="ach-toolbar">
+              <div class="hw-heading">成果档案</div>
+              <input class="input" id="achSearch" placeholder="搜索名称、作者、单位或备注" aria-label="搜索成果">
+              <button class="btn" id="achExport">导出清单</button>
+            </div>
+            <div class="ach-filters">
+              <div class="ach-filter-row">
+                <span class="ach-filter-label">类型</span>
+                <div class="ach-chips" id="achTypeChips" role="group" aria-label="按类型筛选"></div>
+              </div>
+              <div class="ach-filter-row">
+                <span class="ach-filter-label">年份</span>
+                <div class="ach-chips" id="achYearChips" role="group" aria-label="按年份筛选"></div>
+                <span class="ach-count" id="achCount">0 条记录</span>
+              </div>
+            </div>
+            <div class="ach-list" id="achList"></div>
+          </section></div>
+    <div class="hw-sheet" id="honorEditor">
+      <form id="honorGoalForm">
+        <div class="hw-heading" id="hgHeading">设定目标</div>
+        <div id="hgQuick" hidden><span id="hgQuickText"></span><button id="hgAdvanced" type="button">更多条件</button></div>
+        <div id="hgKinds" class="pg-fields">
+          <div><label class="field-label" for="hgType">成果类型</label><select class="input" id="hgType"></select></div>
+          <div><label class="field-label" for="hgMode">进度方式</label>
+            <select class="input" id="hgMode"><option value="manual">手动更新</option><option value="count">按数量累计</option></select>
+          </div>
+          <div id="hgCount"><label class="field-label" id="hgCountLabel" for="hgTarget">目标数量</label>
+            <input type="number" min="1" max="99999" step="1" id="hgTarget" class="input" required>
+          </div>
+        </div>
+        <div id="hgJournalBox" hidden>
+          <label class="field-label" for="hgJournal">目标期刊 <small>可选多本，命中任一本即计入</small></label>
+          <div class="pg-venue">
+            <input class="input" id="hgJournal" list="hgLibrary" autocomplete="off" maxlength="320" placeholder="搜索期刊库或输入全名，留空不限期刊">
+            <datalist id="hgLibrary"></datalist>
+            <button type="button" class="btn" id="hgAddJournal">加入</button>
+          </div>
+          <div id="hgJournalTags"></div>
+        </div>
+        <div class="pg-fields" id="hgLevelLine">
+          <div><label class="field-label" for="hgTier">目标层级</label><select class="input" id="hgTier"></select></div>
+          <div id="hgScopeBox">
+            <label for="hgScope" class="field-label">累计范围</label>
+            <select id="hgScope" class="input">
+              <option value="tier">仅选定层级</option>
+              <option value="type">所有层级</option>
+              <option value="legacy">原类型（含子类）</option>
+              <option value="above">选定层级及以上</option>
+            </select>
+          </div>
+          <div id="hgRoleBox" hidden>
+            <label class="field-label" for="hgAuthor">本人署名</label>
+            <select class="input" id="hgAuthor">
+              <option value="">不限署名</option>
+              <option value="leadAuthors">一作或共同一作</option>
+              <option value="first">仅第一作者</option>
+              <option value="cofirst">仅共同一作</option>
+              <option value="corresponding">通讯作者</option>
+              <option value="other">其他作者</option>
+            </select>
+          </div>
+          <div id="hgPhaseBox"><label class="field-label" for="hgPhase">目标阶段</label>
+            <select class="input" id="hgPhase"><option value="next">下一目标</option><option value="higher">更高目标</option></select>
+          </div>
+        </div>
+        <div class="pg-fields" id="hgDates">
+          <div id="hgYearBox" hidden><label class="field-label" for="hgYear">发表年份</label><select class="input" id="hgYear"></select></div>
+          <div><label class="field-label" for="hgDue">计划完成日</label><input type="date" id="hgDue" class="input"></div>
+          <div><label class="field-label" id="hgNameLabel" for="hgTitle">目标名称</label>
+            <input class="input" id="hgTitle" required maxlength="120" placeholder="例如，第一次在国际会议上作报告"></div>
+        </div>
+        <div class="hw-range" id="hgManual">
+          <label for="hgProgress">当前进度</label><input type="range" min="0" max="99" step="1" id="hgProgress">
+          <output for="hgProgress" id="hgValue"></output>
+        </div>
+        <div id="hgCurrent" aria-live="polite"></div>
+        <details id="hgMatchDetail" hidden><summary id="hgMatchSummary"></summary><ol id="hgMatches"></ol></details>
+        <details id="hgExtra">
+          <summary>下一步与备注</summary>
+          <textarea class="input" maxlength="1200" rows="2" id="hgNote" aria-label="下一步与备注" placeholder="写下接下来准备做的事"></textarea>
+        </details>
+        <p class="hw-tip" id="hgHelp"></p>
+        <div class="hw-actions">
+          <button class="btn" type="button" id="hgRemove">移入回收站</button>
+          <button class="btn" type="button" id="hgRecord" hidden>记录论文</button>
+          <button class="btn" type="submit" id="hgSave">保存目标</button>
+          <button class="btn btn-primary" type="submit" id="hgFinish">达成并记录</button>
+        </div>
+      </form>
+    </div>
+
+
+  </dialog>
   <script src="js/achievements.js"></script>
+  <script src="js/journal-covers.js"></script>
+  <script src="js/honor-art.js"></script>
+  <script src="js/honor-wall.js"></script>
+  <script src="js/honor-links.js"></script>
   <script src="js/site.js"></script>
   <script src="js/reports.js"></script>
   <script src="js/github.js"></script>

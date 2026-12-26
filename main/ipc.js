@@ -45,6 +45,7 @@ function registerIpc(backup) {
   };
   require('./manuscript-service').register(ipcMain);
   require('./writing-service').register(ipcMain);
+  require('./treasure-service').register(ipcMain);
   require('./figure-export').register(ipcMain);
   require('./origin-connect').register(ipcMain);
   /* ---------- 通用 ---------- */

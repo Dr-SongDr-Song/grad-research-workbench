@@ -12,12 +12,20 @@ contextBridge.exposeInMainWorld('api', {
     getAutoLaunch: () => ipcRenderer.invoke('app:getAutoLaunch'),
     setAutoLaunch: (on) => ipcRenderer.invoke('app:setAutoLaunch', on)
   },
+  resources: {
+    status: () => ipcRenderer.invoke('resources:status'),
+    history: (day) => ipcRenderer.invoke('resources:history', day),
+    detail: (day,at) => ipcRenderer.invoke('resources:detail', day,at),
+    enabled: (flag) => ipcRenderer.invoke('resources:enabled', flag),
+    folder: () => ipcRenderer.invoke('resources:folder')
+  },
   figureExport: {
     save: payload => ipcRenderer.invoke('figure:saveImage', payload)
   },
   originStyle: {
     inspect: () => ipcRenderer.invoke('origin-style:inspect'),
-    apply: settings => ipcRenderer.invoke('origin-style:apply', settings)
+    inspectPalette: () => ipcRenderer.invoke('origin-style:inspect-palette'),
+    apply: (settings, stamp) => ipcRenderer.invoke('origin-style:apply', settings, stamp)
   },
   writing: {
     pickImages: () => ipcRenderer.invoke('writing:pickImages'),
@@ -69,6 +77,12 @@ contextBridge.exposeInMainWorld('api', {
     current: () => ipcRenderer.invoke('reader:current'),
     state: () => ipcRenderer.invoke('reader:state'),
     post: (apiPath, body) => ipcRenderer.invoke('reader:post', apiPath, body)
+  },
+  treasures: {
+    addFile: (data, name, details) => ipcRenderer.invoke('treasures:addFile', data, name, details),
+    preview: (id, full) => ipcRenderer.invoke('treasures:preview', id, full),
+    reveal: id => ipcRenderer.invoke('treasures:reveal', id),
+    stars: change => ipcRenderer.invoke('treasures:stars', change)
   },
   gallery: {
     url: () => ipcRenderer.invoke('gallery:url'),

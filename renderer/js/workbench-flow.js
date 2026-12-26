@@ -4,11 +4,11 @@
   const groups=[
     ['日常安排',['today','tasks','dailyPlan','time','board','reports']],
     ['科研与写作',['pm','lab','literature','submissions','revisions','compare','graduation','projects','assistant','inspirations','reader','achievements']],
-    ['素材与工具',['gallery','originLayout','realspace','watermark','github','site']],
-    ['个人与系统',['assetTrends','financeRecords','cityCost','fitness','power','usage','settings']]
+    ['素材与工具',['gallery','palette','treasures','originLayout','realspace','watermark','github','site']],
+    ['个人与系统',['assetTrends','financeRecords','cityCost','fitness','power','resources','usage','settings']]
   ];
   const pages=groups.flatMap(([,keys])=>keys);
-  const category=page=>groups.find(([,keys])=>keys.includes(page))?.[0]||'工作台';
+  const category=page=>groups.find(([,keys])=>keys.includes(window.CompactNav.primary(page)))?.[0]||'工作台';
   const labels=new Map([...el('nav').querySelectorAll('.nav-item')].map(n=>[n.dataset.page,n.querySelector('span:not(.nav-ico)')?.textContent.trim()]));
   const name=page=>labels.get(page)||'工作台';
   const report=err=>App.toast(err?.message||'操作未完成，请重试。','error');
@@ -52,11 +52,11 @@
   function groupNav(nav,custom,grouped=true) {
     if (!nav) return;
     const items=[...nav.querySelectorAll('.nav-item')];
-    if (!custom) items.sort((a,b)=>pages.indexOf(a.dataset.page)-pages.indexOf(b.dataset.page));
+    if (!custom) items.sort((a,b)=>pages.indexOf(window.CompactNav.primary(a.dataset.page))-pages.indexOf(window.CompactNav.primary(b.dataset.page)));
     else if (grouped) {
       // Stable sort preserves the saved order inside each section.
       const rank=new Map(groups.flatMap(([,keys],i)=>keys.map(key=>[key,i])));
-      items.sort((a,b)=>(rank.get(a.dataset.page)??groups.length)-(rank.get(b.dataset.page)??groups.length));
+      items.sort((a,b)=>(rank.get(window.CompactNav.primary(a.dataset.page))??groups.length)-(rank.get(window.CompactNav.primary(b.dataset.page))??groups.length));
     }
     nav.classList.toggle('flow-grouped',grouped);
     const next=[];
@@ -195,6 +195,13 @@
 
   async function openRecord(kind,row) {
     if (kind==='tasks') return Tasks.openFromPage(row.id);
+    if (kind==='achievements') {
+      if (await App.navigate('achievements')) {
+        if (Achievements.current.some(r=>r.id===row.id)) HonorWall.feed(row.id);
+        else App.toast('关联成果已变更，请刷新后重试。','info');
+      }
+      return;
+    }
     if (kind==='experiments') {
       if (await App.navigate('lab')) await LabNotebook.open(row.id);
     } else if (kind==='submissions') {
@@ -209,11 +216,12 @@
     if (kind==='tasks') return [row.status==='done'?'已完成':'待完成',row.dueDate?row.dueDate+' 截止':''];
     if (kind==='experiments') return [({planned:'计划中',running:'进行中',done:'已完成'})[row.status]||'实验',row.date];
     if (kind==='submissions') return [row.journal,row.manuscriptId];
+    if (kind==='achievements') return [row.venue,row.date];
     const stats=roundStats(row);
     return ['第 '+(row.round||1)+' 轮',stats.total?stats.done+' / '+stats.total+' 已核对':'待录入意见',row.deadline?row.deadline+' 截止':''];
   }
   const rowLabel=(kind,row)=>summaries(kind,row).filter(Boolean).join(' · ');
-  const kinds={tasks:'待办',experiments:'实验',submissions:'投稿',revisions:'返修'};
+  const kinds={tasks:'待办',experiments:'实验',submissions:'投稿',revisions:'返修',achievements:'成果'};
   function recordRow(kind,row,i,compact=false) {
     const title=row.title||'未命名'+kinds[kind];
     const info=rowLabel(kind,row);
@@ -234,7 +242,11 @@
       tasks:records[0].filter(t=>t.projectId===item.taskId).sort((a,b)=>Number(a.status==='done')-Number(b.status==='done')||earliest(a,b)),
       experiments:records[1].filter(x=>x.projectKey===item.key).sort(newest),
       submissions,
-      revisions:records[3].filter(r=>ids.has(r.submissionId)).sort((a,b)=>newest(a,b)||(b.round||0)-(a.round||0))
+      revisions:records[3].filter(r=>ids.has(r.submissionId)).sort((a,b)=>newest(a,b)||(b.round||0)-(a.round||0)),
+      achievements:records[4].filter(r=>{
+        const key=HonorLinks.sourceOf(r);
+        return key?key===item.key:ids.has(r.submissionId);
+      }).sort(newest)
     };
     let selected=sections.get(item.key)||names.find(k=>byKind[k].length)||'tasks';
     let limit=4,pendingOnly=false;
@@ -247,9 +259,10 @@
         tasks:hasFinished?(pendingOnly?'显示全部':'只看未完成'):'',
         experiments:rows.length?'打开记录本 →':'',
         submissions:'＋ 新增论文',
-        revisions:submissions.length===1?'打开投稿返修 →':submissions.length?'选择投稿':'＋ 新建投稿'
+        revisions:submissions.length===1?'打开投稿返修 →':submissions.length?'选择投稿':'＋ 新建投稿',
+        achievements:'＋ 记录论文'
       };
-      const empty={tasks:'还没有关联待办。',experiments:'可新建实验，或在实验记录本里编辑已有记录的科研条目。',submissions:'可新建投稿，也可以在投稿追踪里关联已有稿件。',revisions:'在关联的投稿中开始返修，随后可以从这里回到对应轮次。'};
+      const empty={tasks:'还没有关联待办。',experiments:'可新建实验，或在实验记录本里编辑已有记录的科研条目。',submissions:'可新建投稿，也可以在投稿追踪里关联已有稿件。',revisions:'在关联的投稿中开始返修，随后可以从这里回到对应轮次。',achievements:'可直接记录论文，或在荣誉墙的论文详情中关联此条目。'};
       box.innerHTML=`<div class="flow-record-head">
         <div class="flow-tabs" role="group" aria-label="按类型查看关联记录">${names.map(k=>
           `<button type="button" data-flow-kind="${k}" aria-pressed="${selected===k}">${kinds[k]} <b>${unavailable(k)?'–':byKind[k].length}</b></button>`).join('')}</div>
@@ -272,6 +285,7 @@
         else if (d.flowRow!==undefined) await openRecord(selected,visibleRows()[+d.flowRow]);
         else if (d.flowAdd!==undefined) {
           if (selected==='tasks') {pendingOnly=!pendingOnly;limit=4;draw();}
+          else if (selected==='achievements') await HonorLinks.fromProject(item.key);
           else if (selected==='experiments') {
             if (await App.navigate('lab')) await LabNotebook.openProject(item.key);
           } else if (selected==='revisions'&&submissions.length===1) {

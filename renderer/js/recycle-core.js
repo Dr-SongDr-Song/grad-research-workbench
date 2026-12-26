@@ -8,8 +8,8 @@
 })(function(){
   const names={
     figurePlots:'科研单图',figureLayouts:'组图方案',originStyles:'Origin 样式',revisions:'返修轮次',submissions:'投稿',experiments:'实验记录',tasks:'待办',projects:'项目',pmProjects:'科研条目',
-    literature:'文献',litCollections:'文献分类',litRelations:'文献关联',achievements:'个人成果',reports:'日报与周报',
-    inspirations:'灵感',dailyPlans:'日程',dailyTemplates:'日模板',weeklyTemplates:'周模板',timeLogs:'时间记录',
+    literature:'文献',litCollections:'文献分类',litRelations:'文献关联',achievements:'个人成果',honorGoals:'荣誉目标',reports:'日报与周报',
+    treasures:'宝藏收藏',treasureFolders:'收藏分类',inspirations:'灵感',dailyPlans:'日程',dailyTemplates:'日模板',weeklyTemplates:'周模板',timeLogs:'时间记录',
     fitnessLogs:'运动记录',fitnessPlans:'运动计划',dailyFinances:'每日收支',monthlyFinances:'每月收支',
     graduation:'毕业与求职记录',githubSubs:'GitHub 订阅',assistantSessions:'AI 会话',assistantMessages:'对话消息',
     pmFiles:'条目文件索引',agentTasks:'后台任务记录'
@@ -60,6 +60,8 @@
       assert(!row[k]||!list.some(x=>x[k]===row[k]),'相同日期或编号已有记录。请先核对现有内容。');
     }
     if(d==='literature'&&row.zoteroKey) assert(!list.some(x=>x.zoteroKey===row.zoteroKey),'该文献已经重新导入，请先核对。');
+    if(d==='treasureFolders')assert(!list.some(x=>x.name.trim().toLowerCase()===row.name.trim().toLowerCase()),'已有同名分类，请先重命名再恢复。');
+    if(d==='treasures' && row.galleryId) assert(!list.some(x=>x.galleryId===row.galleryId),'这张图已重新收藏。如需恢复之前的批注，请先移除新收藏。');
     if(d==='originStyles')assert(!list.some(x=>x.name===row.name),'已有同名 Origin 样式，请先核对名称。');
     if(d==='figureLayouts')assert(!list.some(x=>x.name===row.name),'当前已有同名的组图方案，请先另存或移除同名方案。');
     if(d==='fitnessLogs'&&row.planId) assert(!list.some(x=>x.planId===row.planId&&x.date===row.date),'当天已有同一计划的打卡。');

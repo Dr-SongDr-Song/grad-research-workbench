@@ -197,6 +197,10 @@ if (gotLock) {
       }
     });
     registerIpc(backup);
+    if (process.platform === 'win32') {
+      try { require('./resource-meter').install(app, () => mainWindow); }
+      catch (error) { console.error('[resource-meter]', error.message); }
+    }
     backupService=backup;
     workbenchSync.start().catch(() => {});
     createWindow();
@@ -610,5 +614,3 @@ if (gotLock) {
   });
  });
 })();
-
-

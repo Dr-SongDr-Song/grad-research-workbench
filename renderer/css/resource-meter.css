@@ -1,0 +1,96 @@
+/* Workbench desktop · resource history */
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav .nav-item.active[data-page="resources"]:not(.nav-hidden):not([hidden]){background:#007e73!important;color:white!important}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav .nav-item.active[data-page="resources"]:not(.nav-hidden):not([hidden]) .nav-ico svg{color:white!important}
+#page-resources {--rm-border:#dbe4ef;--rm-muted:#586d85;--rm-color:#057a69;color:#172f49;min-width:0}
+#page-resources .rm-wrap {font:14px/1.5 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;max-width:1650px;margin:0 auto 28px}
+#page-resources :is(button,input,select){font:inherit;font-size:13px;color:#28445e}
+#page-resources :is(button,select,input[type=time]){border:1px solid #d6e0ec;border-radius:7px;padding:6px 11px;min-height:33px;background:white;line-height:1.4}
+#page-resources :is(button,select):not(:disabled) {cursor:pointer}
+#page-resources button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:border-color .13s,background .13s,color .13s}
+#page-resources button:not(:disabled):hover {background:#f2f7fc;border-color:#9db8d4}
+#page-resources :disabled {opacity:.57;cursor:default}
+#page-resources :is(.rm-top,.rm-title,.rm-actions,.rm-tools,.rm-pick,.rm-steps,.rm-name,.rm-zoom) {display:flex;align-items:center;gap:8px}
+#page-resources :is(.rm-top,.rm-tools) {justify-content:space-between;flex-wrap:wrap}
+#page-resources :is(h1,h2) {font-family:inherit!important;letter-spacing:0!important;color:#142f49!important;margin:0!important;line-height:1.4}
+#page-resources h1 {font-size:25px!important;font-weight:750}
+#page-resources h2 {font-size:16px!important;font-weight:700}
+#page-resources h2 span {font-size:12px;margin-left:7px;font-weight:500;color:var(--rm-muted)}
+#page-resources svg {fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px}
+#page-resources .rm-actions button[data-rm=pause]{background:#164f9b!important;border-color:#164f9b!important;color:white!important}
+#page-resources .rm-actions button[data-rm=pause]:not(:disabled):hover{background:#123e80!important}
+#page-resources #rm-state {display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#786128;background:#fff6dc;padding:4px 10px;border-radius:20px;margin-left:5px}
+#page-resources #rm-state:before{content:'';display:block;width:7px;height:7px;border-radius:50%;background:currentColor}
+#page-resources #rm-state.running {color:#047565;background:#dcf3ed}
+#page-resources .rm-caption {font-size:13px;color:var(--rm-muted);margin:4px 0 14px}
+#page-resources #rm-warning:not([hidden]){padding:9px 14px;background:#fff3de;color:#884814;border-radius:8px;margin:10px 0}
+#page-resources .rm-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:12px}
+#page-resources .rm-tiles button{position:relative;display:block;min-width:0;text-align:left;padding:11px clamp(10px,1vw,18px);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #23395406}
+#page-resources .rm-tiles button[aria-pressed=true]{border-color:var(--tint);background:color-mix(in srgb,var(--tint) 5%,white);box-shadow:inset 0 2px 0 var(--tint)}
+#page-resources .rm-tiles button span{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#334d67}
+#page-resources .rm-tiles i{width:9px;height:9px;background:var(--tint);border-radius:3px}
+#page-resources .rm-tiles b{font-family:"Segoe UI",sans-serif;font-size:clamp(20px,1.9vw,29px);color:#112d47;letter-spacing:-.7px;line-height:1.6;font-weight:650}
+#page-resources .rm-tiles small{font-size:12px;color:var(--rm-muted)}
+#page-resources .rm-tiles em{display:block;font-size:12px;color:var(--rm-muted);font-style:normal;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-height:16px}
+#page-resources .rm-panel {border:1px solid var(--rm-border);border-radius:12px;background:white;box-shadow:0 2px 5px #1c355806;margin:12px 0;overflow:hidden}
+#page-resources .rm-chart{padding:13px 19px 9px}
+#page-resources .rm-tools {gap:12px}
+#page-resources .rm-zoom {background:#f0f4f8;padding:3px;border-radius:8px;gap:2px}
+#page-resources .rm-zoom button{background:transparent;border:none;padding:5px 11px;min-height:26px;color:#465d76}
+#page-resources .rm-zoom button[aria-pressed=true]{background:#fff;color:#144f98;font-weight:650;box-shadow:0 1px 4px #13325120}
+#page-resources .rm-pick{margin-left:auto;gap:6px}
+#page-resources :is(.rm-pick select,.rm-pick input,.rm-pick button){padding:5px 9px}
+#page-resources .rm-pick input{width:119px}
+#page-resources .rm-pick input::-webkit-calendar-picker-indicator {cursor:pointer}
+#page-resources .rm-pick button{color:#1159ac}
+#page-resources .rm-pick button:disabled{color:#586d85;opacity:1;background:#f7f9fb}
+#page-resources .rm-plot{position:relative;margin:6px 0 0}
+#page-resources canvas{display:block;width:100%;height:clamp(132px,16vh,202px);cursor:crosshair}
+#page-resources output{position:absolute;top:2px;pointer-events:none;background:#112d47ed;color:white;font-size:12px;border-radius:5px;padding:5px 9px}
+#page-resources .rm-steps{margin:5px 0 0 35px}
+#page-resources .rm-steps button{min-height:25px;width:26px;padding:2px;background:#f7f9fb;border-color:#e2eaf2}
+#page-resources .rm-steps input{width:100%;min-width:0;padding:0;flex:1;height:15px;accent-color:var(--rm-color);cursor:pointer}
+#page-resources #rm-count{flex:none;font-size:12px;color:var(--rm-muted);min-width:52px;text-align:right}
+#page-resources .rm-ranking .rm-tools{padding:14px 19px 10px}
+#page-resources .rm-window{font-size:13px;color:var(--rm-color);font-weight:600}
+#page-resources .rm-hint{color:var(--rm-muted);font-size:12px;margin:-3px 19px 11px}
+#page-resources table {border-collapse:collapse;border:none;table-layout:fixed;width:100%;font-size:13px;margin:0}
+#page-resources :is(th,td){text-align:right;padding:6px 16px;line-height:1.4;font-size:13px;border:0;border-top:1px solid #edf1f5;background:transparent;white-space:nowrap}
+#page-resources th {padding-block:7px;font-weight:500;font-size:12px;color:var(--rm-muted);background:#f5f8fc}
+#page-resources :is(td,th):first-child{width:68px;text-align:center;color:var(--rm-muted)}
+#page-resources :is(td,th):nth-child(2){width:34%;text-align:left}
+#page-resources :is(td,th):nth-child(3){text-align:left}
+#page-resources :is(td,th):nth-last-child(-n+2){width:14%}
+#page-resources tbody tr:hover {background:#f7fafe}
+#page-resources .rm-name > :is(b,small){text-overflow:ellipsis;overflow:hidden}
+#page-resources .rm-name b{font-weight:600}
+#page-resources .rm-name :is(small,em) {font-size:12px;color:#5b7189;font-style:normal}
+#page-resources .rm-name em{flex:none}
+#page-resources .rm-meter{display:block;height:6px;border-radius:5px;background:#edf2f6}
+#page-resources .rm-meter i{display:block;background:var(--rm-color);height:100%;min-width:2px;border-radius:5px}
+#page-resources td strong{color:var(--rm-color);font-weight:650}
+#page-resources .rm-notes{margin:15px 2px;color:var(--rm-muted);font-size:13px;line-height:1.65}
+#page-resources .rm-notes summary{cursor:pointer}
+#page-resources .rm-empty{padding:30px;text-align:center;color:var(--rm-muted)}
+@media(max-width:1150px){
+ #page-resources .rm-tiles{gap:6px}
+ #page-resources .rm-tiles button{padding:10px 8px}
+ #page-resources .rm-tiles small{font-size:11px}
+ #page-resources .rm-tiles em{font-size:11px}
+ #page-resources :is(th,td){padding:8px}
+ #page-resources :is(td,th):first-child{width:46px}
+ #page-resources :is(td,th):nth-last-child(-n+2){width:15%}
+ #page-resources .rm-chart{padding:11px 12px 8px}
+ #page-resources .rm-tools{gap:6px}
+ #page-resources .rm-zoom button{padding:4px 7px}
+}
+@media(max-width:980px){
+ #page-resources .rm-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #page-resources .rm-tiles button{padding:9px 11px}
+ #page-resources .rm-tiles button div{position:absolute;top:2px;right:10px}
+ #page-resources .rm-tiles b{font-size:18px}
+ #page-resources .rm-tiles em{margin-top:5px}
+ #page-resources .rm-name small{display:none}
+ #page-resources .rm-pick{gap:4px}
+ #page-resources .rm-pick :is(button,input,select){font-size:12px;padding:4px 6px}
+ #page-resources .rm-pick input{width:112px}
+}

@@ -97,14 +97,182 @@ function fmtCountdown(dateStr,stage){
  return {text:`剩 ${d} 天`,cls:'ok'};
 }
 
-const library=[["第一级：综合顶刊","Nature","1区Top","48–50","综合科学天花板。要求工作能改变领域认知，通常需要机制、材料体系、反应路径、系统验证同时突破。",100,null],[null,"Science","1区Top","44–46","对“概念突破”要求极高，强调普适科学意义。光热 CO₂RR 若涉及新物理机制、新能量利用范式，有机会。",99,null],[null,"Cell","1区Top","40+","更偏交叉科学与重大能源环境问题。纯催化不容易，需要能源、生物、环境交叉意义。",97,null],["第二级：Nature / Cell 大子刊、能源催化天花板","Nature Energy","1区Top","60+","能源领域绝对顶刊。光热 CO₂RR 极其对口，但要求“能源意义”远大于单纯性能提升。",98,null],[null,"Nature Catalysis","1区Top","40+","催化方向最高平台之一。强调机制深度、活性位点、催化规律与普适性。",96,null],[null,"Nature Materials","1区Top","38+","更强调材料本身突破，例如新型光热平台、界面电子结构革命性设计。",96,null],[null,"Joule","1区Top","35+","Cell Press 能源旗舰。偏能源系统与太阳燃料，适合高能效光热 CO₂ 转化。",91,null],[null,"Energy & Environmental Science","1区Top","30+","光催化/光热 CO₂RR 最核心期刊之一。圈内认可度极高。",88,null],[null,"Chem","1区Top","19–20","Cell 化学旗舰。强调化学逻辑、催化机制与材料设计统一。",88,null],[null,"Materials Today","1区Top","20+","材料领域声誉极高，对新型催化材料体系较友好。",86,null],[null,"Chemical Society Reviews","1区Top","35+","综述天花板，通常需要团队已有长期积累。",94,null],[null,"Nature Reviews Chemistry","1区Top","50+","顶级综述刊，不适合作为常规研究论文目标。",96,null],["第三级：小子刊 / 好一区 / 强材料能源化学","Advanced Materials (AM)","1区Top","26+","材料领域顶刊，对光热材料与界面设计非常友好。",84,null],[null,"Advanced Energy Materials (AEM)","1区Top","26+","光热 CO₂RR 高度匹配，是能源材料方向核心目标刊。",82,null],[null,"Advanced Functional Materials (AFM)","1区Top","18–19","强调功能调控、界面、电荷行为。",76,null],[null,"ACS Energy Letters","1区Top","18+","能源快报顶刊，适合高亮点短文。",78,null],[null,"JACS","1区Top","15–16","化学界绝对核心期刊，机制要求极高。",93,null],[null,"Angewandte Chemie","1区Top","16+","声誉极高，偏概念创新与化学逻辑。",92,null],[null,"Nature Communications","1区Top","15–16","综合强刊，完整故事型文章非常适合。",82,null],[null,"Matter","1区Top","17+","Cell 材料旗舰，适合材料与能源结合工作。",77,null],[null,"Science Advances","1区Top","13–14","综合强刊，适合跨学科能源催化。",78,null],[null,"CCS Chemistry","1区Top","8–10","中国化学会旗舰，国际声誉快速上升。",70,null],[null,"Nature Synthesis","1区Top","15+","若涉及 C1/C2 产物定向催化与合成逻辑，匹配度高。",85,null],[null,"National Science Review","1区Top","18–20","国内综合顶刊，认可度很高。",82,null],[null,"Science Bulletin","1区Top","18+","国内综合强刊，能源催化文章较多。",75,null],[null,"Nano-Micro Letters","1区Top","25+","纳米能源材料领域近年极强。",70,null],[null,"ACS Nano","1区Top","15–16","纳米结构与等离激元光热方向非常匹配。",76,null],[null,"Nano Letters","2区Top","9–10","声誉明显高于 IF，适合机制型短文。",52,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=r0O8xD"],[null,"Advanced Science","1区Top","14–16","Wiley OA 强刊，发文量大但认可度仍高。",68,null],["第四级：普通一区 / 稳健高水平目标","ACS Catalysis","1区Top","13+","催化方向核心期刊，圈内认可度极高。",74,"核验：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=DMLO65"],[null,"Applied Catalysis B: Environmental","1区Top","20+","环境能源催化顶级应用刊。光热 CO₂RR 极其对口。",78,"核验：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=0pWRNr"],[null,"Chemical Engineering Journal (CEJ)","1区Top","13+","工程与应用导向强刊。",62,"核验：2025中科院大类为材料科学1区Top；来源: https://www.ablesci.com/journal/detail?id=w5g8JD"],[null,"Nano Energy","2区Top","16–17","光热、太阳燃料、纳米能源材料非常匹配。",50,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=DGWMWD"],[null,"Small","2区Top","13+","纳米与功能材料方向强刊。",40,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=pq49Lr"],[null,"Small Methods","2区","10–11","偏原位表征、器件与方法学创新。",36,"校正：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=5VMLWp"],[null,"Journal of Materials Chemistry A","2区","9–10","能源材料经典期刊，方向高度对口。",45,"校正：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=pqOAPD"],[null,"Green Chemistry","1区Top","9–10","绿色转化与可持续 CO₂ 利用。",57,null],[null,"Chemical Science","1区Top","7–8","RSC旗舰，机制型文章很合适。",65,null],[null,"Chem Catalysis","1区Top","11–12","Cell 催化子刊，近年上升很快。",69,null],[null,"Journal of Catalysis","1区Top","7–8","老牌催化经典刊，更看重催化科学本身。",65,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=DlNm0p"],[null,"Journal of Energy Chemistry","1区Top","13–14","国内能源化学核心强刊。",60,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=pPYMB5"],[null,"EES Catalysis","新刊/待核","暂无稳定IF","EES 子刊，未来潜力很大。",55,"新刊分区仍需以最新中科院正式表/单位认定为准；暂不按三区处理。"],[null,"Environmental Science & Technology","1区Top","10–11","若涉及碳循环、环境评价非常合适。",70,null],[null,"ACS Central Science","1区Top","18+","ACS综合旗舰，难度很高。",88,null],[null,"JACS Au","1区Top","8–9","JACS OA 子刊，认可度不错。",60,null],[null,"Carbon","2区Top","10–11","碳材料与吸附催化经典期刊。",38,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=Q5yj3D"],[null,"Green Energy & Environment","1区Top","13–14","国内能源环境方向上升较快。",52,"校正：2025中科院大类为工程技术1区Top；来源: https://sci.justscience.cn/details.html?id=13084&sci=1"],[null,"Carbon Energy","1区Top","18–20","碳能源材料方向近年非常强势。",55,"核验：2025中科院大类为材料科学1区Top；来源: https://www.ablesci.com/journal/detail?id=DG6Rv5"],[null,"Small Science","2区","10+","新兴材料综合刊，成长很快。",34,"校正：2025中科院大类为材料科学2区；来源: https://www.letpub.com.cn/index.php?journalid=39816&page=journalapp&view=detail&xuanxiangk_id=2"],["第五级：好二区 / 命中率与质量平衡","ACS Applied Materials & Interfaces","2区Top","8–9","应用材料大刊，认可度很高。",42,"核验：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=95EBBD"],[null,"ACS Sustainable Chemistry & Engineering","1区Top","7–8","可持续催化与绿色工程方向主流刊。",56,"校正：2025中科院大类为化学1区Top；来源: https://www.iikx.com/sci/medcine/37816.html"],[null,"ChemSusChem","2区","7–8","可持续能源化学经典刊。",32,"核验：2025中科院大类为化学2区；来源: https://www.ablesci.com/journal/detail?id=npBKzr"],[null,"Journal of CO₂ Utilization","2区","7–8","CO₂ 转化方向专属核心期刊。",34,"核验：2025中科院大类为工程技术2区；来源: https://www.ablesci.com/journal/detail?id=5KA8jD"],[null,"Applied Surface Science","2区","6–7","表面电子结构与缺陷工程方向对口。",32,"核验：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=XDZOOr"],[null,"Materials Today Chemistry","2区Top","8+","材料化学应用方向。",35,"校正：2025中科院大类为化学2区Top；来源: https://www.ablesci.com/journal/detail?id=52z7x5"],[null,"Journal of Environmental Chemical Engineering","2区","7–8","环境与应用导向较强。",27,"核验：2025中科院大类为工程技术2区；来源: https://www.ablesci.com/journal/detail?id=pKBywD"],[null,"Environmental Science: Nano","3区","7–8","纳米环境能源交叉方向。",0,"校正：2025中科院大类为环境科学与生态学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=rA14er"],[null,"Science China Chemistry","1区Top","9–10","国内高水平综合化学刊。",56,"校正：2025中科院大类为化学1区Top；来源: https://www.iikx.com/sci/chemistry/16970.html"],[null,"Science China Materials","1区Top","8–9","材料方向认可度不错。",54,"校正：2025中科院大类为材料科学1区Top；来源: https://www.ablesci.com/journal/detail?id=rA1bEr"],[null,"Chinese Journal of Catalysis","1区Top","9–10","催化学报，国内催化圈认可度很高。",60,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=BDa825"],[null,"Chinese Chemical Letters","1区Top","8–9","快报类期刊，速度快。",50,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=95EvqD"],[null,"Acta Physico-Chimica Sinica","2区","9–10","物化学报近年提升明显。",35,"校正：2025中科院大类为化学2区；来源: https://www.ablesci.com/journal/detail?id=2r7VYD"],[null,"Solar RRL","3区","6–7","太阳燃料与光催化方向较合适。",0,"校正：2025中科院大类为材料科学3区；按“三区=0”标准置0；来源: https://www.iikx.com/sci/technology/37826.html"],[null,"ACS Applied Energy Materials","3区","5–6","能源应用材料方向。",0,"校正：2025中科院大类为材料科学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=p36JOr"],["第六级：普通二区 / 保底但仍不差","Catalysis Science & Technology","3区","4–5","RSC 催化核心刊，方向非常对口。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=DlaYPr"],[null,"ChemCatChem","3区","4–5","欧洲催化经典刊，口碑稳定。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=W5O3Q5"],[null,"Sustainable Energy & Fuels","4区","4–5","RSC 能源燃料期刊。",0,"校正：2025中科院大类为材料科学4区；按“三区/四区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=5KA6er"],[null,"Molecular Catalysis","3区","4–5","偏催化机制与材料。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=DYY1VD"],[null,"Fuel","2区","6–7","若涉及燃料化学品生成，可考虑。",36,null],[null,"International Journal of Hydrogen Energy","2区",7,"若涉及制氢耦合体系可投稿。",30,"核验：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=W5O0mr"],[null,"Catalysis Today","2区","5–6","老牌催化期刊，专题较多。",22,"核验：2025中科院大类为化学2区；来源: https://www.ablesci.com/journal/detail?id=npBJxp"],[null,"Reaction Chemistry & Engineering","3区","4–5","偏动力学、反应器与工程强化。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.iikx.com/sci/other/19562.html"],[null,"Applied Energy","待核","11.0","能源系统与工程应用",null,"2024 IF 来源 https://www.bioxbio.com/journal/APPL-ENERG"],[null,"Energy","待核","9.4","能源转换与系统分析",null,"2024 IF 来源 https://www.bioxbio.com/journal/ENERGY"],[null,"Energy Conversion and Management","待核","10.9","能量转换、效率与过程优化",null,"2024 IF 来源 https://www.bioxbio.com/journal/ENERG-CONVERS-MANAGE"],[null,"Applied Catalysis A: General","待核","4.8","多相催化与构效关系",null,"2024 IF 来源 https://www.bioxbio.com/journal/APPL-CATAL-A-GEN"],[null,"Catalysis Letters","待核","2.4","催化反应与机理",null,"2024 IF 来源 https://www.bioxbio.com/journal/CATAL-LETT"],[null,"Industrial & Engineering Chemistry Research","待核","3.9","反应工程、过程设计与放大",null,"2024 IF 来源 https://www.bioxbio.com/journal/IND-ENG-CHEM-RES"],[null,"Journal of Power Sources","待核","7.9","电池、燃料电池与储能材料",null,"2024 IF 来源 https://www.bioxbio.com/journal/J-POWER-SOURCES"],[null,"Renewable Energy","待核","9.1","可再生能源利用与太阳能转换",null,"2024 IF 来源 https://www.bioxbio.com/journal/RENEW-ENERG"],[null,"Journal of Colloid and Interface Science","待核","待核","胶体、表面与金属氧化物界面",null,"分区与 IF 尚未核实"],[null,"Applied Catalysis B: Environment and Energy","待核","待核","环境与能源催化",null,"分区与 IF 尚未核实"],[null,"Computational Materials Science","待核","待核","计算材料与数据驱动建模",null,"分区与 IF 尚未核实"],[null,"Digital Discovery","待核","待核","数字化化学与可复现工作流",null,"分区与 IF 尚未核实"],[null,"Journal of Chemical Information and Modeling","待核","待核","化学信息与预测模型",null,"分区与 IF 尚未核实"]];
-const keyJ=n=>String(n||'').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g,'');
-const lookup=n=>library.find(r=>keyJ(r[1])===keyJ(n));
+const library=[
+["第一级：综合顶刊","Nature","1区Top","48–50","综合科学天花板。要求工作能改变领域认知，通常需要机制、材料体系、反应路径、系统验证同时突破。",100,null,{"topics":["综合与化学"]}],
+[null,"Science","1区Top","44–46","对“概念突破”要求极高，强调普适科学意义。光热 CO₂RR 若涉及新物理机制、新能量利用范式，有机会。",99,null,{"topics":["综合与化学"]}],
+[null,"Cell","1区Top","40+","更偏交叉科学与重大能源环境问题。纯催化不容易，需要能源、生物、环境交叉意义。",97,null,{"topics":["综合与化学"]}],
+["第二级：Nature / Cell 大子刊、能源催化天花板","Nature Energy","1区Top","60+","能源领域绝对顶刊。光热 CO₂RR 极其对口，但要求“能源意义”远大于单纯性能提升。",98,null,{"topics":["能源与燃料"]}],
+[null,"Nature Catalysis","1区Top","40+","催化方向最高平台之一。强调机制深度、活性位点、催化规律与普适性。",96,null,{"topics":["催化与转化"]}],
+[null,"Nature Materials","1区Top","38+","更强调材料本身突破，例如新型光热平台、界面电子结构革命性设计。",96,null,{"topics":["材料与储能"]}],
+[null,"Joule","1区Top","35+","Cell Press 能源旗舰。偏能源系统与太阳燃料，适合高能效光热 CO₂ 转化。",91,null,{"topics":["能源与燃料"]}],
+[null,"Energy & Environmental Science","1区Top","30+","光催化/光热 CO₂RR 最核心期刊之一。圈内认可度极高。",88,null,{"topics":["能源与燃料","催化与转化","环境与资源"]}],
+[null,"Chem","1区Top","19–20","Cell 化学旗舰。强调化学逻辑、催化机制与材料设计统一。",88,null,{"topics":["综合与化学"]}],
+[null,"Materials Today","1区Top","20+","材料领域声誉极高，对新型催化材料体系较友好。",86,null,{"topics":["材料与储能"]}],
+[null,"Chemical Society Reviews","1区Top","35+","综述天花板，通常需要团队已有长期积累。",94,null,{"topics":["综合与化学"]}],
+[null,"Nature Reviews Chemistry","1区Top","50+","顶级综述刊，不适合作为常规研究论文目标。",96,null,{"topics":["综合与化学"]}],
+["第三级：小子刊 / 好一区 / 强材料能源化学","Advanced Materials (AM)","1区Top","26+","材料领域顶刊，对光热材料与界面设计非常友好。",84,null,{"topics":["材料与储能"]}],
+[null,"Advanced Energy Materials (AEM)","1区Top","26+","光热 CO₂RR 高度匹配，是能源材料方向核心目标刊。",82,null,{"topics":["能源与燃料","材料与储能"]}],
+[null,"Advanced Functional Materials (AFM)","1区Top","18–19","强调功能调控、界面、电荷行为。",76,null,{"topics":["材料与储能"]}],
+[null,"ACS Energy Letters","1区Top","18+","能源快报顶刊，适合高亮点短文。",78,null,{"topics":["能源与燃料","材料与储能"]}],
+[null,"JACS","1区Top","15–16","化学界绝对核心期刊，机制要求极高。",93,null,{"topics":["综合与化学"]}],
+[null,"Angewandte Chemie","1区Top","16+","声誉极高，偏概念创新与化学逻辑。",92,null,{"topics":["综合与化学"]}],
+[null,"Nature Communications","1区Top","15–16","综合强刊，完整故事型文章非常适合。",82,null,{"topics":["综合与化学"]}],
+[null,"Matter","1区Top","17+","Cell 材料旗舰，适合材料与能源结合工作。",77,null,{"topics":["材料与储能"]}],
+[null,"Science Advances","1区Top","13–14","综合强刊，适合跨学科能源催化。",78,null,{"topics":["综合与化学"]}],
+[null,"CCS Chemistry","1区Top","8–10","中国化学会旗舰，国际声誉快速上升。",70,null,{"topics":["综合与化学"]}],
+[null,"Nature Synthesis","1区Top","15+","若涉及 C1/C2 产物定向催化与合成逻辑，匹配度高。",85,null,{"topics":["综合与化学"]}],
+[null,"National Science Review","1区Top","18–20","国内综合顶刊，认可度很高。",82,null,{"topics":["综合与化学"]}],
+[null,"Science Bulletin","1区Top","18+","国内综合强刊，能源催化文章较多。",75,null,{"topics":["综合与化学"]}],
+[null,"Nano-Micro Letters","1区Top","25+","纳米能源材料领域近年极强。",70,null,{"topics":["材料与储能"]}],
+[null,"ACS Nano","1区Top","15–16","纳米结构与等离激元光热方向非常匹配。",76,null,{"topics":["材料与储能"]}],
+[null,"Nano Letters","2区Top","9–10","声誉明显高于 IF，适合机制型短文。",52,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=r0O8xD",{"topics":["材料与储能"]}],
+[null,"Advanced Science","1区Top","14–16","Wiley OA 强刊，发文量大但认可度仍高。",68,null,{"topics":["材料与储能","综合与化学"]}],
+["第四级：普通一区 / 稳健高水平目标","ACS Catalysis","1区Top","13+","催化方向核心期刊，圈内认可度极高。",74,"核验：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=DMLO65",{"topics":["催化与转化"]}],
+[null,"Applied Catalysis B: Environmental","1区Top","20+","环境能源催化顶级应用刊。光热 CO₂RR 极其对口。",78,"核验：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=0pWRNr",{"topics":["催化与转化","环境与资源"]}],
+[null,"Chemical Engineering Journal (CEJ)","1区Top","13+","工程与应用导向强刊。",62,"核验：2025中科院大类为材料科学1区Top；来源: https://www.ablesci.com/journal/detail?id=w5g8JD",{"topics":["化工与分离"]}],
+[null,"Nano Energy","2区Top","16–17","光热、太阳燃料、纳米能源材料非常匹配。",50,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=DGWMWD",{"topics":["能源与燃料","材料与储能"]}],
+[null,"Small","2区Top","13+","纳米与功能材料方向强刊。",40,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=pq49Lr",{"topics":["材料与储能"]}],
+[null,"Small Methods","2区","10–11","偏原位表征、器件与方法学创新。",36,"校正：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=5VMLWp",{"topics":["材料与储能"]}],
+[null,"Journal of Materials Chemistry A","2区","9–10","能源材料经典期刊，方向高度对口。",45,"校正：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=pqOAPD",{"topics":["材料与储能"]}],
+[null,"Green Chemistry","1区Top","9–10","绿色转化与可持续 CO₂ 利用。",57,null,{"topics":["催化与转化","环境与资源"]}],
+[null,"Chemical Science","1区Top","7–8","RSC旗舰，机制型文章很合适。",65,null,{"topics":["综合与化学"]}],
+[null,"Chem Catalysis","1区Top","11–12","Cell 催化子刊，近年上升很快。",69,null,{"topics":["催化与转化"]}],
+[null,"Journal of Catalysis","1区Top","7–8","老牌催化经典刊，更看重催化科学本身。",65,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=DlNm0p",{"topics":["催化与转化"]}],
+[null,"Journal of Energy Chemistry","1区Top","13–14","国内能源化学核心强刊。",60,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=pPYMB5",{"topics":["能源与燃料","催化与转化"]}],
+[null,"EES Catalysis","待核","8.1","面向能源与环境催化。未查到 2025 年中科院大类分区，保留待核。",55,null,{"topics":["催化与转化"],"category":"","zoneUrl":"https://www.ablesci.com/journal/detail?id=52QYyp","ifUrl":"https://www.rsc.org/news/royal-society-of-chemistry-journal-citation-reports-released","official":"https://www.rsc.org/publishing/journals/ees-catalysis"}],
+[null,"Environmental Science & Technology","1区Top","10–11","若涉及碳循环、环境评价非常合适。",70,null,{"topics":["环境与资源"]}],
+[null,"ACS Central Science","1区Top","18+","ACS综合旗舰，难度很高。",88,null,{"topics":["综合与化学"]}],
+[null,"JACS Au","1区Top","8–9","JACS OA 子刊，认可度不错。",60,null,{"topics":["综合与化学"]}],
+[null,"Carbon","2区Top","10–11","碳材料与吸附催化经典期刊。",38,"校正：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=Q5yj3D",{"topics":["碳捕集与吸附","材料与储能"],"keywords":"多孔碳 活性炭"}],
+[null,"Green Energy & Environment","1区Top","13–14","国内能源环境方向上升较快。",52,"校正：2025中科院大类为工程技术1区Top；来源: https://sci.justscience.cn/details.html?id=13084&sci=1",{"topics":["能源与燃料","催化与转化","环境与资源"]}],
+[null,"Carbon Energy","1区Top","18–20","碳能源材料方向近年非常强势。",55,"核验：2025中科院大类为材料科学1区Top；来源: https://www.ablesci.com/journal/detail?id=DG6Rv5",{"topics":["能源与燃料","材料与储能"]}],
+[null,"Small Science","2区","10+","新兴材料综合刊，成长很快。",34,"校正：2025中科院大类为材料科学2区；来源: https://www.letpub.com.cn/index.php?journalid=39816&page=journalapp&view=detail&xuanxiangk_id=2",{"topics":["材料与储能"]}],
+["第五级：好二区 / 命中率与质量平衡","ACS Applied Materials & Interfaces","2区Top","8–9","应用材料大刊，认可度很高。",42,"核验：2025中科院大类为材料科学2区Top；来源: https://www.ablesci.com/journal/detail?id=95EBBD",{"topics":["材料与储能"]}],
+[null,"ACS Sustainable Chemistry & Engineering","1区Top","7–8","可持续催化与绿色工程方向主流刊。",56,"校正：2025中科院大类为化学1区Top；来源: https://www.iikx.com/sci/medcine/37816.html",{"topics":["催化与转化","化工与分离","环境与资源"]}],
+[null,"ChemSusChem","2区","7–8","可持续能源化学经典刊。",32,"核验：2025中科院大类为化学2区；来源: https://www.ablesci.com/journal/detail?id=npBKzr",{"topics":["能源与燃料","催化与转化"]}],
+[null,"Journal of CO₂ Utilization","2区","7–8","CO₂ 转化方向专属核心期刊。",34,"核验：2025中科院大类为工程技术2区；来源: https://www.ablesci.com/journal/detail?id=5KA8jD",{"topics":["碳捕集与吸附","催化与转化"],"keywords":"CO2 二氧化碳"}],
+[null,"Applied Surface Science","2区","6–7","表面电子结构与缺陷工程方向对口。",32,"核验：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=XDZOOr",{"topics":["材料与储能"]}],
+[null,"Materials Today Chemistry","2区Top","8+","材料化学应用方向。",35,"校正：2025中科院大类为化学2区Top；来源: https://www.ablesci.com/journal/detail?id=52z7x5",{"topics":["材料与储能"]}],
+[null,"Journal of Environmental Chemical Engineering","2区","7–8","环境与应用导向较强。",27,"核验：2025中科院大类为工程技术2区；来源: https://www.ablesci.com/journal/detail?id=pKBywD",{"topics":["碳捕集与吸附","化工与分离","环境与资源"]}],
+[null,"Environmental Science: Nano","3区","7–8","纳米环境能源交叉方向。",0,"校正：2025中科院大类为环境科学与生态学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=rA14er",{"topics":["环境与资源"]}],
+[null,"Science China Chemistry","1区Top","9–10","国内高水平综合化学刊。",56,"校正：2025中科院大类为化学1区Top；来源: https://www.iikx.com/sci/chemistry/16970.html",{"topics":["综合与化学"]}],
+[null,"Science China Materials","1区Top","8–9","材料方向认可度不错。",54,"校正：2025中科院大类为材料科学1区Top；来源: https://www.ablesci.com/journal/detail?id=rA1bEr",{"topics":["材料与储能"]}],
+[null,"Chinese Journal of Catalysis","1区Top","9–10","催化学报，国内催化圈认可度很高。",60,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=BDa825",{"topics":["催化与转化"]}],
+[null,"Chinese Chemical Letters","1区Top","8–9","快报类期刊，速度快。",50,"校正：2025中科院大类为化学1区Top；来源: https://www.ablesci.com/journal/detail?id=95EvqD",{"topics":["综合与化学"]}],
+[null,"Acta Physico-Chimica Sinica","2区","9–10","物化学报近年提升明显。",35,"校正：2025中科院大类为化学2区；来源: https://www.ablesci.com/journal/detail?id=2r7VYD",{"topics":["综合与化学"]}],
+[null,"Solar RRL","3区","6–7","太阳燃料与光催化方向较合适。",0,"校正：2025中科院大类为材料科学3区；按“三区=0”标准置0；来源: https://www.iikx.com/sci/technology/37826.html",{"topics":["能源与燃料","材料与储能"]}],
+[null,"ACS Applied Energy Materials","3区","5–6","能源应用材料方向。",0,"校正：2025中科院大类为材料科学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=p36JOr",{"topics":["能源与燃料","材料与储能"]}],
+["第六级：普通二区 / 保底但仍不差","Catalysis Science & Technology","3区","4–5","RSC 催化核心刊，方向非常对口。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=DlaYPr",{"topics":["催化与转化"]}],
+[null,"ChemCatChem","3区","4–5","欧洲催化经典刊，口碑稳定。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=W5O3Q5",{"topics":["催化与转化"]}],
+[null,"Sustainable Energy & Fuels","4区","4–5","RSC 能源燃料期刊。",0,"校正：2025中科院大类为材料科学4区；按“三区/四区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=5KA6er",{"topics":["能源与燃料","催化与转化"]}],
+[null,"Molecular Catalysis","3区","4–5","偏催化机制与材料。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.ablesci.com/journal/detail?id=DYY1VD",{"topics":["催化与转化"]}],
+[null,"Fuel","2区","6–7","若涉及燃料化学品生成，可考虑。",36,null,{"topics":["生物质与热解","碳捕集与吸附","能源与燃料"],"keywords":"生物质 热解 燃料"}],
+[null,"International Journal of Hydrogen Energy","2区",7,"若涉及制氢耦合体系可投稿。",30,"核验：2025中科院大类为材料科学2区；来源: https://www.ablesci.com/journal/detail?id=W5O0mr",{"topics":["能源与燃料","催化与转化"]}],
+[null,"Catalysis Today","2区","5–6","老牌催化期刊，专题较多。",22,"核验：2025中科院大类为化学2区；来源: https://www.ablesci.com/journal/detail?id=npBJxp",{"topics":["催化与转化"]}],
+[null,"Reaction Chemistry & Engineering","3区","4–5","偏动力学、反应器与工程强化。",0,"校正：2025中科院大类为化学3区；按“三区=0”标准置0；来源: https://www.iikx.com/sci/other/19562.html",{"topics":["催化与转化","化工与分离"]}],
+[null,"Applied Energy","1区Top","11.0","能源系统与工程应用",null,null,{"topics":["能源与燃料"],"category":"工程技术","zoneUrl":"https://www.sci365.cn/journals/applied-energy-03062619/","ifUrl":"https://www.sci365.cn/journals/applied-energy-03062619/","official":"https://www.sciencedirect.com/journal/applied-energy"}],
+[null,"Energy","1区Top","9.4","能源转换与系统分析",null,null,{"topics":["能源与燃料"],"category":"工程技术","zoneUrl":"https://www.sci365.cn/journals/energy-03605442/","ifUrl":"https://www.sci365.cn/journals/energy-03605442/","official":"https://www.sciencedirect.com/journal/energy"}],
+[null,"Energy Conversion and Management","1区Top","10.9","能量转换、效率与过程优化",null,null,{"topics":["能源与燃料"],"category":"工程技术","zoneUrl":"https://www.sci365.cn/journals/energy-conversion-and-management-01968904/","ifUrl":"https://www.sci365.cn/journals/energy-conversion-and-management-01968904/","official":"https://www.sciencedirect.com/journal/energy-conversion-and-management"}],
+[null,"Applied Catalysis A: General","2区","4.8","多相催化与构效关系",null,null,{"topics":["催化与转化"],"category":"化学","zoneUrl":"https://www.sci365.cn/journals/applied-catalysis-a-general-0926860X/","ifUrl":"https://www.sci365.cn/journals/applied-catalysis-a-general-0926860X/","official":"https://www.sciencedirect.com/journal/applied-catalysis-a-general"}],
+[null,"Catalysis Letters","4区","2.4","催化反应与机理",null,null,{"topics":["催化与转化"],"category":"化学","zoneUrl":"https://www.scholay.com/journal/2785/catalysis-letters","ifUrl":"https://www.scholay.com/journal/2785/catalysis-letters","official":"https://link.springer.com/journal/10562"}],
+[null,"Industrial & Engineering Chemistry Research","3区","3.9","反应工程、过程设计与放大",null,null,{"topics":["化工与分离"],"category":"工程技术","zoneUrl":"https://www.sci365.cn/journals/industrial-engineering-chemistry-research-08885885/","ifUrl":"https://www.sci365.cn/journals/industrial-engineering-chemistry-research-08885885/","official":"https://pubs.acs.org/journal/iecred"}],
+[null,"Journal of Power Sources","3区","7.9","电池、燃料电池与储能材料",null,null,{"topics":["能源与燃料","材料与储能"],"category":"材料科学","zoneUrl":"https://www.sci365.cn/journals/journal-of-power-sources-03787753/","ifUrl":"https://www.sci365.cn/journals/journal-of-power-sources-03787753/","official":"https://www.sciencedirect.com/journal/journal-of-power-sources"}],
+[null,"Renewable Energy","1区Top","9.1","可再生能源利用与太阳能转换",null,null,{"topics":["能源与燃料"],"category":"工程技术","zoneUrl":"https://www.sci365.cn/journals/renewable-energy-09601481/","ifUrl":"https://www.sci365.cn/journals/renewable-energy-09601481/","official":"https://www.sciencedirect.com/journal/renewable-energy"}],
+[null,"Journal of Colloid and Interface Science","1区Top","9.7","胶体、表面与金属氧化物界面",null,null,{"topics":["碳捕集与吸附","材料与储能"],"category":"化学","zoneUrl":"https://www.sci365.cn/journals/journal-of-colloid-and-interface-science-00219797/","ifUrl":"https://www.sci365.cn/journals/journal-of-colloid-and-interface-science-00219797/","official":"https://www.sciencedirect.com/journal/journal-of-colloid-and-interface-science"}],
+[null,"Applied Catalysis B: Environment and Energy","1区Top","21.1","环境与能源催化。此刊由 Applied Catalysis B: Environmental 更名。",null,null,{"topics":["催化与转化","环境与资源"],"category":"化学","zoneUrl":"https://www.sci365.cn/journals/applied-catalysis-b-environment-and-energy-09263373/","ifUrl":"https://www.sci365.cn/journals/applied-catalysis-b-environment-and-energy-09263373/","official":"https://www.sciencedirect.com/journal/applied-catalysis-b-environment-and-energy"}],
+[null,"Computational Materials Science","3区","3.3","计算材料与数据驱动建模",null,null,{"topics":["材料与储能","机器学习与计算"],"category":"材料科学","zoneUrl":"https://www.sci365.cn/journals/computational-materials-science-09270256/","ifUrl":"https://www.sci365.cn/journals/computational-materials-science-09270256/","official":"https://www.sciencedirect.com/journal/computational-materials-science","keywords":"机器学习 计算材料"}],
+[null,"Digital Discovery","2区","5.6","数字化化学、机器学习与可复现的数据驱动发现流程。",null,null,{"topics":["机器学习与计算"],"category":"计算机科学","zoneUrl":"https://www.ablesci.com/journal/detail?id=5jaK3p","ifUrl":"https://blogs.rsc.org/dd/2026/04/15/q2-2026-news/","official":"https://www.rsc.org/publishing/journals/digital-discovery","keywords":"人工智能 AI"}],
+[null,"Journal of Chemical Information and Modeling","2区Top","5.3","化学信息与预测模型",null,null,{"topics":["机器学习与计算"],"category":"化学","zoneUrl":"https://www.sci365.cn/journals/journal-of-chemical-information-and-modeling-15499596/","ifUrl":"https://www.sci365.cn/journals/journal-of-chemical-information-and-modeling-15499596/","official":"https://pubs.acs.org/journal/jcisd8","keywords":"机器学习 化学信息学"}],
+[null,"Journal of the Energy Institute","2区","6.2","涵盖燃料燃烧、低碳能源转化、生物质利用和工业余热回收。",null,null,{"topics":["生物质与热解","能源与燃料"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/journal-of-the-energy-institute","zoneUrl":"https://www.ais.cn/journal/database/5276","ifUrl":"https://topj.lib.whu.edu.cn/show.asp?cat=sci&id=5607","added":true,"keywords":"JEI 生物质 燃料"}],
+[null,"Journal of Analytical and Applied Pyrolysis","2区Top","6.2","关注热解反应机理、动力学、产物表征及热解工艺的新应用。",null,null,{"topics":["生物质与热解"],"category":"化学","official":"https://www.sciencedirect.com/journal/journal-of-analytical-and-applied-pyrolysis","zoneUrl":"https://www.ais.cn/journal/database/4108","ifUrl":"https://topj.lib.whu.edu.cn/show.asp?cat=sci&id=5846","added":true,"keywords":"生物质 热解 pyrolysis"}],
+[null,"Carbon Capture Science & Technology","2区","10.5","关注二氧化碳捕集、提纯、利用与封存中的材料、机理及过程。",null,null,{"topics":["碳捕集与吸附","化工与分离","环境与资源"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/carbon-capture-science-and-technology","zoneUrl":"https://www.ais.cn/journal/database/47639","ifUrl":"https://scholar2.pusan.ac.kr/journals/019f8e81-56ae-7304-b079-0a9ef9055374","added":true,"keywords":"CCUS CCS CO2 二氧化碳"}],
+[null,"Fuel Processing Technology","2区Top","7.7","涵盖清洁燃料加工、先进碳材料制备及氢、氨等燃料的转化。",null,null,{"topics":["生物质与热解","能源与燃料","催化与转化"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/fuel-processing-technology","zoneUrl":"https://www.ais.cn/journal/database/2947","ifUrl":"https://topj.lib.whu.edu.cn/show.asp?cat=sci&id=5836","added":true,"keywords":"生物质 热解"}],
+[null,"Biomass and Bioenergy","2区","5.8","关注生物质原料向能源与材料的转化及其经济、环境效益。",null,null,{"topics":["生物质与热解","能源与燃料"],"category":"生物学","official":"https://www.sciencedirect.com/journal/biomass-and-bioenergy","zoneUrl":"https://www.ais.cn/journal/database/1158","ifUrl":"https://topj.lib.whu.edu.cn/show.asp?cat=sci&id=5613","added":true,"keywords":"生物质能"}],
+[null,"Bioresource Technology","1区Top","9.0","关注生物资源的生化与热化学转化、废物资源化和工艺放大。",null,null,{"topics":["生物质与热解","环境与资源"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/bioresource-technology","zoneUrl":"https://www.ais.cn/journal/database/1192","ifUrl":"https://scholar2.pusan.ac.kr/en/journals/019f8e79-ba56-7ece-a5c4-646877ecae4d","added":true,"keywords":"生物质 废弃物"}],
+[null,"Journal of Cleaner Production","1区Top","10.0","关注清洁生产、资源效率、污染预防及生产过程的可持续性评价。",null,null,{"topics":["环境与资源"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/journal-of-cleaner-production","zoneUrl":"https://www.ais.cn/journal/database/4297","ifUrl":"https://topj.lib.whu.edu.cn/show.asp?cat=sci&id=6375","added":true}],
+[null,"Energy Reports","3区","5.1","侧重能源系统、可再生能源转换与集成，单一化工过程需核对收稿范围。",null,null,{"topics":["能源与燃料"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/energy-reports","zoneUrl":"https://www.ais.cn/journal/database/10288","ifUrl":"https://scholar2.pusan.ac.kr/journals/019f8e7b-8f67-7074-b23f-2059df589f83","added":true}],
+[null,"Biomass Conversion and Biorefinery","4区","4.1","关注生物质转化与生物炼制工艺的技术、化学、环境和系统分析。",null,null,{"topics":["生物质与热解"],"category":"工程技术","official":"https://link.springer.com/journal/13399","zoneUrl":"https://www.ais.cn/journal/database/10132","ifUrl":"https://upm.scimarina.org/cat/ipublic/source/2857936","added":true,"keywords":"生物质 生物炼制"}],
+[null,"Separation and Purification Technology","2区Top","9.0","聚焦气液分离、吸附提纯和碳捕集，强调分离方法或原理的改进。",null,null,{"topics":["碳捕集与吸附","化工与分离"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/separation-and-purification-technology","zoneUrl":"https://www.ablesci.com/journal/detail?id=rRQNyD","ifUrl":"https://www.sci365.cn/journals/separation-and-purification-technology-13835866/","added":true,"keywords":"CO2 分离 吸附"}],
+[null,"Chemical Engineering Science","2区","4.3","研究反应工程、传热传质及多相流，适合有机理或模型创新的工作。",null,null,{"topics":["化工与分离"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/chemical-engineering-science","zoneUrl":"https://www.ablesci.com/journal/detail?id=PrzdO5","ifUrl":"https://www.sci365.cn/journals/chemical-engineering-science-00092509/","added":true}],
+[null,"Process Safety and Environmental Protection","2区Top","7.8","面向工业过程安全和污染防控，重视工艺设计与工程实践。",null,null,{"topics":["化工与分离","环境与资源"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/process-safety-and-environmental-protection","zoneUrl":"https://www.ablesci.com/journal/detail?id=5Vvdk5","ifUrl":"https://www.sci365.cn/journals/process-safety-and-environmental-protection-09575820/","added":true}],
+[null,"Journal of Hazardous Materials","1区Top","11.3","关注环境污染物的危害及治理，强调真实环境条件下的风险与效果。",null,null,{"topics":["碳捕集与吸附","环境与资源"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/journal-of-hazardous-materials","zoneUrl":"https://www.ablesci.com/journal/detail?id=DY7Nvp","ifUrl":"https://www.sci365.cn/journals/journal-of-hazardous-materials-03043894/","added":true,"keywords":"污染物去除 吸附"}],
+[null,"International Journal of Greenhouse Gas Control","3区","5.2","聚焦二氧化碳捕集、运输、利用和封存技术及其减排效果。",null,null,{"topics":["碳捕集与吸附","化工与分离","环境与资源"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/international-journal-of-greenhouse-gas-control","zoneUrl":"https://www.ablesci.com/journal/detail?id=pP3aPr","ifUrl":"https://www.sci365.cn/journals/international-journal-of-greenhouse-gas-control-17505836/","added":true,"keywords":"二氧化碳 CO2 CCUS"}],
+[null,"Microporous and Mesoporous Materials","3区","4.7","研究微孔和介孔材料，强调孔结构如何影响吸附、分离及催化性能。",null,null,{"topics":["碳捕集与吸附","化工与分离","材料与储能"],"category":"材料科学","official":"https://www.sciencedirect.com/journal/microporous-and-mesoporous-materials","zoneUrl":"https://www.ablesci.com/journal/detail?id=5xWxnp","ifUrl":"https://www.sci365.cn/journals/microporous-and-mesoporous-materials-13871811/","added":true,"keywords":"多孔材料 微孔 介孔 活性炭"}],
+[null,"Journal of Environmental Management","2区Top","8.4","关注废物管理、资源回收和污染治理，强调环境管理与决策意义。",null,null,{"topics":["环境与资源"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/journal-of-environmental-management","zoneUrl":"https://www.ablesci.com/journal/detail?id=5gbjOp","ifUrl":"https://www.sci365.cn/journals/journal-of-environmental-management-03014797/","added":true}],
+[null,"Carbon Resources Conversion","2区","7.5","关注生物质、有机废物及二氧化碳向燃料、化学品与材料的转化。",null,null,{"topics":["生物质与热解","碳捕集与吸附","能源与燃料","催化与转化"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/carbon-resources-conversion","zoneUrl":"https://www.ablesci.com/journal/detail?id=pqd2Ar","ifUrl":"https://www.sci365.cn/journals/carbon-resources-conversion-25889133/","added":true,"keywords":"碳材料 生物质"}],
+[null,"Journal of Energy Storage","2区","9.8","储能材料与器件、系统集成、储能建模及电网应用。",null,null,{"topics":["能源与燃料","材料与储能"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/journal-of-energy-storage","zoneUrl":"https://www.ablesci.com/journal/detail?id=DG6QW5","ifUrl":"https://www.sci-ei.com/journal/journal-of-energy-storage.html","added":true}],
+[null,"Electrochimica Acta","2区","5.6","电化学反应机理、电极界面、电催化和电化学储能。",null,null,{"topics":["材料与储能","综合与化学"],"category":"化学","official":"https://www.sciencedirect.com/journal/electrochimica-acta","zoneUrl":"https://www.ablesci.com/journal/detail?id=rwqJ15","ifUrl":"https://www.bioxbio.com/journal/ELECTROCHIM-ACTA","added":true}],
+[null,"Journal of Alloys and Compounds","2区","6.3","合金与固态化合物的制备、结构表征及物性关联。",null,null,{"topics":["材料与储能"],"category":"材料科学","official":"https://www.sciencedirect.com/journal/journal-of-alloys-and-compounds","zoneUrl":"https://www.ablesci.com/journal/detail?id=DY7Yop","ifUrl":"https://www.bioxbio.com/journal/J-ALLOY-COMPD","added":true}],
+[null,"Energy and AI","2区","9.6","机器学习在能源材料筛选、性能预测与能源系统优化中的应用。",null,null,{"topics":["能源与燃料","机器学习与计算"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/energy-and-ai","zoneUrl":"https://www.ablesci.com/journal/detail?id=59g7Wr","ifUrl":"https://www.sci-ei.com/journal/energy-and-ai.html","added":true,"keywords":"人工智能 机器学习 ML"}],
+[null,"Applied Thermal Engineering","2区Top","6.9","热能利用、储热、传热强化和热工设备的设计与验证。",null,null,{"topics":["能源与燃料","化工与分离"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/applied-thermal-engineering","zoneUrl":"https://www.ablesci.com/journal/detail?id=0pWyND","ifUrl":"https://www.bioxbio.com/journal/APPL-THERM-ENG","added":true}],
+[null,"Renewable and Sustainable Energy Reviews","1区Top","16.3","以可再生能源和可持续能源的综述、评述与系统性分析为主。",null,null,{"topics":["能源与燃料","环境与资源"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/renewable-and-sustainable-energy-reviews","zoneUrl":"https://www.ablesci.com/journal/detail?id=pLMwG5","ifUrl":"https://www.bioxbio.com/journal/RENEW-SUST-ENERG-REV","added":true}],
+[null,"Materials & Design","2区","7.9","材料设计与制备、微观结构和性能关系及实验与模拟结合。",null,null,{"topics":["材料与储能"],"category":"材料科学","official":"https://www.sciencedirect.com/journal/materials-and-design","zoneUrl":"https://www.ablesci.com/journal/detail?id=5x4wN5","ifUrl":"https://www.bioxbio.com/journal/MATER-DESIGN","added":true}],
+[null,"Chemical Engineering and Processing - Process Intensification","3区","3.9","化工过程强化、反应器及分离设备设计、传热传质与能效优化。",null,null,{"topics":["化工与分离"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/chemical-engineering-and-processing-process-intensification","zoneUrl":"https://www.ablesci.com/journal/detail?id=K59BxD","ifUrl":"https://www.bioxbio.com/journal/CHEM-ENG-PROCESS","added":true}],
+[null,"Energy & Fuels","3区","5.3","燃料化学、热解与气化、生物质利用和低碳能源转化。",null,null,{"topics":["生物质与热解","能源与燃料"],"category":"工程技术","official":"https://pubs.acs.org/journals/enfuem/index.html","zoneUrl":"https://www.ablesci.com/journal/detail?id=DYQ9vD","ifUrl":"https://www.bioxbio.com/journal/ENERG-FUEL","added":true,"keywords":"燃料 热解"}],
+[null,"Biochar","1区Top","13.5","生物炭制备与改性、土壤固碳、污染物吸附及水处理。",null,null,{"topics":["生物质与热解","碳捕集与吸附","环境与资源"],"category":"环境科学与生态学","official":"https://link.springer.com/journal/42773","zoneUrl":"https://www.ablesci.com/journal/detail?id=rAv8Op","ifUrl":"https://www.sci-ei.com/journal/biochar.html","added":true,"keywords":"生物炭 生物质炭 活性炭 biochar"}],
+[null,"Industrial Crops and Products","1区Top","6.2","聚焦非食用、非饲用工业作物的生产、加工及高附加值产品开发。",null,null,{"topics":["生物质与热解","环境与资源"],"category":"农林科学","official":"https://www.sciencedirect.com/journal/industrial-crops-and-products","zoneUrl":"https://www.ablesci.com/journal/detail?id=5xxKX5","ifUrl":"https://www.sci365.cn/journals/industrial-crops-and-products-09266690/","added":true,"keywords":"生物质 农林废弃物"}],
+[null,"Waste Management","2区Top","7.1","研究固体废物的源头减量、处理、资源回收和最终处置。",null,null,{"topics":["生物质与热解","环境与资源"],"category":"环境科学与生态学","official":"https://www.sciencedirect.com/journal/waste-management","zoneUrl":"https://www.ablesci.com/journal/detail?id=pob0Wr","ifUrl":"https://www.sci365.cn/journals/waste-management-0956053X/","added":true}],
+[null,"Computers & Chemical Engineering","2区","3.9","研究化工过程建模、仿真与优化，强调计算方法和系统工程创新。",null,null,{"topics":["化工与分离","机器学习与计算"],"category":"工程技术","official":"https://www.sciencedirect.com/journal/computers-and-chemical-engineering","zoneUrl":"https://www.ablesci.com/journal/detail?id=5dggzp","ifUrl":"https://www.sci365.cn/journals/computers-chemical-engineering-00981354/","added":true,"keywords":"机器学习 过程模拟"}]
+];
+const journalSearchKey=n=>String(n||'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g,'');
+const keyJ=n=>window.JournalCovers?.key(n)||journalSearchKey(n);
+const journalRows=new Map(library.map(r=>[journalSearchKey(r[1]),r]));
+const journalAliases=new Map(library.map(r=>[window.JournalCovers?.find(r[1]),r]).filter(([cover])=>cover));
+const lookup=n=>journalRows.get(journalSearchKey(n))||journalAliases.get(window.JournalCovers?.find(n));
+// Research topics aid discovery. CAS placement comes only from the dated division column.
+const topicsJ=[...new Set(library.flatMap(r=>r[7].topics))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+const indexJ=library.map((r,i)=>{
+ const meta=r[7],name=journalSearchKey(r[1]),cover=window.JournalCovers?.find(r[1]);
+ const acronym=journalSearchKey(r[1].split(/[^a-zA-Z]+/).map(x=>x[0]).join(''));
+ const fields=[cover?.issn,meta.keywords,meta.category,...meta.topics,r[4]].filter(Boolean).map(journalSearchKey);
+ return {r,i,name,acronym,fields};
+});
+function selectJ(raw,zone,metric,topic){
+ const exact=lookup(raw),whole=journalSearchKey(raw);
+ const words=raw.trim().split(/[\s，,；;]+/).map(journalSearchKey).filter(Boolean);
+ const matches=[];
+ for(const {r,i,name,acronym,fields} of indexJ){
+   const meta=r[7],f=parseFloat(r[3]);
+   if(zone&&!r[2].includes(zone))continue;
+   if(topic&&(topic==='added'?!meta.added:!meta.topics.includes(topic)))continue;
+   if(metric&&(metric==='?'?!isNaN(f):!(f>=+metric&&(+metric===20||f<+metric+5))))continue;
+   let rank=0;
+   if(whole&&r!==exact){
+     if(name.startsWith(whole))rank=1;
+     else if(name.includes(whole)||acronym===whole)rank=2;
+     else if(words.every(k=>name.includes(k)||acronym===k||fields.some(v=>v.includes(k))))rank=3;
+     else continue;
+   }
+   matches.push({r,i,rank});
+ }
+ return matches.sort((a,b)=>a.rank-b.rank||a.i-b.i);
+}
+function coverJ(name){
+ const cover=window.JournalCovers?.find(name);
+ return cover?`<img class="jp-cover" src="${esc(cover.src)}" width="32" height="44" alt="" loading="lazy" draggable="false">`:'';
+}
 const journalOptions=library.map(r=>'<option value="'+esc(r[1])+'">'+esc(r[2])+' · IF '+esc(r[3])+'</option>').join('');
 function infoJ(n){
  const r=lookup(n);
- return r?'<details><summary style="cursor:pointer;color:#2475b8">'+esc(r[2])+' · IF '+esc(r[3])+' · '+(r[5]??'—')+' 分 ▾</summary>'+esc(r[4])+'<br>'+esc(r[6])+'</details>':'<small>自定义期刊</small>';
+ if(!r)return '<small>自定义期刊</small>';
+ const m=r[7],i=library.indexOf(r);
+ const ref=(key,label)=>m[key]?`<button type="button" class="sb-link" data-j-ref="${key}" data-j-row="${i}">${label} ↗</button>`:'';
+ const summary=[m.category,r[2],'IF '+r[3],r[5]!=null?r[5]+' 分':''].filter(Boolean).join(' · ');
+ const refs=[ref('official','期刊主页'),ref('zoneUrl',m.zoneUrl===m.ifUrl?'分区与 IF 来源':'分区来源'),
+   m.ifUrl!==m.zoneUrl?ref('ifUrl','IF 来源'):''].filter(Boolean).join('');
+ return `<details class="jp-info"><summary>${esc(summary)}</summary>
+   <div>${esc(r[4])}</div>${r[6]?`<small>${esc(r[6])}</small>`:''}
+   ${refs?`<div class="jp-refs">${refs}</div>`:''}</details>`;
 }
+root.addEventListener('click',e=>{
+ const b=e.target.closest('[data-j-ref]');
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ const key=b.dataset.jRef;
+ if(!['official','zoneUrl','ifUrl'].includes(key))return;
+ const url=library[Number(b.dataset.jRow)]?.[7]?.[key];
+ if(url?.startsWith('https://'))window.api.shell.openExternal(url);
+},true);
 const rejectedJ=it=>[...new Set([...(it.history||[]),it].filter(h=>h.stage==='rejected'&&h.journal).map(h=>h.journal))];
 const expandedPlans=new Map();
 function planJ(it){
@@ -132,7 +300,8 @@ function planJ(it){
  const failed=old||cur&&rej, next=i===0&&!ended, focus=cur&&!rej||next&&(rej||!it.journal);
  const label=failed?'已拒稿':cur?STAGE_MAP[it.stage]?.label:ended?'未投':next?(it.journal?'下一投':'首投'):'备选';
  return `<div class="jr ${failed?'past':focus?'active':''}"><b class="num">${k+1}</b>
- <div style="flex:1;min-width:0"><div><b style="font-size:14px">${esc(n)}</b>　<strong style="color:${failed?'#b74438':cur?'#1368bd':next?'#08796d':'#778b9b'};white-space:nowrap">${esc(label)}</strong></div>${infoJ(n)}</div>
+ ${coverJ(n)}
+ <div style="flex:1;min-width:0;overflow-wrap:anywhere"><div><b style="font-size:14px">${esc(n)}</b>　<strong style="color:${failed?'#b74438':cur?'#1368bd':next?'#08796d':'#778b9b'};white-space:nowrap">${esc(label)}</strong></div>${infoJ(n)}</div>
  <div class="tools">
  ${next&&(rej||!it.journal)?'<button class="btn btn-primary" data-pick="0">'+(rej?'转投这本':'设为首投')+'</button>':''}
  ${cur&&editable&&a.length?'<button class="btn" data-swap="1" title="与下一本交换顺序">↓</button>':''}
@@ -181,6 +350,18 @@ root.innerHTML=`<style>
 .jpList button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:8px 4px;text-align:left;background:white;border:0;border-bottom:1px solid #edf2f7;color:inherit;cursor:pointer;flex-wrap:wrap}
 .jpList button:hover,.jpList button:focus{background:#ebf5ff;color:#086bcc}
 .jpList span{color:#476784}
+.jp-cover{display:block;object-fit:contain;background:white;flex:none;border-radius:2px;box-shadow:0 1px 4px #14314a26}
+.jpList button[data-j]{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto}
+.jpList button[data-j] b{grid-column:2;overflow-wrap:anywhere}
+.jpList button[data-j] span{text-align:right}
+.jpList button[data-j] b small{display:block;line-height:1.5;margin-top:4px;font-size:12px;font-weight:400;color:#607889}
+.jpList button[data-j] b em{font-size:11px;font-weight:500;background:#e2f4ef;color:#14645b;margin-right:7px;border-radius:5px;padding:1px 5px;font-style:normal}
+.jp select{min-width:0;max-width:100%}
+.jp-info{overflow-wrap:anywhere;color:#405973;font-size:13px;line-height:1.65}
+.jp-info summary{color:#2475b8;cursor:pointer}
+.jp-refs{display:flex;gap:4px 11px;flex-wrap:wrap}
+.jp-refs button.sb-link{padding:2px 0;font-size:12px}
+@media(max-width:1200px){.jpList button[data-j]{grid-template-columns:auto minmax(0,1fr);row-gap:2px}.jpList .jp-cover{grid-row:span 2}.jpList button[data-j] span{grid-column:2;text-align:left}}
 #sbDialog{max-height:92vh;overflow:auto;box-sizing:border-box}
 
 #page-submissions .sb-shell{width:100%;max-width:1540px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -343,35 +524,35 @@ const q=s=>root.querySelector(s);
 const dlg=q('#sbDialog'),batchDlg=q('#sbBatchDialog');
 function pickerJ(input,host){
  input.removeAttribute('list');input.autocomplete='off';
+ input.placeholder='搜索刊名、缩写或方向，如热解、吸附';
  const wrap=document.createElement('div');wrap.className='jp';
  wrap.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap">
+ <select aria-label="研究方向"><option value="">全部方向</option><option value="added">本次新增 · ${library.filter(r=>r[7].added).length}</option>${topicsJ.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
  <select aria-label="中科院分区"><option value="">全部分区</option><option>1区</option><option>2区</option><option>3区</option><option>4区</option><option>Top</option><option>待核</option></select>
  <select aria-label="影响因子"><option value="">全部 IF</option><option value="0">IF ＜5</option><option value="5">5 ≤ IF ＜10</option><option value="10">10 ≤ IF ＜15</option><option value="15">15 ≤ IF ＜20</option><option value="20">IF ≥20</option><option value="?">IF 待核</option></select>
  <button class="btn" type="button" aria-expanded="false"></button></div><div hidden class="jpList"></div>`;
  host.after(wrap);
- const [zone,metric]=wrap.querySelectorAll('select'), toggle=wrap.querySelector('button'),list=wrap.lastElementChild;
+ const [topic,zone,metric]=wrap.querySelectorAll('select'), toggle=wrap.querySelector('button'),list=wrap.lastElementChild;
  function paint(show=true){
- const k=keyJ(input.value.replace(/₂/g,'2')),v=metric.value;
- const rows=library.filter(r=>{
- const f=parseFloat(r[3]);
- return String(r[2]).includes(zone.value)&&(!v||(v==='?'?isNaN(f):f>=+v&&(+v===20||f<+v+5)))&&(!k||lookup(input.value)||keyJ(r[1].replace(/₂/g,'2')).includes(k)||keyJ(r[1].split(/[^a-zA-Z]+/).map(x=>x[0]).join('')).includes(k));
- });
+ const rows=selectJ(input.value,zone.value,metric.value,topic.value);
  list.hidden=!show;toggle.setAttribute('aria-expanded',show);toggle.textContent=rows.length+' 本 '+(show?'▴':'▾');
- list.innerHTML='<small>中科院 2025 · IF 2024（区间按下限筛选）</small>'+ (rows.map(r=>`<button type="button" data-j="${library.indexOf(r)}"><b>${esc(r[1])}</b><span>${esc(r[2])} · IF ${esc(r[3])}</span></button>`).join('')||'<p>无匹配期刊，请调整筛选或直接填写刊名。</p>');
+ if(!show){list.replaceChildren();return}
+ list.innerHTML='<small>中科院 2025 大类 · IF 2024（区间按下限筛选）</small>'+ (rows.map(({r,i})=>`<button type="button" data-j="${i}" title="${esc(r[4])}">${coverJ(r[1])}<b>${esc(r[1])}<small>${r[7].added?'<em>新增</em>':''}${esc(r[7].topics.join(' · '))}</small></b><span>${esc(r[2])} · IF ${esc(r[3])}</span></button>`).join('')||'<p>无匹配期刊，请调整筛选或直接填写刊名。</p>');
  list.scrollTop=0;
  }
- toggle.onclick=()=>paint(list.hidden);zone.onchange=metric.onchange=()=>paint();
+ toggle.onclick=()=>paint(list.hidden);topic.onchange=zone.onchange=metric.onchange=()=>paint();
  input.addEventListener('input',()=>paint());input.addEventListener('click',()=>paint());
  list.onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const r=library[b.dataset.j];input.value=r[1];input.dispatchEvent(new Event('change'));if(input.oninput)input.oninput();paint(false)};
  wrap.onkeydown=input.onkeydown=e=>{if(e.key==='Escape'&&!list.hidden){e.preventDefault();paint(false)}};
  host.parentElement.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget)&&e.relatedTarget!==input)paint(false)});
- input.resetPicker=()=>{zone.value=metric.value='';paint(false)};paint(false);
+ input.resetPicker=()=>{topic.value=zone.value=metric.value='';paint(false)};paint(false);
 }
 pickerJ(q('#fJournal'),q('#fStage').parentElement);
 
 q('#fStage').innerHTML=STAGES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');
 
 let items=[];
+let earnedSubmissionIds=new Set();
 // Keep the existing linkedPmId storage shape. Only the navigation APIs use a namespaced key.
 function entryId(p){return p.source==='pm'?p.id:p.key}
 function projectKey(it){
@@ -485,16 +666,18 @@ let onlyUndone=false;
 
 async function loadData(includeProjects=true){
  const store=window.api.store;
- const [rows,entries,rounds]=await Promise.all([
+ const [rows,entries,rounds,achievements]=await Promise.all([
   store.list('submissions'),
   includeProjects?window.ResearchRecords.list(store).catch(()=>[]):null,
-  includeProjects?store.list('revisions').catch(()=>null):null
+  includeProjects?store.list('revisions').catch(()=>null):null,
+  includeProjects?store.list('achievements').catch(()=>[]):null
  ]);
  items=rows;
  if(includeProjects){
   pmList=entries;
   projects=new Map(entries.map(p=>[p.key,p]));
   reviewBySubmission=rounds?collectReviews(rounds):null;
+  earnedSubmissionIds=new Set((achievements||[]).filter(a=>a.submissionId&&!a.deletedAt).map(a=>a.submissionId));
  }
  items.sort((a,b)=>{
   const pa=(a.stage==='major_revision'||a.stage==='minor_revision')?0:(a.stage==='under_review'||a.stage==='submitted'?1:2);
@@ -756,6 +939,7 @@ function renderDetail(){
     <select id="sbQuickStage" class="sb-select" title="快速变更当前状态">${STAGES.map(s=>`<option value="${s.id}" ${s.id===it.stage?'selected':''}>${s.label}</option>`).join('')}</select>
     ${it.portalUrl?`<button class="btn" type="button" id="sbOpenPortal">投稿系统 ↗</button>`:''}
     <button class="btn" type="button" id="sbEditBtn">编辑信息</button>
+    ${earnedSubmissionIds.has(it.id)||it.stage==='accepted'?`<button type="button" class="btn" id="sbHonorBtn">${earnedSubmissionIds.has(it.id)?'查看成果':'记录成果'}</button>`:''}
     <button class="btn" type="button" id="sbDelBtn" style="color:#c23838">删除</button>
    </div>
   </div>
@@ -771,6 +955,8 @@ function renderDetail(){
   ${bodyHtml}`;
 
  bindFolder(it);bindJ(it);bindDetailEvents(it);
+ const honor=q('#sbHonorBtn');
+ if(honor)honor.onclick=()=>HonorLinks.fromSubmission(it.id).catch(e=>App.toast(e.message,'error'));
 }
 
 // A click on Delete may first blur an edited reply or note. Let that write
@@ -1291,7 +1477,10 @@ async function render(){
  await loadData();
  renderKpis();renderList();renderDetail();reveal();
 }
-window.Submissions={render,showPapers,openRecord,open,newForProject,currentContext};
+window.Submissions={render,showPapers,openRecord,open,newForProject,currentContext,
+ journalZone:name=>lookup(name)?.[2]||'',
+ journalChoices:()=>library.map(row=>({name:row[1],zone:row[2],topics:row[7].topics.join(' · '),impact:row[3]}))
+};
 // Update sidebar badge on startup & auto-poll Elsevier every 30 min
 loadData(false).then(()=>syncElsevierAll(false)).catch(error=>console.warn('投稿追踪暂不可用',error.message));
 setInterval(()=>syncElsevierAll(false).catch(error=>console.warn('投稿同步稍后重试',error.message)),30*60*1000);

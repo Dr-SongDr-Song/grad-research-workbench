@@ -1,0 +1,733 @@
+/* Honor wall, tier details and shared editor. */
+#honorWall,#honorDialog{--ink:#21354c;--muted:#62758c;--hw-muted:#60738b;--accent:#275b9f;--rule:#dfe6ef;color:var(--ink);font-size:14px}
+#honorWall{container-type:inline-size;width:100%;margin:auto;padding:20px 0 24px}
+#honorWall [hidden],#honorDialog [hidden]{display:none!important}
+#honorWall button,#honorClose,#hcRows button{border:0;background:none;cursor:pointer;min-width:0;padding:0;font:inherit;color:inherit}
+#honorWall :focus-visible,#honorDialog :focus-visible{outline:2px solid #538bda!important;outline-offset:2px}
+#honorWall svg,#honorDialog #honorPortrait svg{display:block;width:17px;height:17px;flex:none}
+#honorWall .pw-bar,#honorWall .pw-note,#honorWall .pw-openbar,#honorWall .pw-pending{display:flex;align-items:center;gap:10px}
+#wb-root #honorWall .pw-bar h1{font-size:25px!important;line-height:1.45;letter-spacing:.04em;font-weight:680;color:#172a42;margin:0 auto 0 0}
+#honorWall .pw-bar{margin-bottom:17px}
+#honorWall .pw-action,#honorWall .pw-tabs button,#honorWall .pw-bin{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+#honorWall .pw-action{font-weight:550;font-size:13px;min-height:34px;padding:0 13px;border:1px solid #d4deeb;background:white;border-radius:8px;color:#334f72}
+#honorWall .pw-action:hover,#honorWall .pw-strip button:hover{background:#edf5ff;color:#245caa}
+#honorWall .pw-primary{background:#275fad;border-color:#275fad;color:white}
+#honorWall .pw-primary:hover{background:#194d94;color:white}
+#honorWall .pw-archive,#honorWall .pw-set{border-color:transparent;background:transparent}
+#honorWall .pw-panel{background:#fff;box-shadow:0 3px 14px #263f5a05;border:1px solid var(--rule);border-radius:15px;overflow:hidden;padding-bottom:19px}
+#honorWall .pw-tabs{display:flex;align-items:center;gap:clamp(15px,3.3cqw,52px);padding:0 clamp(15px,2.6cqw,38px);border-bottom:1px solid #e2e8ef;overflow-x:auto;scrollbar-width:thin}
+#honorWall .pw-tabs button{position:relative;flex:none;height:58px;color:#52647b;font-size:15px;font-weight:550;gap:8px;letter-spacing:.015em}
+#honorWall .pw-tabs button[aria-pressed=true],#honorWall .pw-tabs button:hover{color:#1d5cb1}
+#honorWall .pw-tabs button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#306bc2;border-radius:3px 3px 0 0}
+#honorWall .pw-tabs button:focus-visible{outline-offset:-4px!important}
+#honorWall .pw-tabs small{font-family:'Segoe UI',sans-serif;font-weight:500;font-size:13px;color:#8696ad}
+#honorWall .pw-tabs [aria-pressed=true] small{color:inherit}
+#honorWall .pw-tabs svg{width:18px;height:18px}
+#honorWall .pw-note{justify-content:flex-start;gap:20px;padding:12px 2.3cqw 0}
+#honorWall .pw-dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:#427aaf;flex:none}
+#honorWall .pw-dot.pw-wish{border:1.5px dashed #bb822e;background:#fffbef}
+#honorWall .pw-set{margin-left:auto;color:var(--muted);min-height:30px;font-weight:450;padding:0 4px}
+#honorWall .pw-bin:hover,#honorWall .pw-hint:hover{color:var(--accent)}
+#honorWall .pw-pending.pw-target{outline:3px solid #5899d3;outline-offset:2px}
+#honorWall .pw-open{margin:12px 0 4px;padding:8px 16px 10px;border:1px solid #dce6f2;border-radius:10px;background:#f6f9fd}
+#honorWall .pw-openbar{padding:3px 0}
+#honorWall .pw-openbar strong{font-size:15px;overflow-wrap:anywhere}
+#honorWall .pw-openbar>span{color:var(--muted);margin-right:auto;font-size:12px;white-space:nowrap}
+#honorWall .pw-openbar button.pw-action{padding:0 9px;min-height:30px;font-size:12px}
+#honorWall .pw-x{font-size:19px;padding:0 3px}
+#honorWall .pw-detail{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:10px 0;border-top:1px solid var(--rule);margin-top:6px}
+#honorWall .pw-detail button{flex:1;display:flex;align-items:center;gap:10px;text-align:left}
+#honorWall .pw-detail button:hover b{text-decoration:underline;color:#245caa}
+#honorWall .pw-detail button span:last-child{overflow-wrap:anywhere;font-size:13px}
+#honorWall .pw-detail button small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+#honorWall .pw-detail select{min-width:105px;max-width:32%;padding:6px 4px;border:1px solid #d2dfec;background:white;font-size:13px;color:#344969;border-radius:7px}
+#honorWall .pw-pending{border-top:1px solid #e3eaf2;gap:16px;margin:7px 2.4cqw 0;padding-top:17px}
+#honorWall .pw-bin{font-weight:550;font-size:13px;min-height:30px}
+#honorWall .pw-bin svg:last-child{width:14px}
+#honorWall .pw-bin[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#honorWall .pw-strip{display:flex;gap:7px;flex:1;min-width:0}
+#honorWall .pw-strip button{display:flex;align-items:center;background:#f6f8fb;border:1px solid #e1e8f1;padding:6px 10px 6px 5px;border-radius:6px;font-size:13px;max-width:220px;color:#405775;cursor:grab}
+#honorWall .pw-strip button span{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#honorWall .pw-strip svg{width:14px;margin-right:3px;color:#889aaf}
+#honorWall .pw-hint,#honorWall .pw-source{font-size:12px;color:var(--muted);white-space:nowrap}
+#honorWall .pw-source{text-align:right;margin:14px 2.6cqw 0;color:#75849a}
+#honorWall .pw-pending+.pw-open{margin:12px 2.4cqw 0}
+#honorDialog .hw-heading{font-size:19px;font-weight:700;color:var(--ink);line-height:1.6}
+#honorDialog #honorClose{color:#526783}
+#honorDialog[data-mode=detail] #honorPortrait{display:flex;align-items:center;gap:9px;color:#3b628d;min-height:34px;margin:0 28px 8px 0}
+#honorDialog #honorPortrait small{color:#677e99}
+#honorDialog .hw-tip{color:#60738b}
+#honorDialog .pw-config-row{display:grid;grid-template-columns:20px minmax(0,1fr) repeat(3,30px);gap:7px;align-items:center;margin-top:10px}
+#hcRows button{height:29px;border-radius:6px;color:#446082;font-size:17px}
+#hcRows button:not([disabled]):hover{background:#e9f0f8}
+#hcRows button:disabled{opacity:.25;cursor:default}
+#honorDialog #hcDefault{margin-right:auto}
+#honorDialog #hcRows span{font-size:13px;color:#71859e}
+#honorDialog #hgScopeBox{margin-top:0}
+@container (width < 955px){
+ #honorWall .pw-tabs{gap:2.5cqw}
+ #honorWall .pw-tabs button{gap:5px;font-size:14px}
+ #honorWall .pw-open{margin-inline:-4cqw}
+}
+@container (width < 760px){
+ #honorWall .pw-tabs{gap:18px;flex-wrap:wrap;row-gap:0}
+ #honorWall .pw-tabs svg{display:none}
+ #honorWall .pw-tabs button{height:43px;font-size:13px}
+ #honorWall .pw-open{margin-inline:0 -93px}
+ #honorWall .pw-strip button:nth-child(n+3),#honorWall .pw-hint{display:none}
+ #honorWall .pw-bar{gap:5px}
+ #honorWall .pw-action{padding:0 8px}
+ #honorWall .pw-note{margin-bottom:8px}
+}
+@container (width < 560px){
+ #honorWall .pw-tabs button{height:34px}
+ #honorWall .pw-open{margin-inline:0;padding:5px}
+ #honorWall .pw-openbar,#honorWall .pw-bar,#honorWall .pw-note{flex-wrap:wrap;gap:5px}
+ #honorWall .pw-strip button:nth-child(n+2){display:none}
+ #honorWall .pw-bar svg{display:none}
+}
+@media(max-height:800px){
+ #honorWall{padding-top:10px}
+ #honorWall .pw-tabs button{height:44px}
+ #honorWall .pw-bar{margin-bottom:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #honorWall button{transition:transform .16s,background-color .16s}
+ #honorWall .pw-open{animation:pw-pull .18s ease-out}
+ @keyframes pw-pull{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:none}}
+}
+
+
+/* Achievement editing, goal editing and the full archive. */
+#honorDialog{background:white;border:1px solid #dfebf9;padding:0;border-radius:21px;box-shadow:0 20px 80px #0e234f44;width:min(545px,94vw);max-height:90vh;overflow:auto;margin:auto}
+#honorDialog::backdrop{background:#1323456b;backdrop-filter:blur(3px)}
+#honorDialog[data-mode="archive"]{width:min(1020px,95vw)}
+#honorDialog .hw-sheet{padding:22px 26px 24px}
+#honorDialog #honorClose{position:absolute;right:16px;top:16px;width:32px;height:32px;display:grid;place-items:center;font-size:24px;line-height:1;border-radius:50%;color:#526783;background:#f1f5fb;z-index:1}
+#honorDialog #honorClose:hover{color:#142746;background:#dae6f4}
+#honorDialog .hw-heading{margin:0 0 14px}
+#honorDialog label.field-label{margin:12px 0 6px;display:block;color:#3a5171;font-size:13px}
+#honorDialog .input{width:100%;min-width:0;padding:8px 11px;border:1px solid #cedae9;border-radius:9px;font-size:14px;line-height:1.45;color:#1a3151;background:white}
+#honorDialog .inspiration-fields,#honorDialog .hw-alias{display:grid;gap:0 14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#honorDialog .hw-alias{grid-template-columns:1fr auto;align-items:end}
+#honorDialog .hw-alias>label{padding:9px;cursor:pointer}
+#honorDialog #achMore {margin-top:16px;border-block:1px solid #e1e8f3;padding:11px 0;font-size:13px;color:#456699}
+#honorDialog summary{cursor:pointer}
+#honorDialog .hw-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:17px}
+#honorDialog .btn{white-space:nowrap;min-height:34px;font-size:13px}
+#honorDialog #hgRemove{margin-right:auto;color:#a4303b}
+#honorDialog .hw-tip{font-size:12px;line-height:1.75;margin:10px 0 0;color:var(--hw-muted)}
+#honorDialog .hw-range{display:flex;align-items:center;gap:14px;color:#395988;padding:12px 14px;border-radius:10px;background:#f1f6fd;font-size:13px;margin-top:16px}
+#honorDialog #hgProgress{flex:1;min-width:0;accent-color:#2f66bc}
+#honorDialog #hgTarget{width:100px}
+#honorDialog #hgValue{min-width:32px;text-align:right;font-weight:650}
+#honorDialog .ach-toolbar{display:flex;align-items:center;gap:10px;margin:0 36px 20px 0}
+#honorDialog .ach-toolbar .hw-heading{margin:0 auto 0 0}
+#honorDialog #achSearch{width:min(35vw,300px)}
+#honorDialog .ach-item h3,#honorDialog .ach-meta,#honorDialog .ach-link-text,#honorDialog .ach-note-text{overflow-wrap:anywhere}
+#honorDialog .ach-item footer{flex-wrap:wrap}
+#honorDialog .ach-actions button{min-width:44px;width:auto;padding:0 10px;min-height:30px;font-size:12px;white-space:nowrap}
+#honorDialog #honorPortrait{display:none}
+#honorDialog[data-mode="detail"] :is(.ach-toolbar,.ach-filters){display:none}
+#honorDialog[data-mode="detail"] .ach-list{display:block}
+#honorDialog[data-mode="detail"] .ach-item{padding:8px 0;border:0!important;box-shadow:none!important}
+#honorDialog[data-mode="detail"] .ach-item h3{font-size:18px;line-height:1.6}
+#honorDialog #honorNotice{position:sticky;top:0;margin:0;z-index:2;padding:12px 58px 12px 22px;background:#e8f5ed;color:#21604c;overflow-wrap:anywhere}
+#honorDialog #honorNotice[data-kind="error"]{background:#fff0ee;color:#9d2b2b}
+#honorDialog #honorClose{z-index:3}
+
+/* Light paper, ink and warm brass. Keep the stepped layout visible while planning. */
+#honorWall{--ink:#18344c;--accent:#156566;--rule:#dfe8ed}
+#honorWall .pw-bar{margin-bottom:18px}
+#wb-root #honorWall .pw-bar h1{font-size:25px!important;letter-spacing:.055em;color:#1b394f}
+#honorWall .pw-primary{background:#236a72;border-color:#236a72;box-shadow:0 3px 7px #16666717}
+#honorWall .pw-primary:hover{background:#13555e;color:#fff}
+#honorWall .pw-action{border-radius:9px}
+#honorWall .pw-panel{border-radius:17px;padding:0;box-shadow:0 6px 22px #18345206;border-color:#dae5ec}
+#honorWall .pw-tabs{background:#fff;gap:clamp(16px,3.1cqw,54px)}
+#honorWall .pw-tabs button{height:56px;line-height:1}
+#honorWall .pw-tabs button[aria-pressed=true],#honorWall .pw-tabs button:hover{color:#16656a}
+#honorWall .pw-tabs button[aria-pressed=true]:after{background:#257f7f}
+#honorWall .pw-tabs small{background:#f1f4f7;color:#657489;border-radius:6px;font-size:12px;font-weight:620;padding:3px 6px}
+#honorWall .pw-tabs [aria-pressed=true] small{color:#165e61;background:#e3f2f0}
+.pg-board{display:grid;grid-template-columns:minmax(0,1fr)}
+.pg-board.pg-split{grid-template-columns:minmax(0,1fr) clamp(263px,calc(155px + 12cqw),465px)}
+.pg-canvas{container-type:inline-size;min-width:0;padding-bottom:18px;isolation:isolate;position:relative;background:linear-gradient(180deg,#fcfdfd 3%,#f6fafb 80%,#fff)}
+.pg-canvas:before{content:'';z-index:-1;position:absolute;inset:38px 0 0;pointer-events:none;background:radial-gradient(#b6cdd083 .8px,transparent .95px) center/18px 18px;mask-image:linear-gradient(180deg,transparent,#000 15%,#000 76%,transparent 95%);opacity:.48}
+#honorWall .pw-note{padding:15px 3.2cqw 4px;gap:17px}
+#honorWall .pw-dot{width:11px;height:11px;background:#277978;box-shadow:inset 0 0 0 1px #164e4d0c}
+#honorWall .pw-dot.pw-wish{background:#fff1cf;border:1px dashed #b87921}
+#honorWall .pw-open{background:white;box-shadow:0 4px 13px #2e545810;border-color:#d2e4e7}
+#honorWall .pw-openbar button.pw-action{color:#236566}
+#honorWall .pw-pending{margin-inline:3.1cqw;border-color:#dce8eb;gap:12px}
+#honorWall .pw-strip button{background:#fff;color:#37546a;min-height:32px}
+#honorWall .pw-source{margin-right:3.2cqw}
+#honorWall .pg-rail{padding:22px 19px 20px;min-width:0;background:#fff;border-left:1px solid #dee9ed}
+#honorWall .pg-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(118deg,#edf7f6,#e0f0ef);border:1px solid #dfeded;border-radius:13px;padding:0 0 0 16px;overflow:hidden;position:relative;min-height:97px}
+#wb-root #honorWall .pg-head h2{margin:0 0 7px;font-size:18px;line-height:1.4;color:#17484d;font-weight:670;letter-spacing:.03em}
+#honorWall .pg-head span{font-size:12px;color:#507377;line-height:1.45}
+#honorWall .pg-head>div{z-index:1}
+#honorWall .pg-flight{position:absolute;right:2%;top:7px;width:44%;height:auto}
+#honorWall .pg-shortcuts{margin-top:13px}
+#honorWall .pg-shortcuts button{width:100%;display:flex;align-items:center;gap:12px;padding:16px 5px;text-align:left;color:#27435a;font-size:14px;font-weight:600;line-height:1.4}
+#honorWall .pg-shortcuts button+button,#honorWall .pg-plan+.pg-plan{border-top:1px solid #e5ecef}
+#honorWall .pg-shortcuts i{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:#ecf2fd;color:#436cb1}
+#honorWall .pg-shortcuts button:nth-child(2) i{background:#e3f4ef;color:#24716c}
+#honorWall .pg-shortcuts button:nth-child(3) i{background:#fbf1dd;color:#986121}
+#honorWall .pg-shortcuts button>svg{margin-left:auto;width:14px;color:#8b9caf}
+#honorWall .pg-shortcuts small{display:block;font-size:12px;color:#6b7e8e;font-weight:400;margin-top:3px}
+#honorWall .pg-shortcuts button:hover,#honorWall .pg-plan:hover{color:#0b675e;background:#f6fafa;border-radius:7px}
+#honorWall .pg-shortcuts button:hover>svg{color:#286e75;transform:translateX(2px)}
+#honorWall .pg-tip{margin:13px 6px;color:#667989;font-size:12px;line-height:1.8}
+#honorWall .pg-active .pg-shortcuts{display:grid;gap:4px;grid-template-columns:repeat(3,minmax(0,1fr));margin:11px 0 0;padding-bottom:13px;border-bottom:1px solid var(--rule)}
+#honorWall .pg-active .pg-shortcuts button{flex-direction:column;gap:6px;border:0;font-size:12px;padding:4px 0;text-align:center;font-weight:510}
+#honorWall .pg-active .pg-shortcuts button>svg,#honorWall .pg-active .pg-shortcuts small{display:none}
+#honorWall .pg-active .pg-shortcuts i{width:31px;height:31px;border-radius:9px}
+#honorWall .pg-plans{max-height:432px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d6e6e6 transparent}
+#honorWall .pg-plan{display:flex;flex-direction:column;width:100%;text-align:left;gap:6px;padding:16px 4px 16px;color:#1e3d53;line-height:1.5}
+#honorWall .pg-plan-row{display:flex;align-items:center;gap:7px;width:100%;justify-content:space-between}
+#honorWall .pg-plan-row strong,#honorWall .pg-small,#honorWall .pg-note{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;max-width:100%}
+#honorWall .pg-plan-row strong{font-size:14px;font-weight:620}
+#honorWall .pg-plan-row svg{width:14px;color:#7993a1}
+#honorWall .pg-small,#honorWall .pg-date,#honorWall .pg-note{font-size:12px;color:#5c7387}
+#honorWall .pg-date{display:flex;align-items:center;gap:5px}
+#honorWall .pg-date svg{width:13px;height:13px}
+#honorWall .pg-late{color:#b04634}
+#honorWall .pg-note{-webkit-line-clamp:1}
+#honorWall .pg-progress,#honorDialog .pg-progress{display:flex;align-items:center;gap:12px;width:100%;line-height:1.4;margin:3px 0}
+#honorWall .pg-progress span,#honorDialog .pg-progress span{display:block;background:#e5eeef;height:6px;border-radius:6px;overflow:hidden;flex:1}
+#honorWall .pg-progress i,#honorDialog .pg-progress i{display:block;height:100%;border-radius:inherit;background:#329089}
+#honorWall .pg-progress b{color:#20736c;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+@container (width < 930px){
+ #honorWall .pg-board.pg-split{grid-template-columns:minmax(0,1fr)}
+ #honorWall .pg-rail{border:0;border-top:1px solid var(--rule);padding:15px 18px}
+ #honorWall .pg-head{min-height:62px}
+ #honorWall .pg-head h2{margin-bottom:0!important}
+ #honorWall .pg-flight{width:98px;top:1px}
+ #honorWall .pg-shortcuts,#honorWall .pg-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #honorWall .pg-shortcuts button,#honorWall .pg-active .pg-shortcuts button{flex-direction:row;justify-content:center;border:0;padding:6px 0;gap:7px}
+ #honorWall .pg-shortcuts small,#honorWall .pg-shortcuts button>svg{display:none}
+ #honorWall .pg-plan+.pg-plan{border:0}
+}
+@container (width < 815px){
+ #honorWall .pw-strip button:nth-child(3){display:flex}
+ #honorWall .pw-hint{display:none}
+ #honorWall .pw-open{margin-inline:0 -52px}
+}
+@container (width < 670px){
+ #honorWall .pw-strip button:nth-child(3){display:none}
+ #honorWall .pg-shortcuts button{font-size:12px;gap:4px}
+ #honorWall .pg-plans{grid-template-columns:1fr}
+}
+@container (width < 560px){
+ #honorWall .pw-open{margin-inline:0}
+ #honorWall .pg-shortcuts button,#honorWall .pg-active .pg-shortcuts button{flex-direction:column}
+ #honorWall .pw-tabs{flex-wrap:wrap;gap:0 14px}
+ #honorWall .pw-tabs button{height:38px}
+}
+@media(max-height:810px){
+ #honorWall .pw-tabs button{height:44px}
+ #honorWall .pw-note{padding-top:8px}
+ #honorWall .pg-rail{padding-top:15px}
+ #honorWall .pg-plans{max-height:335px}
+ #honorWall .pg-head{min-height:76px}
+ #honorWall .pg-flight{top:2px}
+}
+#honorDialog[data-mode=honorEditor]{width:min(620px,94vw)}
+#honorDialog #hgHeading{margin-bottom:7px}
+#honorDialog .pg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}
+#honorDialog .pg-fields:has(>div:nth-child(3)):not(:has(>[hidden])),#honorDialog .pg-paper :is(#hgLevelLine,#hgDates){grid-template-columns:repeat(3,minmax(0,1fr))}
+#honorDialog #hgKinds:has(#hgCount:not([hidden])){grid-template-columns:1fr 1fr .75fr}
+#honorDialog #hgLevelLine:has(#hgScopeBox:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+#honorDialog #hgDates:has(#hgYearBox:not([hidden])){grid-template-columns:.8fr 1fr 1.3fr}
+#honorDialog #hgTarget{width:100%}
+#honorDialog label small{color:#647b88;font-size:12px;font-weight:400}
+#honorDialog .pg-venue{display:flex;gap:8px;align-items:center}
+#honorDialog #hgJournal{flex:1}
+#honorDialog #hgJournalTags{display:flex;flex-wrap:wrap;gap:5px}
+#honorDialog #hgJournalTags button,#honorDialog .pg-record-links button{border:1px solid #cfe3e3;border-radius:7px;background:#edf7f5;color:#226966;font-size:12px;padding:5px 9px;cursor:pointer;overflow-wrap:anywhere;max-width:100%;text-align:left}
+#honorDialog #hgJournalTags button{margin-top:7px}
+#honorDialog .pg-record-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0;font-size:12px;color:#556b79}
+#honorDialog #hgCurrent{display:flex;gap:14px;align-items:center;border-radius:10px;background:#edf7f5;color:#215b5c;font-size:13px;line-height:1.5;padding:12px 15px;margin-top:16px;white-space:nowrap}
+#honorDialog #hgCurrent .pg-progress{flex:1}
+#honorDialog #hgCurrent strong{font-size:17px}
+#honorDialog #hgCurrent b{font-weight:570}
+#honorDialog #hgMatchDetail,#honorDialog #hgExtra{margin:13px 0 0;color:#38636f;font-size:13px}
+#honorDialog #hgExtra textarea{margin-top:9px}
+#honorDialog #hgMatches{padding:0 0 0 24px;max-height:154px;overflow:auto;font-size:13px;line-height:1.45;color:#243d53;overflow-wrap:anywhere}
+#honorDialog #hgMatches li{margin:7px 0}
+#honorDialog #hgMatches small{display:block;color:#63778a;font-size:12px}
+#honorDialog #honorGoalForm .hw-actions{position:sticky;bottom:0;background:white;margin:10px -6px 0;padding:13px 6px 0;border-top:1px solid var(--rule);flex-wrap:wrap}
+#honorDialog #honorGoalForm .btn-primary{background:#226e71!important;border-color:#226e71!important}
+#honorDialog #hgQuick{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#58747e;line-height:1.6}
+#honorDialog #hgQuickText{overflow-wrap:anywhere;margin-right:8px}
+#honorDialog #hgQuick button{border:0;border-radius:5px;background:#edf7f5;color:#1d6b68;padding:3px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+#honorDialog #achPreview{margin-top:12px;background:#e8f6f3;color:#235951;border-radius:8px;padding:10px 13px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+#honorDialog #achPreview.pg-mismatch{color:#834e1e;background:#fff5db}
+#honorDialog .pg-compact.pg-paper{display:grid;grid-template-columns:1fr 1fr 1.3fr;column-gap:12px}
+#honorDialog .pg-compact.pg-paper>*{grid-column:1/-1;min-width:0}
+#honorDialog .pg-compact.pg-paper #hgKinds,#honorDialog .pg-compact.pg-paper #hgDates{display:contents}
+#honorDialog .pg-compact.pg-paper #hgKinds>div:not(#hgCount),
+#honorDialog .pg-compact.pg-paper[data-quick="year"] #hgLevelLine,
+#honorDialog .pg-compact.pg-paper:not([data-quick="venue"]) #hgJournalBox{display:none}
+#honorDialog .pg-compact.pg-paper #hgCount,#honorDialog .pg-compact.pg-paper #hgDates>div{min-width:0;order:2}
+#honorDialog .pg-compact.pg-paper #hgDates>div:last-child{grid-column:1/-1}
+#honorDialog .pg-compact.pg-paper :is(#hgCurrent,#hgMatchDetail,#hgExtra,#hgHelp,.hw-actions){order:3}
+#honorDialog .pg-compact.pg-paper #hgLevelLine{grid-template-columns:1fr 1fr 1.3fr;gap:12px}
+#honorDialog .pg-compact.pg-paper[data-quick="venue"] #hgLevelLine{display:contents}
+#honorDialog .pg-compact.pg-paper[data-quick="venue"] #hgLevelLine>div:not(:first-child){display:none}
+#honorDialog .pg-compact.pg-paper[data-quick="venue"] #hgJournalBox{grid-column:1/3}
+#honorDialog .pg-compact.pg-paper[data-quick="venue"] #hgJournalBox small{font-size:11px}
+@media(max-height:810px){
+ #honorWall .pg-plan{padding:10px 3px;gap:3px}
+ #honorWall .pg-plan-row strong{font-size:13px}
+ #honorWall .pg-plans{max-height:348px}
+}
+@media(max-width:570px){
+ #honorDialog #honorGoalForm .pg-fields{grid-template-columns:1fr 1fr}
+ #honorDialog #hgDates>div:last-child{grid-column:1/-1}
+}
+
+/* The staircase scrolls horizontally when custom levels exceed the available space. */
+#honorDialog .hw-alias{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+#honorWall .pg-split .pg-canvas{background:white;padding-bottom:0}
+#honorWall .pg-split .pg-canvas:before{display:none}
+#honorWall .ps-defs{position:absolute;width:0;height:0;overflow:hidden}
+#honorWall [data-role],#honorDialog .ach-role[data-role]{--color:#627388;--wash:#eaf0f5;--spot:#788fa0}
+#honorWall [data-role=first],#honorDialog .ach-role[data-role=first]{--color:#06675e;--wash:#dcf4eb;--spot:#008777}
+#honorWall [data-role=cofirst],#honorDialog .ach-role[data-role=cofirst]{--color:#2457ad;--wash:#e4efff;--spot:#4176df}
+#honorWall [data-role=corresponding],#honorDialog .ach-role[data-role=corresponding]{--color:#7041a4;--wash:#f1e8fe;--spot:#925acb}
+#honorWall [data-role=other],#honorDialog .ach-role[data-role=other]{--color:#a23f2a;--wash:#ffebe2;--spot:#d46243}
+#honorWall .ps-role,#honorDialog .ach-role[data-role]:not([data-role=""]){display:inline-block;flex:none;border-radius:5px;padding:0 6px;background:var(--wash);color:var(--color);font-size:12px;font-weight:600;white-space:nowrap;line-height:21px}
+#honorWall .ps-legend{padding:10px 2.9cqw;gap:clamp(12px,2.3cqw,26px);color:#63788c;font-size:13px;flex-wrap:wrap}
+#honorWall .ps-legend b{display:inline-flex;align-items:center;color:var(--color);font-weight:580;gap:7px}
+#honorWall .ps-legend b:before{content:"";width:10px;height:10px;background:var(--spot);border-radius:50%}
+#honorWall .ps-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b2d0d3 #f0f6f6}
+#honorWall .ps-land{
+  --climb:clamp(152px,23cqw,238px);
+  --roof:clamp(110px,14cqw,146px);
+  min-width:calc(42px + var(--levels)*148px);
+  position:relative;isolation:isolate;padding:var(--roof) 3.8cqw 25px 2.5cqw;
+  background:radial-gradient(ellipse 22% 49% at 89% 10%,#fff1bb,transparent 94%),
+    radial-gradient(#629b9e33 .8px,transparent 1px) 0 0/18px 18px,linear-gradient(155deg,#f8fbfb,#e4f3f3 53%,#eff5f8)
+}
+#honorWall svg.ps-sky,#honorWall svg.ps-wave{position:absolute;pointer-events:none;inset:0;height:100%;width:100%;z-index:-1}
+#honorWall svg.ps-wave{inset:auto 0 0 auto;width:68%;height:38%;z-index:0;mask-image:linear-gradient(to top,#000,transparent)}
+#honorWall .ps-summary{position:absolute;top:clamp(20px,3cqw,34px);left:3.6cqw;pointer-events:none;color:#3f6274;font-size:clamp(12px,1.5cqw,15px)}
+#honorWall .ps-summary>div{display:flex;align-items:baseline;gap:8px}
+#honorWall .ps-summary i{height:1.4em;border-left:1px solid #b5ced4;margin:0 9px;align-self:center}
+#honorWall .ps-summary strong{font:650 clamp(27px,3.8cqw,38px)/1.14 'Segoe UI',sans-serif;color:#184755;letter-spacing:-.03em}
+#honorWall .ps-summary small{font-size:.6em;color:#587c84;font-weight:500}
+#honorWall .ps-summary .ps-meter{margin-top:13px;gap:6px;width:100%}
+#honorWall .ps-meter span{flex:1;height:5px;border-radius:4px;background:#cddfe1}
+#honorWall .ps-meter .is-lit{background:#2d8b81}
+#honorWall .ps-flight{display:grid;grid-template-columns:repeat(var(--levels),minmax(0,1fr));position:relative;filter:drop-shadow(3px 6px 6px #3b65691a)}
+#honorWall .ps-stair{--lift:calc(var(--climb)*(1 - var(--rise)));position:relative;display:flex;flex-direction:column;min-width:0;padding-top:var(--lift)}
+#honorWall .ps-face{--edge:#9bb8c0;--platform:#ddebed;display:flex;flex:1;align-items:stretch;flex-direction:column;gap:6px;position:relative;min-height:clamp(171px,19cqw,202px);padding:14px clamp(9px,1.56cqw,17px) 19px;border-left:1px solid #c6dfe2;background:linear-gradient(#fff,#f7fbfb 55%,#e8f3f5)}
+#honorWall .ps-filled .ps-face{--edge:#479994;--platform:#d3eae9}
+#honorWall .ps-face:before{content:"";position:absolute;left:-1px;right:0;top:-14px;height:13px;transform:skewX(-44deg);transform-origin:bottom;background:linear-gradient(105deg,var(--platform),#f7fafa);border:1px solid #c3dcde}
+#honorWall .ps-face:after{content:"";position:absolute;left:2px;right:2px;top:1px;height:2.5px;background:var(--edge)}
+#honorWall .ps-peak .ps-face{--edge:#c79c46;--platform:#f8dc9c}
+#honorWall .ps-peak .ps-face:before{border-color:#e4cf9d;background:linear-gradient(115deg,#fff4d9,var(--platform))}
+#honorWall .ps-peak:after{content:"";position:absolute;inset:0 -13px 0 auto;width:13px;transform-origin:left;transform:skewY(-44deg);background:linear-gradient(#e0eeef,#c8dfe1)}
+#honorWall .ps-stair.pw-target .ps-face,#honorWall .ps-face:has([aria-expanded=true]){background:linear-gradient(#e2f4f1,#edf8f7);box-shadow:inset 0 0 0 2px #53afa1}
+#honorWall .ps-spines{position:absolute;top:var(--lift);transform:translateY(-100%);left:5%;right:1.5%;z-index:1;display:flex;justify-content:center;align-items:end;padding:0 2px 3px}
+#honorWall .ps-cover,#honorWall .ps-blank,#honorWall .ps-flag{display:block;min-width:0;flex:0 1 clamp(57px,8.4cqw,86px);position:relative;transition:transform .18s ease}
+#honorWall .ps-cover{cursor:grab}
+#honorWall .ps-cover:nth-child(even){flex-basis:clamp(53px,7.7cqw,79px)}
+#honorWall [data-collection=paper] .ps-spines{gap:clamp(3px,.56cqw,7px)}
+#honorWall .ps-cover>svg,#honorWall .ps-blank svg,#honorWall .ps-flag svg{width:100%;height:auto;pointer-events:none}
+#honorWall :is(.ps-cover,.ps-blank):is(:hover,:focus-visible){transform:translateY(-7px);z-index:3}
+#honorWall .ps-cover:active{cursor:grabbing}
+#honorWall .ps-blank{flex-basis:clamp(47px,6.3cqw,67px)}
+#honorWall .ps-flag{flex-basis:clamp(65px,9.3cqw,94px);pointer-events:none}
+#honorWall .ps-flag:before{content:"";position:absolute;inset:-8% -9% auto;border:1px solid #eec46d88;border-radius:50%;aspect-ratio:1;outline:1px dashed #ebbf6e77;outline-offset:8px;z-index:-1}
+#honorWall .ps-peak .ps-cover~.ps-flag{flex-basis:clamp(57px,7.2cqw,76px)}
+#honorWall .ps-tier,#honorWall .ps-entry,#honorWall .ps-quick,#honorWall .ps-wish,#honorWall .ps-more{position:relative;display:flex;align-items:center;gap:5px;line-height:1.35;min-height:23px;text-align:left;font-size:13px;font-weight:530;color:#264861;z-index:1}
+#honorWall .ps-tier{justify-content:space-between;min-height:26px;margin-bottom:5px;color:#163e4d}
+#honorWall .ps-tier strong{overflow-wrap:anywhere;font-weight:670;font-size:clamp(14px,1.68cqw,16px)}
+#honorWall .ps-tier>span{display:inline-flex;align-items:center;white-space:nowrap;gap:3px;font-size:12px;color:#587782}
+#honorWall .ps-entry{justify-content:space-between;cursor:grab}
+#honorWall .ps-entry>span:first-child,#honorWall .ps-wish span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#honorWall .ps-quick,#honorWall .ps-more{color:#527482;font-size:12px}
+#honorWall .ps-quick svg,#honorWall .ps-more svg{width:14px;height:14px}
+#honorWall .ps-wish{align-self:flex-start;min-height:28px;max-width:100%;padding:3px 6px;background:#fffaed;border:1px solid #ecd39a;border-radius:7px;color:#926018;margin-top:3px;font-size:12px;cursor:grab}
+#honorWall .ps-wish b{flex:none;font-weight:570}
+#honorWall .ps-wish.is-done{cursor:pointer;background:#fff3ce}
+#honorWall :is(.ps-entry,.ps-quick,.ps-more,.ps-wish,.ps-tier):hover{color:#02685f;text-decoration:underline;text-underline-offset:3px}
+#honorWall .ps-caption,#honorWall .ps-caption span,#honorWall .ps-tip{display:flex;align-items:center;gap:6px;color:#607689;font-size:12px}
+#honorWall .ps-caption{padding:12px 2.9cqw;gap:18px;flex-wrap:wrap}
+#honorWall .ps-caption span:last-child{margin-left:auto}
+#honorWall .pg-split .pw-source{margin:8px 3.1cqw 14px;white-space:normal}
+#honorWall .pg-split .pw-open{margin:12px 2.6cqw 0}
+#honorWall .pg-split .pw-pending{margin:0 2.9cqw 14px;padding-top:12px}
+#honorWall .ps-tip{margin-top:13px;padding:10px;line-height:1.6;align-items:flex-start;background:#f6f9fa;border-radius:9px}
+
+/* Automatic goals have one light per paper. Manual goals use a single completion light. */
+#honorWall .ps-light{width:32px;height:auto;overflow:visible}
+#honorWall .ps-light.is-lit{filter:drop-shadow(0 2px 3px #edaa2260)}
+#honorWall .ps-light.ps-mini{width:18px}
+#honorWall .pg-split .pg-rail{padding:18px clamp(13px,1.6cqw,22px)}
+#honorWall .pg-split .pg-active .pg-shortcuts{border:0;padding-bottom:11px}
+#honorWall .pg-split .pg-plans{display:grid;gap:11px;max-height:clamp(463px,56vh,565px);align-content:start}
+#honorWall .pg-split .pg-flight{width:36%;top:50%;transform:translateY(-50%);max-width:110px}
+#honorWall .pg-split .pg-date{max-width:100%}
+#honorWall .pg-split .pg-date span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#honorWall .pg-split .pg-plan{padding:13px 14px 14px;gap:5px;background:#fff;border:1px solid #dbe7ef;border-radius:13px;min-width:0}
+#honorWall .pg-split .pg-plan:hover{border-color:#9bc8c5}
+#honorWall .pg-split .pg-plan:focus-visible{outline-offset:-3px!important}
+#honorWall .pg-split .pg-plan.is-done{border-color:#eedcb3;background:linear-gradient(125deg,#fffdf8,#fff9ed)}
+#honorWall .pg-split .pg-plan.is-done:hover{border-color:#d9b259}
+#honorWall .ps-state{flex:none;display:inline-flex;align-items:center;gap:3px;color:#186360;background:#e9f5f2;font-size:12px;padding:3px 7px;border-radius:6px;font-weight:560}
+#honorWall .is-done .ps-state{background:#f9edc9;color:#825017}
+#honorWall .is-done .ps-state svg{width:13px;height:13px;color:inherit}
+#honorWall .is-done .pg-date{color:#916628}
+#honorWall .ps-progress{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;min-height:40px;font-size:13px;font-weight:500;color:#566b80;white-space:nowrap}
+#honorWall .ps-progress strong{font:650 21px/1.2 'Segoe UI',sans-serif;color:#214055}
+#honorWall .ps-lamps{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
+#honorWall .ps-lamps .ps-light{min-width:0;flex:0 1 32px}
+#honorWall .ps-lamps:has(:nth-child(5)){gap:2px}
+@container (width < 760px){
+ #honorWall .ps-land{padding-inline:2cqw 3cqw;--roof:103px}
+ #honorWall .ps-legend{gap:12px;font-size:12px}
+ #honorWall .ps-face{padding-inline:9px}
+ #honorWall .ps-entry{font-size:12px}
+ #honorWall .ps-role{font-size:11px;padding-inline:4px}
+ #honorWall .ps-legend b{gap:5px}
+ #honorWall .ps-legend b:before{width:8px;height:8px}
+ #honorWall .ps-summary{left:3cqw}
+}
+@container (width < 620px){
+ #honorWall .ps-legend>span,#honorWall .ps-caption span:last-child{display:none}
+ #honorWall .ps-legend{gap:5px 10px}
+ #honorWall .ps-legend .pw-set{font-size:12px}
+ #honorWall .pg-split .pw-openbar{flex-wrap:wrap}
+ #honorWall .pg-split .pw-detail{gap:5px}
+}
+@media(max-height:810px){
+ #honorWall .ps-land{--roof:108px;--climb:clamp(138px,18cqw,175px);padding-bottom:17px}
+ #honorWall .ps-summary{top:18px}
+ #honorWall .ps-spines>*{max-width:68px}
+ #honorWall .ps-spines .ps-flag{max-width:74px}
+ #honorWall .ps-face{gap:4px;min-height:151px;padding-top:10px;padding-bottom:12px}
+ #honorWall .ps-legend,#honorWall .ps-caption{padding-block:7px}
+ #honorWall .pg-split .pg-rail{padding-block:13px}
+ #honorWall .pg-split .pg-active .pg-shortcuts{margin-top:6px;padding-bottom:5px}
+ #honorWall .pg-split .pg-plans{max-height:395px;gap:8px}
+ #honorWall .pg-split .pg-plan{padding:9px 11px;gap:3px}
+ #honorWall .ps-progress{min-height:33px}
+ #honorWall .ps-lamps .ps-light{max-width:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ #honorWall .ps-cover,#honorWall .ps-blank{transition:none}
+}
+
+/* Six-level collections leave room for long award and scholarship names. */
+#honorWall .ps-collection .ps-land{min-width:calc(44px + var(--levels)*105px)}
+#honorWall .ps-collection .ps-legend strong{display:inline-flex;gap:7px;align-items:center;color:#345168;font-size:14px}
+#honorWall .ps-collection .ps-legend strong svg{color:#277475}
+#honorWall .ps-collection .ps-earned{--color:#196c67;--spot:#258479}
+#honorWall .ps-collection .ps-next{--color:#325fab;--spot:#5483c6;--wash:#edf4ff;--border:#c8daef}
+#honorWall .ps-collection .ps-higher{--color:#90621c;--spot:#d19329;--wash:#fff6e1;--border:#ecd39a}
+#honorWall .ps-collection .ps-blank{flex-basis:clamp(50px,7cqw,76px)}
+#honorWall .ps-collection .ps-blank svg{filter:grayscale(1);opacity:.23}
+#honorWall .ps-collection .ps-blank:after{content:"+";display:grid;place-items:center;position:absolute;right:-2px;bottom:7px;width:22px;height:22px;border:1px dashed #71999d;background:#f8fdfde8;border-radius:50%;font-size:17px;line-height:1;color:#276b6e}
+#honorWall .ps-collection .ps-blank:hover svg{opacity:.48}
+#honorWall .ps-collection .ps-cover+.ps-cover{margin-left:-2%}
+#honorWall .ps-collection .ps-face{container:step / inline-size;padding-inline:clamp(8px,1.15cqw,14px)}
+#honorWall .ps-collection .ps-entry{justify-content:flex-start;align-items:baseline;line-height:1.55}
+#honorWall .ps-collection .ps-entry:before{content:"";position:relative;top:-2px;display:block;border-radius:50%;background:#329487;width:6px;height:6px;margin-right:1px;flex:none}
+#honorWall .ps-collection .ps-entry>span:first-child{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
+#honorWall .ps-collection .ps-entry svg{width:13px;height:13px;align-self:center;color:#56838c}
+#honorWall .ps-collection .ps-tier strong{font-size:clamp(13px,10cqw,16px)}
+#honorWall .ps-collection .ps-wish:not(.is-done),#honorWall .ps-collection .pg-plan:not(.is-done) .ps-state{color:var(--color);background:var(--wash);border-color:var(--border)}
+#honorWall .ps-collection .ps-wish{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 4px;padding:5px 7px}
+#honorWall .ps-collection .ps-wish svg{grid-row:1/span 2}
+#honorWall .ps-collection .ps-wish span{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#honorWall .ps-collection .ps-wish b{grid-column:2}
+#honorWall .ps-collection .ps-wish.is-done{display:flex;flex-wrap:wrap}
+#honorWall .ps-collection .pg-plan[draggable]{cursor:grab}
+#honorWall .ps-collection .pg-plan[draggable]:active{cursor:grabbing}
+@container step (width < 146px){
+ #honorWall .ps-collection .ps-tier{flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 4px}
+ #honorWall .ps-collection .ps-tier>span{gap:2px;font-size:11.5px}
+ #honorWall .ps-collection .ps-entry{font-size:12px}
+ #honorWall .ps-collection .ps-entry>span:first-child{text-wrap:balance}
+ #honorWall .ps-collection .ps-wish{padding-inline:5px}
+}
+@container step (width < 113px){
+ #honorWall .ps-collection .ps-wish:not(.is-done){grid-template-columns:1fr;padding:5px 6px}
+ #honorWall .ps-collection .ps-wish:not(.is-done) svg{display:none}
+ #honorWall .ps-collection .ps-wish b{grid-column:1}
+ #honorWall .ps-collection .ps-wish span{text-wrap:balance}
+}
+@container (width < 540px){
+ #honorWall .ps-collection .ps-legend strong{display:none}
+}
+
+/* Journal lists can be much longer than the row of sample covers. */
+#honorWall .ps-detailed .ps-face{padding-inline:clamp(8px,1.1cqw,13px);container:papers / inline-size}
+#honorWall .ps-tierbar{display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:1}
+#honorWall .ps-tierbar .ps-tier{gap:7px;justify-content:flex-start;flex:1;flex-wrap:wrap;margin-bottom:0}
+#honorWall .ps-tierbar .ps-tier strong{font-size:clamp(13px,7cqw,16px)}
+#honorWall .ps-tierbar .ps-more{flex-shrink:0;gap:4px;padding:4px 8px;color:#176867;background:#e3f3f0;border-radius:6px;font-weight:570}
+#honorWall .ps-tierbar .ps-more:hover{background:#cae9e4;text-decoration:none}
+#honorWall .ps-lines{position:relative;z-index:1;max-height:153px;overflow:auto;scrollbar-width:thin;scrollbar-color:#aacaca transparent;scroll-snap-type:y mandatory}
+#honorWall .ps-paging{display:flex;align-items:center;justify-content:space-between;gap:5px;font:550 12px/1.5 'Segoe UI',sans-serif;color:#577483;position:relative;z-index:1}
+#honorWall .ps-paging button{border:1px solid #c9dfdf;background:white;color:#196567;border-radius:6px;padding:3px 8px}
+#honorWall .ps-paging button:disabled{opacity:.43;cursor:default}
+#honorWall .ps-paging button:not(:disabled):hover{background:#d9efed}
+#honorWall .ps-paging button svg{width:15px;height:15px}
+#honorWall .ps-prev svg{transform:rotate(180deg)}
+#honorWall button.ps-line{display:grid;grid-template-columns:18px minmax(0,1fr) auto;grid-template-rows:21px 17px;gap:0 6px;padding:6px 5px 6px 0;width:100%;border-bottom:1px solid #dfeeed;scroll-snap-align:start}
+#honorWall button.ps-line:last-child{border-bottom-color:transparent}
+#honorWall button.ps-line:hover,#honorWall button.ps-line:focus-visible{background:#e9f6f5;text-decoration:none;outline-offset:-2px!important;border-radius:5px}
+#honorWall .ps-line .ps-index{font:550 11px/1.4 'Segoe UI',sans-serif;letter-spacing:-.015em;align-self:center;color:#688388;text-align:center}
+#honorWall .ps-line b,#honorWall .ps-line small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#honorWall .ps-line b{font-weight:610;font-size:13px}
+#honorWall .ps-line small{grid-column:2/-1;color:#577084;font-size:12px;font-weight:430}
+#honorWall .ps-line .ps-role{font-size:11px;padding-inline:5px;line-height:19px}
+@container papers (width < 208px){
+ #honorWall .ps-tierbar .ps-more{padding-inline:6px}
+ #honorWall .ps-tierbar .ps-more svg{display:none}
+ #honorWall .ps-tierbar .ps-tier{gap:4px}
+ #honorWall .ps-tierbar .ps-light{width:14px}
+ #honorWall button.ps-line{grid-template-columns:minmax(0,1fr) auto;gap:0 3px}
+ #honorWall .ps-line .ps-index{display:none}
+ #honorWall .ps-line small{grid-column:1/-1}
+ #honorWall .ps-line b{font-size:12px}
+}
+@container papers (width < 155px){
+ #honorWall .ps-tierbar .ps-tier span{font-size:11px}
+ #honorWall .ps-tierbar .ps-tier .ps-light{display:none}
+}
+/* The selected tier spans the full wall, including the space below the goal rail. */
+#honorWall .pw-panel:has(.ps-sheet){overflow:clip}
+#honorWall .pg-split .ps-sheet{grid-column:1/-1;scroll-margin-top:12px;margin:0;padding:0 2cqw 22px;background:#f4f9f9;border:0;border-top:1px solid #d7e6e7;border-radius:0;box-shadow:none;animation:none}
+#honorWall .ps-sheet .pw-openbar{flex-wrap:wrap;gap:9px;padding:15px 0;position:sticky;top:0;z-index:3;background:#f4f9f9}
+#honorWall .ps-sheet .pw-openbar strong{font-size:18px;color:#153f4b}
+#honorWall .ps-sheet .ps-total{color:#306f72;font-weight:580;background:#e0efec;border-radius:6px;padding:4px 8px}
+#honorWall .ps-sheet .ps-filter{border-radius:8px;border:1px solid #ccdfdf;background:#fff;color:#24455e;font-size:13px;padding:7px 11px;height:33px;width:clamp(212px,21cqw,300px);min-width:0}
+#honorWall .ps-filter::placeholder{color:#6e8593}
+#honorWall .ps-sheet button.pw-x{font-size:13px;font-weight:550;color:#34636c;display:flex;gap:3px;align-items:center;height:32px;padding-inline:7px;border-radius:6px}
+#honorWall .ps-sheet button.pw-x svg{transform:rotate(180deg)}
+#honorWall .ps-sheet button.pw-x:hover{background:#e2eeee}
+#honorWall .ps-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,284px),1fr));gap:13px}
+#honorWall .ps-paper-item{display:flex;position:relative;min-width:0;border:1px solid #d9e7e9;border-radius:12px;box-shadow:0 2px 6px #16495605;background:#fff}
+#honorWall .ps-paper-item:is(:hover,:focus-within){border-color:#83b7b4;box-shadow:0 3px 10px #1856590f}
+#honorWall .ps-paper-card{display:flex;align-items:center;gap:13px;border-radius:12px;text-align:left;min-height:128px;padding:15px;width:100%;cursor:grab}
+#honorWall .ps-paper-card:active{cursor:grabbing}
+#honorWall .ps-paper-card .ps-art{flex:0 0 clamp(57px,5.5cqw,76px);pointer-events:none}
+#honorWall .ps-paper-text{min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:6px;flex:1}
+#honorWall .ps-paper-text .ps-journal{font-size:12px;color:#316d74;font-weight:570;line-height:1.45;overflow-wrap:anywhere}
+#honorWall .ps-paper-text>strong{font-size:14px;font-weight:630;line-height:1.5;color:#1b374c;overflow-wrap:anywhere}
+#honorWall .ps-paper-card:hover .ps-paper-text>strong{color:#0c7269}
+#honorWall .ps-byline{margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;color:#617988;font-size:12px;padding-right:22px}
+#honorWall .ps-byline time{font-variant-numeric:tabular-nums}
+#honorWall .ps-transfer{cursor:pointer;position:absolute;right:10px;bottom:12px;color:#2b6268;background:white;border:1px solid #d5e5e5;border-radius:6px;font-size:12px;padding:4px;width:24px;opacity:0;pointer-events:none}
+#honorWall .ps-paper-item:is(:hover,:focus-within) .ps-transfer{opacity:1;pointer-events:auto}
+#honorWall .ps-layer-goals{margin-top:15px;padding:14px 17px 0;background:#fff;border-radius:11px;border:1px solid #d8e6e9}
+#honorWall .ps-no-results{padding:35px 0;color:#587182;text-align:center}
+#honorWall .ps-no-results button{color:#067268;font-size:13px;margin-left:9px;text-decoration:underline}
+@container (width < 770px){
+ #honorWall .ps-sheet .ps-filter{order:1;width:100%}
+ #honorWall .ps-sheet .pw-openbar{gap:6px;padding-block:9px}
+ #honorWall .ps-sheet .pw-openbar strong{font-size:15px}
+}
+
+/* Original journal artwork is shown at its own aspect ratio, independently of the author badge. */
+#honorWall .jc-cover,#honorDialog .jc-cover{
+  display:block;position:relative;aspect-ratio:263/350;overflow:hidden;pointer-events:none;
+  border-radius:2px;box-shadow:0 0 0 1px #17394c18,1px 1px #fff,2px 1px #b9c8cd,0 3px 5px #21415025
+}
+#honorWall .ps-cover .jc-cover{width:94%;margin:0 auto 4px}
+#honorWall [data-collection=paper] .ps-entry:not(.ps-line)>span:first-child{
+  white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.35
+}
+#honorWall [data-collection=paper] .ps-entry:not(.ps-line)+.ps-entry{border-top:1px solid #deecec;padding-top:5px}
+#honorWall .ps-art .jc-cover{width:100%}
+#honorWall .jc-cover .jc-image,#honorDialog .jc-cover .jc-image{
+  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:white
+}
+#honorWall .jc-cover .jc-empty,#honorDialog .jc-cover .jc-empty{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;
+  background:#f3f7f8;color:#66808a;border:1px dashed #b0c7cb;font-size:11px;overflow:hidden
+}
+#honorWall .jc-cover .jc-empty small,#honorDialog .jc-cover .jc-empty small{font-size:10px;white-space:nowrap}
+#honorWall .jc-cover:has(img) .jc-empty,#honorDialog .jc-cover:has(img) .jc-empty{display:none}
+#honorWall .pw-strip button .jc-cover{width:22px;flex:none;margin-right:8px}
+#honorDialog .jc-detail{display:flex;align-items:center;gap:18px;padding:8px 0 12px;min-width:0;width:100%}
+#honorDialog .jc-detail .jc-place{display:flex;align-items:center;gap:6px;font-size:13px;color:#316965}
+#honorDialog .jc-detail strong{display:block;font-size:15px;line-height:1.45;color:#153f50;margin:6px 0 4px;overflow-wrap:anywhere}
+#honorDialog .jc-detail small{display:block;font-size:12px;line-height:1.6}
+#honorDialog .jc-symbol{display:block;width:86px;flex:none;color:#146861}
+
+/* Each goal has a home on the staircase, independent of its counting rule. */
+#honorWall .ps-actions{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;margin-top:4px}
+#honorWall .ps-follow{margin-left:auto;min-height:29px;font-size:13px;background:#f2f8f8;border-color:#d4e9e6;color:#176864}
+#honorWall .ps-follow+.pw-set{margin-left:0}
+#honorWall .ps-follow svg{width:14px}
+#honorWall .ps-inset{grid-template-rows:1fr auto}
+#honorWall .ps-inset>.ps-stair:first-child{grid-row:1/3}
+#honorWall .ps-inset>.ps-foundation{grid-column:2/-1;border-radius:0 0 8px 0}
+#honorWall .ps-inset .ps-peak:after{bottom:-1px}
+#honorWall .ps-goals{display:grid;gap:7px;position:relative;z-index:1}
+#honorWall .ps-goals .ps-wish,#honorWall .ps-foundation .ps-wish{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 6px;
+  width:100%;padding:8px 9px 9px;margin:0;border-radius:9px;line-height:1.45;
+  color:#825717;border-color:#ecd5a7;background:linear-gradient(112deg,#fffbf0,#fff7e5);
+  text-decoration:none;cursor:grab
+}
+#honorWall :is(.ps-goals,.ps-foundation) .ps-wish>span{
+  display:block;white-space:normal;overflow-wrap:anywhere;grid-column:2/4;color:inherit;font-weight:600
+}
+#honorWall :is(.ps-goals,.ps-foundation) .ps-wish>svg{grid-row:1;align-self:start}
+#honorWall :is(.ps-goals,.ps-foundation) .ps-wish>b{grid-column:3;grid-row:2;font:650 1.05em/1.2 "Segoe UI",sans-serif}
+#honorWall .ps-wish small{grid-column:2;grid-row:2;font-size:.91em;color:inherit;opacity:.9}
+#honorWall .ps-wish>i{grid-row:3;grid-column:2/-1;border-radius:5px;height:4px;background:#ebdfc7;margin-top:3px}
+#honorWall .ps-wish>i>i{display:block;height:100%;border-radius:inherit;background:#dda33b}
+#honorWall :is(.ps-goals,.ps-foundation) .ps-wish:hover{box-shadow:inset 0 0 0 1px #dab268}
+#honorWall :is(.ps-goals,.ps-foundation) .ps-wish.is-done{background:#fff2c9;border-color:#ecc169}
+#honorWall .ps-foundation{
+  position:relative;display:flex;grid-column:1/-1;min-width:0;align-items:center;gap:clamp(12px,2cqw,32px);z-index:1;
+  border:1px solid #c5dbde;border-top:2px solid #bcd8d9;border-radius:0 0 12px 12px;
+  padding:10px clamp(12px,1.6cqw,29px);background:#f3fbfa;box-shadow:3px 5px 7px #19444c0d
+}
+#honorWall .ps-foundation.pw-target{box-shadow:inset 0 0 0 2px #58ab9f}
+#honorWall .ps-foundation>strong{display:flex;align-items:center;gap:7px;color:#22676b;font-size:14px;white-space:nowrap}
+#honorWall .ps-foundation>div{display:grid;flex:1;min-width:0;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#honorWall .ps-foundation .ps-wish:only-child{grid-template-columns:auto minmax(0,auto) minmax(42px,1fr) auto auto;gap:10px;padding:10px 14px}
+#honorWall .ps-foundation .ps-wish:only-child>*{grid-area:auto}
+#honorWall .ps-foundation .ps-wish:only-child>i{grid-column:3;grid-row:1;margin:0;height:6px}
+#honorWall .ps-foundation .ps-wish:only-child>b{grid-column:4;grid-row:1}
+#honorWall .ps-foundation .ps-wish:only-child>small{grid-column:5;grid-row:1}
+#honorWall .ps-foundation .ps-wish:only-child>span{max-width:40cqw}
+#honorWall .ps-collection :is(.ps-goals,.ps-foundation) .ps-wish:not(.is-done){color:var(--color);background:var(--wash);border-color:var(--border)}
+#honorWall .ps-collection .ps-wish:not(.is-done)>i{background:#fff9}
+#honorWall .ps-collection .ps-wish:not(.is-done)>i>i{background:var(--spot)}
+
+/* In-flight manuscripts never share the count or the illuminated books. */
+#honorWall .ps-candidates{--plan-row:55px;--plan-base:171px;min-width:0;position:relative;z-index:1;border-top:1px solid #d7e7e8;margin-top:5px;padding-top:9px}
+#honorWall .ps-candidates>strong{display:block;font-size:12px;font-weight:570;color:#597882;margin-bottom:3px}
+#honorWall .ps-candidates summary{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.5;color:#597882;cursor:pointer;white-space:nowrap}
+#honorWall .ps-candidates summary>span{margin-left:auto;color:#157569;overflow:hidden;text-overflow:ellipsis}
+#honorWall .ps-candidates summary>svg{width:14px}
+#honorWall .ps-candidates[open] summary>svg{transform:rotate(180deg)}
+#honorWall .ps-candidates>div{max-height:var(--plan-base);overflow:auto;scrollbar-width:thin;scrollbar-color:#abc9ca transparent;scroll-snap-type:y proximity}
+/* Size the grid from a short list, then use spare step height up to the actual
+   content height. The heading and actions stay outside the scrolling rows. */
+#honorWall .ps-peak .ps-tier+div.ps-candidates{--plan-base:calc(5 * var(--plan-row))}
+#honorWall .ps-face>div.ps-candidates{
+  display:flex;flex-flow:column;flex:auto;height:calc(var(--plan-base) + 34px);max-height:max-content
+}
+#honorWall .ps-face>div.ps-candidates>div{min-height:0;max-height:none}
+@supports selector(details::details-content){
+  #honorWall .ps-face>details.ps-candidates[open]{
+    display:flex;flex-flow:column;flex:auto;height:calc(var(--plan-base) + 34px);max-height:max-content
+  }
+  #honorWall .ps-face>details.ps-candidates[open]::details-content{display:contents}
+  #honorWall .ps-face>details.ps-candidates[open]>div{min-height:0;max-height:none}
+}
+#honorWall .ps-candidates button{
+  display:flex;width:100%;align-items:center;gap:8px;padding:6px 4px;min-height:var(--plan-row);
+  text-align:left;line-height:1.5;color:#28465c;border-radius:6px;scroll-snap-align:start
+}
+#honorWall .ps-candidates button:hover{background:#e0f2ee}
+#honorWall .ps-candidates button:focus-visible{outline-offset:-2px!important}
+#honorWall .ps-candidates .jc-cover{flex:0 0 29px}
+#honorWall .ps-candidates button>span:not(.jc-cover){min-width:0;flex:1}
+#honorWall .ps-candidates b,#honorWall .ps-candidates small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#honorWall .ps-candidates b{font-size:13px;font-weight:580}
+#honorWall .ps-candidates small{font-size:11.5px;font-weight:420;color:#587484}
+#honorWall .ps-candidates em{font-size:12px;color:#536a7b;flex:none;font-style:normal;text-align:right;font-weight:550}
+#honorWall .ps-candidates .is-current em{color:#147365}
+#honorWall .ps-caption .ps-outside{margin:0;padding:0;border:0}
+#honorWall .ps-outside summary{color:#176967}
+#honorWall .ps-outside[open]{order:3;flex-basis:100%}
+#honorWall .ps-outside>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 12px;padding-top:6px}
+#honorWall .ps-outside button span{display:block;margin:0}
+#honorWall .ps-outside button b{color:#24465b}
+#honorWall .ps-detailed .ps-candidates{--plan-base:114px}
+#honorWall [data-collection=paper] .ps-face{container:papers / inline-size}
+@container papers (width < 190px){
+  #honorWall .ps-candidates button{padding-inline:0;gap:4px}
+  #honorWall .ps-candidates .jc-cover{flex-basis:20px}
+  #honorWall .ps-candidates b{font-size:12px}
+  #honorWall .ps-goals .ps-wish{padding:6px;gap:4px}
+  #honorWall .ps-goals .ps-wish>svg{width:14px}
+  #honorWall .ps-goals .ps-wish>span{grid-column:2/-1}
+  #honorWall .ps-goals .ps-wish>small{grid-column:1/3}
+  #honorWall .ps-goals .ps-wish>i{grid-column:1/-1}
+}
+@container (width >= 1280px){
+  #honorWall .ps-summary{font-size:17px}
+  #honorWall .ps-summary strong{font-size:44px}
+  #honorWall .ps-land{--roof:clamp(148px,10cqw,188px);--climb:clamp(182px,16vh,282px)}
+  #honorWall .ps-cover,#honorWall .ps-cover:nth-child(even){flex-basis:clamp(90px,6.6cqw,131px)}
+  #honorWall .ps-blank{flex-basis:clamp(72px,5.3cqw,106px)}
+  #honorWall .ps-flag{flex-basis:clamp(92px,6.6cqw,128px)}
+  #honorWall .ps-legend,#honorWall .ps-foundation .ps-wish,#honorWall .ps-foundation>strong{font-size:15px}
+  #honorWall .ps-foundation{padding-block:14px}
+  #honorWall .ps-caption{font-size:14px}
+  #honorWall .ps-caption span{font-size:13px}
+}
+@container papers (width >= 274px){
+  #honorWall .ps-tier strong,#honorWall .ps-tierbar .ps-tier strong{font-size:18px}
+  #honorWall .ps-tier>span,#honorWall .ps-quick,#honorWall .ps-more{font-size:13px}
+  #honorWall .ps-goals .ps-wish{padding:10px 12px;gap:4px 8px;font-size:14px}
+  #honorWall .ps-candidates b,#honorWall .ps-entry{font-size:14px}
+  #honorWall .ps-candidates small,#honorWall .ps-candidates em,#honorWall .ps-candidates>strong{font-size:13px}
+  #honorWall .ps-candidates button{gap:11px}
+  #honorWall .ps-candidates summary{font-size:13px}
+}
+@media(min-height:960px){
+  @container papers (width >= 392px){
+    #honorWall .ps-lines{max-height:285px}
+    #honorWall button.ps-line{grid-template-rows:24px 20px;gap:0 9px}
+    #honorWall .ps-line b{font-size:15px}
+    #honorWall .ps-line small{font-size:13px}
+    #honorWall .ps-line .ps-index,#honorWall .ps-line .ps-role{font-size:12px}
+    #honorWall .ps-candidates{--plan-base:228px}
+  }
+}
+@container (width >= 1610px){
+  #honorWall .pw-tabs button,#honorWall .pw-action{font-size:15px}
+  #honorWall .pw-tabs button{height:61px}
+  #honorWall .pg-split .pg-rail{padding:22px 24px}
+  #honorWall .pg-split .pg-active .pg-shortcuts{padding-block:6px 16px}
+  #honorWall .pg-split .pg-active .pg-shortcuts button{font-size:14px}
+  #honorWall .pg-split .pg-plan{padding:16px 17px;gap:7px}
+  #honorWall .pg-split .pg-plans{max-height:clamp(540px,59vh,870px);gap:14px}
+  #honorWall .pg-plan-row strong{font-size:16px}
+  #honorWall .pg-small,#honorWall .pg-date,#honorWall .pg-note,#honorWall .ps-state{font-size:13px}
+  #honorWall .ps-progress{min-height:47px;font-size:14px}
+}
+@container (width < 900px){
+  #honorWall .ps-follow{font-size:12px;gap:3px;padding:0 7px}
+  #honorWall .ps-foundation{gap:8px;padding:8px}
+  #honorWall .ps-foundation>strong{font-size:12px;gap:4px}
+  #honorWall .ps-foundation .ps-wish:only-child{gap:5px;padding:7px 6px}
+}
+@container (width < 700px){
+  #honorWall .ps-follow svg,#honorWall .ps-foundation>strong svg{display:none}
+  #honorWall .ps-legend{gap:7px 11px}
+}
+@media(max-height:1000px){
+  #honorWall .ps-land{--roof:clamp(98px,12cqw,126px);--climb:clamp(143px,18vh,180px);padding-bottom:15px}
+  #honorWall .ps-summary{top:18px}
+  #honorWall .ps-spines>*{max-width:78px}
+  #honorWall .ps-spines .ps-flag{max-width:86px}
+  #honorWall .ps-legend,#honorWall .ps-caption{padding-block:6px}
+  #honorWall .ps-face{padding-block:10px 12px;gap:5px}
+  #honorWall .ps-goals .ps-wish{padding-block:6px}
+  #honorWall .ps-goals .ps-wish>i{height:3px;margin-top:0}
+  #honorWall .ps-candidates{--plan-base:114px;--plan-row:50px;padding-top:6px;margin-top:2px}
+  #honorWall .ps-candidates button{padding-block:4px}
+}
+@media(max-height:810px){
+  #honorWall .ps-land{--roof:105px;--climb:139px}
+  #honorWall .ps-spines>*{max-width:66px}
+  #honorWall .ps-spines .ps-flag{max-width:72px}
+  #honorWall .ps-inset .ps-stair:not(:first-child) .ps-actions{gap:1px 8px}
+  #honorWall .ps-goals{gap:5px}
+}

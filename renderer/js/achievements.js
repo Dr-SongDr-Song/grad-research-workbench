@@ -4,9 +4,12 @@
 
 const Achievements = {
   current: [],
+  goals: [],
+  focusId: null,
   editingId: null,
   editingRecord: null,
   fileBusy: false,
+  uploaded: new Set(),
   detachedFiles: [],
   pendingFiles: [],
   projectId: null,
@@ -18,7 +21,9 @@ const Achievements = {
     conference: '会议论文',
     patent: '专利',
     software: '软件著作权',
-    award: '竞赛 / 获奖',
+    award: '奖项',
+    scholarship: '奖学金',
+    certificate: '证书',
     project: '科研项目',
     talk: '学术报告',
     thesis: '学位论文',
@@ -32,19 +37,18 @@ const Achievements = {
     participant: '参与',
     other: '其他'
   },
-  paperTypes: ['journal', 'conference', 'thesis'],
 
   el(id) { return document.getElementById(id); },
 
   async render() {
-    [this.current, App.state.projects] = await Promise.all([
-      window.api.store.list('achievements'), window.api.store.list('projects')
+    [this.current, App.state.projects, this.goals, App.state.settings] = await Promise.all([
+      window.api.store.list('achievements'), window.api.store.list('projects'),window.api.store.list('honorGoals'),window.api.store.getSettings()
     ]);
     // Preserve draft text and new uploads if a material was restored while editing.
     const before=this.editingRecord;
     const live=before && this.current.find(row=>row.id===before.id);
     if (live && before.updatedAt!==live.updatedAt) {
-      const fields=['title','type','date','authors','role','level','venue','link','note','projectId'];
+      const fields=['title','type','date','authors','role','level','venue','link','note','projectId','projectKey','submissionId','wallName','pinned','goalId','wallCategory','wallTier'];
       if (fields.every(key=>before[key]===live[key])) {
         const saved=Array.isArray(live.files)?live.files:[];
         const known=new Set([...(before.files||[]),...saved].map(file=>file.stored));
@@ -53,9 +57,12 @@ const Achievements = {
         this.renderPendingFiles();
       }
     }
-    this.fillFilters();
-    this.renderStats();
-    this.renderList();
+    await window.HonorLinks?.reload();
+    HonorWall.draw();
+    if (this.el('honorDialog').open && !this.el('honorFeed').hidden) {
+      this.fillFilters();
+      this.renderList();
+    }
   },
 
   /* 筛选改成平铺标签：不用展开下拉，点一下就生效，也不会盖住下面的成果列表。 */
@@ -77,24 +84,15 @@ const Achievements = {
       .map(([v, label]) => chip(v, label, this.filterYear === v)).join('');
   },
 
-  renderStats() {
-    const year = String(new Date().getFullYear());
-    const papers = this.current.filter((a) => this.paperTypes.includes(a.type || 'other')).length;
-    this.el('achStatTotal').textContent = this.current.length;
-    this.el('achStatYear').textContent = this.current.filter((a) => String(a.date || '').slice(0, 4) === year).length;
-    this.el('achStatPaper').textContent = papers;
-    this.el('achStatOther').textContent = this.current.length - papers;
-  },
-
   filtered() {
     const keyword = (this.el('achSearch').value || '').trim().toLowerCase();
     const type = this.filterType;
     const year = this.filterYear;
     return this.current.filter((a) => {
-      if (type && (a.type || 'other') !== type) return false;
+      if (type && HonorMap.type(a) !== type) return false;
       if (year && String(a.date || '').slice(0, 4) !== year) return false;
       if (keyword) {
-        const haystack = `${a.title || ''} ${a.authors || ''} ${a.venue || ''} ${a.level || ''} ${a.note || ''} ${this.typeLabels[a.type] || ''}`.toLowerCase();
+        const haystack = `${a.wallName || ''} ${a.title || ''} ${a.authors || ''} ${a.venue || ''} ${a.level || ''} ${a.note || ''} ${this.typeLabels[HonorMap.type(a)] || ''} ${HonorMap.locate(a).label}`.toLowerCase();
         if (!haystack.includes(keyword)) return false;
       }
       return true;
@@ -102,20 +100,21 @@ const Achievements = {
   },
 
   renderList() {
-    const items = this.filtered();
+    const items = this.focusId ? this.current.filter(row=>row.id===this.focusId) : this.filtered();
     this.el('achCount').textContent = `${items.length} 条记录`;
     const list = this.el('achList');
     if (!items.length) {
-      list.innerHTML = '<div class="empty-tip ach-empty">还没有成果记录，在左侧录入第一条</div>';
+      list.innerHTML = '<div class="empty-tip ach-empty">没有符合条件的成果</div>';
       return;
     }
     list.innerHTML = items.map((a) => {
-      const typeLabel = this.typeLabels[a.type] || this.typeLabels.other;
-      const roleLabel = this.roleLabels[a.role] || '';
+      const typeLabel = this.typeLabels[HonorMap.type(a)] || this.typeLabels.other;
+      const paper = HonorMap.category(a)==='paper';
+      const roleLabel = paper && a.role==='other' ? '其他作者' : this.roleLabels[a.role] || '';
       const meta = [
         a.authors ? `<span>作者 / 完成人：${App.esc(a.authors)}</span>` : '',
         a.venue ? `<span>${App.esc(a.venue)}</span>` : '',
-        a.level ? `<span>${App.esc(a.level)}</span>` : ''
+        a.level && a.level!==a.venue ? `<span>${App.esc(a.level)}</span>` : ''
       ].filter(Boolean).join('');
       const link = /^https?:\/\//i.test(String(a.link || ''))
         ? `<button class="ach-link" data-act="link" data-url="${App.esc(a.link)}">打开链接 ↗</button>` : '';
@@ -128,12 +127,13 @@ const Achievements = {
       return `
         <article class="ach-item" data-id="${App.esc(a.id)}">
           <div class="ach-item-head">
-            <span class="ach-type" data-type="${App.esc(a.type || 'other')}">${App.esc(typeLabel)}</span>
-            ${roleLabel ? `<span class="ach-role">${App.esc(roleLabel)}</span>` : ''}
+            <span class="ach-type" data-type="${App.esc(HonorMap.type(a))}">${App.esc(typeLabel)}</span>
+            ${roleLabel ? `<span class="ach-role" data-role="${paper?HonorMap.paperRole(a):''}">${App.esc(roleLabel)}</span>` : ''}
             <time>${App.esc(a.date || '日期未填')}</time>
           </div>
           <h3>${App.esc(a.title || '未命名成果')}</h3>
           ${meta ? `<div class="ach-meta">${meta}</div>` : ''}
+          ${this.focusId ? HonorWall.goalNote(a) : ''}
           ${a.note ? `<p class="ach-note-text">${App.esc(a.note)}</p>` : ''}
           ${filesHtml}
           ${project ? `<div class="ach-item-files"><button class="ach-item-file" type="button" data-act="project" data-project="${App.esc(project.id)}">来源项目 · ${App.esc(project.name)}</button>
@@ -152,7 +152,10 @@ const Achievements = {
   formPayload() {
     return {
       title: this.el('achTitle').value.trim(),
-      type: this.el('achType').value,
+      wallName: this.el('achAlias').value.trim(),
+      pinned: this.el('achPin').checked,
+      goalId: this.el('achGoal').value || null,
+      ...HonorMap.placement(this.el('achType').value,this.el('achTier').value),
       date: this.el('achDate').value,
       authors: this.el('achAuthors').value.trim(),
       role: this.el('achRole').value,
@@ -161,7 +164,8 @@ const Achievements = {
       link: this.el('achLink').value.trim(),
       note: this.el('achNote').value.trim(),
       files: this.pendingFiles.slice(),
-      projectId: this.projectId
+      projectId: this.projectId,
+      ...window.HonorLinks?.fields()
     };
   },
 
@@ -171,12 +175,15 @@ const Achievements = {
     this.detachedFiles = [];
     this.pendingFiles = [];
     this.projectId = null;
-    ['achTitle', 'achDate', 'achAuthors', 'achLevel', 'achVenue', 'achLink', 'achNote'].forEach((id) => { this.el(id).value = ''; });
+    ['achTitle', 'achAlias', 'achDate', 'achAuthors', 'achLevel', 'achVenue', 'achLink', 'achNote'].forEach((id) => { this.el(id).value = ''; });
     this.el('achType').value = 'journal';
-    this.el('achRole').value = 'first';
-    this.el('achFormTitle').textContent = '录入新成果';
+    this.el('achRole').value = '';
+    this.el('achOldDate').hidden=true;
+    this.el('achPin').checked=false;
+    this.el('achMore').open=false;
+    this.el('achGoal').replaceChildren();
+    this.el('achFormTitle').textContent = '记录成果';
     this.el('achSave').textContent = '保存成果';
-    this.el('achCancelEdit').classList.add('hidden');
     this.renderPendingFiles();
   },
 
@@ -189,6 +196,7 @@ const Achievements = {
     this.el('achDate').value = project.deliveredOn || '';
     this.el('achType').value = project.type === 'paper' || project.type === 'revision' ? 'journal' : project.type === 'slides' ? 'talk' : 'project';
     this.el('achNote').value = project.description || '';
+    HonorWall.compose();
     this.el('achTitle').focus();
   },
 
@@ -196,23 +204,33 @@ const Achievements = {
     if (this.fileBusy) return;
     const payload = this.formPayload();
     if (!payload.title) {
-      App.toast('请填写成果名称', 'error');
+      HonorWall.notice('请填写成果名称', 'error');
       this.el('achTitle').focus();
       return;
     }
     this.fileBusy=true;
     try {
+      const after=HonorWall.afterSave();
+      let result;
       if (this.editingId) {
-        const updated=await window.api.store.update('achievements',this.editingId,payload,{updatedAt:this.editingRecord?.updatedAt || null});
+        // Leave untouched legacy fields (including year-only dates) exactly as imported.
+        const changed=Object.fromEntries(Object.entries(payload).filter(([k,v])=>
+          k==='files'?JSON.stringify(v)!==JSON.stringify(this.editingRecord.files||[]):
+          v!==this.initialFields[k]||(['wallTier','wallCategory'].includes(k)&&this.initialFields.type!==payload.type)));
+        const updated=await window.api.store.update('achievements',this.editingId,changed,{updatedAt:this.editingRecord?.updatedAt || null});
+        result=updated;
         if (!updated) throw new Error('成果已不在列表中，请先从回收站恢复。');
-        App.toast('成果已更新', 'ok');
       } else {
-        await window.api.store.create('achievements', payload);
-        App.toast('成果已保存', 'ok');
+        const created=await window.api.store.create('achievements', payload);
+        result=created;
       }
+      await this.cleanUploads(payload.files);
       this.resetForm();
+      HonorWall.close();
+      HonorWall.focusRow(result);
       await this.render();
-    } catch (error) { App.toast(error.message,'error'); }
+      after();
+    } catch (error) { HonorWall.notice(error.message,'error'); }
     finally { this.fileBusy=false; }
   },
 
@@ -225,10 +243,15 @@ const Achievements = {
     this.detachedFiles = [];
     this.projectId = a.projectId || null;
     this.el('achTitle').value = a.title || '';
-    this.el('achType').value = this.typeLabels[a.type] ? a.type : 'other';
-    this.el('achDate').value = a.date || '';
+    this.el('achAlias').value=a.wallName||'';
+    this.el('achPin').checked=!!a.pinned;
+    this.el('achMore').open=false;
+    this.el('achType').value = this.typeLabels[HonorMap.type(a)] ? HonorMap.type(a) : 'other';
+    this.el('achDate').value = /^\d{4}-\d\d-\d\d$/.test(a.date)?a.date:'';
+    this.el('achOldDate').hidden=!a.date||!!this.el('achDate').value;
+    this.el('achOldDate').textContent=`留空保留原日期 ${a.date||''}`;
     this.el('achAuthors').value = a.authors || '';
-    this.el('achRole').value = this.roleLabels[a.role] ? a.role : 'other';
+    this.el('achRole').value = this.roleLabels[a.role] ? a.role : '';
     this.el('achLevel').value = a.level || '';
     this.el('achVenue').value = a.venue || '';
     this.el('achLink').value = a.link || '';
@@ -237,9 +260,8 @@ const Achievements = {
     this.renderPendingFiles();
     this.el('achFormTitle').textContent = '编辑成果';
     this.el('achSave').textContent = '保存修改';
-    this.el('achCancelEdit').classList.remove('hidden');
-    const box = document.querySelector('.ach-compose');
-    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    HonorWall.compose(a.goalId,a.wallTier);
+    this.initialFields=this.formPayload();
     this.el('achTitle').focus();
   },
 
@@ -253,22 +275,36 @@ const Achievements = {
       const removed=await window.api.store.remove('achievements',id,{updatedAt:row.updatedAt || null});
       if (!removed) throw new Error('成果已变更，请刷新列表。');
       if (this.editingId===id) this.resetForm();
-      App.toast('成果已移入回收站。','ok');
+      if(this.focusId) HonorWall.close();
+      HonorWall.notice('成果已移入回收站。','ok');
       await this.render();
-    } catch (error) { App.toast(error.message,'error'); }
+    } catch (error) { HonorWall.notice(error.message,'error'); }
     finally { this.fileBusy=false; }
   },
 
   /* ---------- 证明材料 ---------- */
+  async cleanUploads(saved){
+    // Only discard our unsaved copies. The store also protects live and recycled files.
+    const unused=[...this.uploaded].filter(path=>!saved.some(f=>f.stored===path));
+    this.uploaded.clear();
+    const results=await Promise.allSettled(unused.map(path=>window.api.ach.removeFile(path)));
+    if(results.some(r=>r.status==='rejected'||!r.value?.ok))App.toast('部分未使用的材料副本仍保留在数据文件夹中。','error');
+  },
+
   async addFiles() {
     if (this.fileBusy) return;
-    const paths = await window.api.dialog.pickAchievementFiles();
-    if (!paths || !paths.length) return;
-    const r = await window.api.ach.addFiles(paths);
-    if (!r || !r.ok) { App.toast((r && r.error) || '上传失败', 'error'); return; }
-    this.pendingFiles.push(...r.files);
-    this.renderPendingFiles();
-    App.toast(`已添加 ${r.files.length} 个证明材料`, 'ok');
+    this.fileBusy=true;
+    try {
+      const paths = await window.api.dialog.pickAchievementFiles();
+      if (!paths || !paths.length) return;
+      const r = await window.api.ach.addFiles(paths);
+      if (!r || !r.ok) { HonorWall.notice((r && r.error) || '上传失败', 'error'); return; }
+      for(const file of r.files)this.uploaded.add(file.stored);
+      this.pendingFiles.push(...r.files);
+      this.renderPendingFiles();
+      HonorWall.notice(`已添加 ${r.files.length} 个证明材料`, 'ok');
+    } catch(error) { HonorWall.notice(error.message,'error'); }
+    finally { this.fileBusy=false; }
   },
 
   fmtSize(n) {
@@ -315,14 +351,14 @@ const Achievements = {
         this.renderPendingFiles();
       }
       this.renderList();
-      App.toast('证明材料已移入回收站。','ok');
-    } catch (error) { App.toast(error.message,'error'); }
+      HonorWall.notice('证明材料已移入回收站。','ok');
+    } catch (error) { HonorWall.notice(error.message,'error'); }
     finally { this.fileBusy=false; }
   },
 
   async openAttachment(stored) {
     const r = await window.api.ach.openFile(stored);
-    if (typeof r === 'string' && r) App.toast(r, 'error');
+    if (typeof r === 'string' && r) HonorWall.notice(r, 'error');
   },
 
   openLink(url) {
@@ -333,7 +369,7 @@ const Achievements = {
 
   async exportMarkdown() {
     const items = this.filtered();
-    if (!items.length) { App.toast('当前筛选下没有可导出的成果', 'error'); return; }
+    if (!items.length) { HonorWall.notice('当前筛选下没有可导出的成果', 'error'); return; }
     const groups = {};
     items.forEach((a) => {
       const key = /^\d{4}/.test(String(a.date || '')) ? String(a.date).slice(0, 4) : '日期未填';
@@ -345,7 +381,7 @@ const Achievements = {
       groups[year].forEach((a, i) => {
         md += `### ${i + 1}. ${a.title || '未命名成果'}\n\n`;
         const lines = [
-          `- 类型：${this.typeLabels[a.type] || this.typeLabels.other}`,
+          `- 类型：${this.typeLabels[HonorMap.type(a)] || this.typeLabels.other}`,
           a.date ? `- 日期：${a.date}` : '',
           a.authors ? `- 作者 / 完成人：${a.authors}` : '',
           a.role ? `- 本人署名 / 角色：${this.roleLabels[a.role] || a.role}` : '',
@@ -362,7 +398,7 @@ const Achievements = {
       defaultName: `个人成果清单-${App.todayStr()}`,
       content: md
     });
-    if (res && res.ok) App.toast(`已导出：${res.filePath}`, 'ok');
+    if (res && res.ok) HonorWall.notice(`已导出：${res.filePath}`, 'ok');
   }
 };
 
@@ -370,9 +406,9 @@ window.Achievements = Achievements;
 
 document.addEventListener('DOMContentLoaded', () => {
   Achievements.el('achExport').insertAdjacentHTML('beforebegin','<button class="btn btn-sm" type="button" id="achBin">回收站</button>');
-  Achievements.el('achBin').onclick=()=>window.RecycleBin.open('achievements');
+  Achievements.el('achBin').onclick=()=>{ HonorWall.close(); window.RecycleBin.open('achievements'); };
   Achievements.el('achSave').addEventListener('click', () => Achievements.save());
-  Achievements.el('achCancelEdit').addEventListener('click', () => { if (!Achievements.fileBusy) Achievements.resetForm(); });
+  Achievements.el('achCancelEdit').addEventListener('click', () => HonorWall.requestClose());
   Achievements.el('achExport').addEventListener('click', () => Achievements.exportMarkdown());
   Achievements.el('achSearch').addEventListener('input', () => Achievements.renderList());
   // 标签点击用容器级委托：fillFilters() 每次会重建按钮，不能逐个绑定。
@@ -410,10 +446,10 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (act === 'delete') Achievements.remove(card.dataset.id);
     else if (act === 'link') Achievements.openLink(btn.dataset.url);
     else if (act === 'file') Achievements.openAttachment(btn.dataset.stored);
-    else if (act === 'project') { Projects.activeId = btn.dataset.project; App.navigate('projects'); }
+    else if (act === 'project') { HonorWall.close(); Projects.activeId = btn.dataset.project; App.navigate('projects'); }
     else if (act === 'delivery') {
       const error = await window.api.project.openResource(btn.dataset.project, btn.dataset.asset);
-      if (error) App.toast(error, 'error');
+      if (error) HonorWall.notice(error, 'error');
     }
   });
 });

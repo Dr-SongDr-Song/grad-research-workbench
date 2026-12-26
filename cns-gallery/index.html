@@ -9,7 +9,7 @@
 <meta property="og:description" content="全学科 Cell / Nature / Science 正刊及子刊论文主图（Fig. 1 / GA）与实验结果大图（Fig. 2–6）与实测配色画廊。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/">
-<meta property="og:image" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/docs/banner.png">
+<meta property="og:image" content="assets/logo.png">
 <meta name="ai-agent-api" content="https://daydayup-xq.github.io/cns-paper-figure-gallery/api/v1/manifest.json">
 <link rel="canonical" href="https://daydayup-xq.github.io/cns-paper-figure-gallery/">
 <link rel="alternate" type="text/plain" href="llms.txt" title="LLM Auto-Discovery Guide">
@@ -39,10 +39,6 @@
           <a class="repo-star-link" href="https://github.com/daydayup-xq/cns-paper-figure-gallery" target="_blank" rel="noopener noreferrer" data-i18n="repo.star">觉得有用？欢迎点 Star ⭐</a>
         </div>
         <p class="tagline" data-i18n="tagline.short">Cell · Nature · Science 全学科论文主图与实验结果大图灵感库（Fig. 1–6 · 配色直取）</p>
-        <a class="partner-pill" href="https://xqai.top" target="_blank" rel="noopener noreferrer">
-          <span aria-hidden="true">🤝</span>
-          <span data-i18n="partner.pillText">赞助伙伴 · XQAI (xqai.top)：ChatGPT Plus / Pro 24h 自助充值（无需密码）↗</span>
-        </a>
       </div>
     </div>
 
@@ -53,7 +49,6 @@
           <span data-i18n="btn.savedBoard">★ 收藏夹</span>
           <span id="saved-count" class="saved-count-badge" hidden>0</span>
         </button>
-        <button id="support-btn" class="action-btn support-btn" type="button" aria-haspopup="dialog" aria-controls="support-modal" data-i18n="btn.support">♡ 支持作者</button>
         <button id="theme-toggle" class="action-btn icon-btn" type="button" title="切换深浅色 / Toggle Theme">🌙</button>
         <button id="lang-toggle" class="action-btn" type="button" title="Switch language">中 / EN</button>
         <a class="action-btn github-btn" href="https://github.com/daydayup-xq/cns-paper-figure-gallery" target="_blank" rel="noopener noreferrer" id="repo-link">
@@ -236,15 +231,11 @@
       <p class="footer-meta-line">
         <span data-i18n="footer.updated">数据更新时间：</span><span id="footer-updated">—</span>
         <span> · </span>
-        <a href="support.html" style="color:var(--accent);font-weight:600;" data-i18n="footer.supportLink">♡ 支持作者 / 赞助页面 ↗</a>
-        <span> · </span>
         <span data-i18n="footer.agentLabel">AI Agent 接口：</span><a href="llms.txt" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;" data-i18n="footer.llmsLink">llms.txt</a>
         <span> / </span>
         <a href="api/v1/manifest.json" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;" data-i18n="footer.manifestLink">manifest.json</a>
         <span> / </span>
         <a href="agent.html" style="color:var(--accent);font-weight:600;" data-i18n="footer.agentSearchLink">Agent 搜索页 ↗</a>
-        <span> · </span>
-        <span data-i18n="footer.partnerLabel">赞助伙伴：</span><a href="https://xqai.top" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:underline;" data-i18n="footer.partnerName">XQAI · ChatGPT Plus / Pro 自助充值 (xqai.top) ↗</a>
       </p>
     </section>
     <section>
@@ -390,38 +381,10 @@
   </div>
 </div>
 
-<!-- Support Author & Sponsor Partner Modal -->
-<div id="support-modal" class="modal" hidden>
-  <div class="modal-backdrop" id="sm-backdrop"></div>
-  <div class="modal-dialog support-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sm-title">
-    <button id="sm-close" class="lightbox-close" type="button" aria-label="Close">×</button>
-    <div class="sm-body">
-      <h2 id="sm-title" data-i18n="support.heading">请作者喝杯咖啡 ☕</h2>
-      <p class="sm-desc" data-i18n="support.desc">如果这个画廊帮你找到了 Cell / Nature / Science 论文配图与配色灵感，欢迎微信扫码赞赏支持，帮助我持续整理主图、更新数据和维护工具。</p>
-      <a class="sm-qr-link" href="assets/wechat-pay.jpg" target="_blank" rel="noopener noreferrer" title="WeChat Pay QR Code">
-        <img src="assets/wechat-pay.jpg" alt="作者提供的微信收款码 / WeChat Pay QR Code" class="sm-qr-img" loading="lazy">
-      </a>
-      <p class="sm-links">
-        <a href="assets/wechat-pay.jpg" download="CNS-Gallery-WeChat-Pay.jpg" data-i18n="support.saveQr">保存收款码</a>
-        <span aria-hidden="true">·</span>
-        <a href="support.html" data-i18n="support.openPage">打开完整支持页面 ↗</a>
-      </p>
-      <div class="sm-partner-box">
-        <div class="sm-partner-head" data-i18n="support.partnerTitle">🤝 赞助伙伴 · Sponsor Partner</div>
-        <a class="sm-partner-link" href="https://xqai.top" target="_blank" rel="noopener noreferrer">
-          <strong>XQAI · https://xqai.top ↗</strong>
-          <span data-i18n="support.partnerDesc">ChatGPT Plus / Pro 24 小时自助充值中心（无需账号密码，安全防封）</span>
-        </a>
-      </div>
-      <p class="sm-thanks" data-i18n="support.thanks">打赏完全自愿，金额随意。感谢你的支持，Star、分享和反馈也同样重要。</p>
-    </div>
-  </div>
-</div>
-
 <div id="toast" class="toast" hidden></div>
 
 <script src="assets/i18n.js?v=20261219a"></script>
 <script src="assets/boot.js?v=20261219a"></script>
-<script src="assets/app.js?v=20261219a"></script>
+<script src="assets/app.js?v=20261226-treasures"></script>
 </body>
 </html>

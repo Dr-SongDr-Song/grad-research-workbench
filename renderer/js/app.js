@@ -118,12 +118,12 @@ const App = {
     return [...document.querySelectorAll('.nav-item:not([hidden])')].map((n) => ({
       page: n.dataset.page,
       key: n.dataset.visibilityKey || n.dataset.page,
-      label: (n.querySelector('span:not(.nav-ico)') || {}).textContent || n.dataset.page
+      label: n.dataset.baseLabel || (n.querySelector('span:not(.nav-ico)') || {}).textContent || n.dataset.page
     }));
   },
 
   fixedNavPages: new Set(),
-  defaultNavPages: new Set(['assistant', 'graduation', 'today', 'pm', 'lab', 'submissions', 'revisions', 'compare', 'tasks', 'dailyPlan', 'literature', 'gallery', 'realspace', 'inspirations', 'assetTrends', 'financeRecords', 'power', 'usage', 'originLayout', 'watermark', 'cityCost', 'settings']),
+  defaultNavPages: new Set(['assistant', 'graduation', 'today', 'pm', 'lab', 'submissions', 'revisions', 'compare', 'tasks', 'dailyPlan', 'literature', 'gallery', 'palette', 'treasures', 'realspace', 'inspirations', 'assetTrends', 'financeRecords', 'power', 'resources', 'usage', 'originLayout', 'watermark', 'cityCost', 'settings']),
 
   navPageVisible(page, key, map) {
     return this.fixedNavPages.has(page) || (map[key] ?? this.defaultNavPages.has(page));
@@ -140,7 +140,7 @@ const App = {
       // Grouped mode inherits the user's ordering until edited independently.
       const rank = new Map(order.map((page, index) => [page, index]));
       for (const [page,anchor] of [['lab','pm'],['revisions','submissions'],['compare','revisions'],
-        ['cityCost','assetTrends'],['gallery','reader'],['realspace','gallery']]) {
+        ['resources','power'],['cityCost','assetTrends'],['gallery','reader'],['palette','gallery'],['treasures','palette'],['realspace','gallery']]) {
         if (!rank.has(page)&&rank.has(anchor)) rank.set(page,rank.get(anchor)+.3);
       }
       const sorted = Array.from(this.navItems || nav.querySelectorAll('.nav-item'))
@@ -155,6 +155,7 @@ const App = {
       const show = this.navPageVisible(page, n.dataset.visibilityKey || page, map);
       n.classList.toggle('nav-hidden', !show);
     });
+    window.CompactNav.project();
     window.WorkbenchFlow?.groupNav(nav, Array.isArray(order) && order.length>0, navGrouped !== false);
   },
 
@@ -163,13 +164,13 @@ const App = {
   modules: {
     lab: ['js/lab-notebook.js'], revisions: ['js/revisions.js'], compare: ['js/manuscript.js'],
     cityCost: ['js/city-cost.js'], graduation: ['js/graduation.js'],
-    reader: ['js/reader.js'], gallery: ['js/gallery.js'], realspace: ['js/realspace.js'],
+    reader: ['js/reader.js'], palette: ['js/palette-page.js'], gallery: ['js/gallery.js'], treasures: ['js/treasures.js'], realspace: ['js/realspace.js'],
     originLayout: ['js/figure-engine.js', 'js/figure-export.js', 'js/figure-studio.js', 'js/origin-style.js', 'js/origin-style-ui.js', 'js/origin-layout.js'], watermark: ['js/watermark.js'],
     board: ['vendor/echarts.min.js'], literature: ['vendor/echarts.min.js'],
     projects: ['vendor/echarts.min.js'], time: ['vendor/echarts.min.js'],
     assetTrends: ['vendor/echarts.min.js', 'js/asset-trends.js'],
     financeRecords: ['vendor/echarts.min.js', 'js/finance-records.js'],
-    power: ['wb-power.js'], usage: ['wb-usage.js']
+    resources: ['js/resource-meter.js'], power: ['wb-power.js'], usage: ['wb-usage.js']
   },
   loadScript(src) {
     if (this.scripts.has(src)) return this.scripts.get(src);
@@ -239,16 +240,10 @@ const App = {
     const main = document.querySelector('.main');
     this.pageScroll ||= {};
     if (previousPage !== page) this.pageScroll[previousPage] = main.scrollTop;
-    const lightWorkspaces = new Set(['graduation', 'today', 'assistant', 'tasks', 'projects', 'pm', 'lab', 'submissions', 'revisions', 'compare', 'literature', 'inspirations', 'achievements', 'reports', 'github', 'settings', 'time', 'dailyPlan', 'fitness', 'reader', 'gallery', 'realspace', 'site', 'assetTrends', 'financeRecords', 'power', 'usage', 'originLayout', 'watermark','cityCost']);
+    const lightWorkspaces = new Set(['graduation', 'today', 'assistant', 'tasks', 'projects', 'pm', 'lab', 'submissions', 'revisions', 'compare', 'literature', 'inspirations', 'achievements', 'reports', 'github', 'settings', 'time', 'dailyPlan', 'fitness', 'reader', 'gallery', 'palette', 'treasures', 'realspace', 'site', 'assetTrends', 'financeRecords', 'power', 'resources', 'usage', 'originLayout', 'watermark','cityCost']);
     main.dataset.workspace = page;
     main.classList.toggle('workspace-light', lightWorkspaces.has(page));
-    document.querySelectorAll('.nav-item').forEach((n) => {
-      const active = n.dataset.page === page
-        || (page === 'financeRecords' && n.dataset.page === 'assetTrends');
-      n.classList.toggle('active', active);
-      if (active && !n.hidden) n.setAttribute('aria-current', 'page');
-      else n.removeAttribute('aria-current');
-    });
+    window.CompactNav.activate(page);
     if (page === 'assetTrends' || page === 'financeRecords') {
       try { localStorage.setItem('research-workbench.money-tab', page); } catch (e) { /* ignore */ }
     }
@@ -256,7 +251,7 @@ const App = {
     if (previousPage !== page) main.scrollTop = 0;
     const selected = document.querySelector('#nav [aria-current="page"]:not(.nav-hidden)');
     if (selected) selected.scrollIntoView({ block:'nearest', inline:'nearest' });
-    const routers = { lab:'LabNotebook', revisions:'Revisions', compare:'Manuscript', cityCost:'CityCost', graduation: 'Graduation', today: 'TodayResearch', assistant: 'Assistant', tasks: 'Tasks', board: 'Board', literature: 'Literature', reader: 'Reader', gallery: 'Gallery', realspace: 'RealSpace', projects: 'Projects', pm: 'ResearchPM', submissions: 'Submissions', inspirations: 'Inspirations', achievements: 'Achievements', reports: 'Reports', github: 'Github', time: 'Time', dailyPlan: 'DailyPlan', fitness: 'Fitness', assetTrends: 'AssetTrends', financeRecords: 'FinanceRecords', power: 'PowerMonitor', usage: 'UsageMonitor', originLayout: 'OriginLayout', watermark: 'WatermarkTool', settings: 'Settings', site: 'Site' };
+    const routers = { lab:'LabNotebook', revisions:'Revisions', compare:'Manuscript', cityCost:'CityCost', graduation: 'Graduation', today: 'TodayResearch', assistant: 'Assistant', tasks: 'Tasks', board: 'Board', literature: 'Literature', reader: 'Reader', palette: 'PalettePage', gallery: 'Gallery', treasures: 'Treasures', realspace: 'RealSpace', projects: 'Projects', pm: 'ResearchPM', submissions: 'Submissions', inspirations: 'Inspirations', achievements: 'Achievements', reports: 'Reports', github: 'Github', time: 'Time', dailyPlan: 'DailyPlan', fitness: 'Fitness', assetTrends: 'AssetTrends', financeRecords: 'FinanceRecords', resources: 'ResourceMeter', power: 'PowerMonitor', usage: 'UsageMonitor', originLayout: 'OriginLayout', watermark: 'WatermarkTool', settings: 'Settings', site: 'Site' };
     activePage.querySelector(':scope > .wb-load-error')?.remove();
     const resources = this.modules[page];
     const waiting = resources && resources.some(src => !this.scripts.has(src));

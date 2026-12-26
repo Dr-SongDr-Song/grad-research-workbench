@@ -168,12 +168,13 @@
     }
   }
 
+  let insideWorkbench = false;
   const savedSet = new Set(loadSavedIds());
   let savedOrder = Array.from(savedSet);
 
   function persistSaved() {
     savedOrder = savedOrder.filter((id) => savedSet.has(id));
-    safeLsSet("cns_saved_ids", JSON.stringify(savedOrder.slice(0, 250)));
+    if (!insideWorkbench) safeLsSet("cns_saved_ids", JSON.stringify(savedOrder));
     updateSavedBadge();
   }
 
@@ -279,7 +280,6 @@
     paletteStudioBtn: document.getElementById("palette-studio-btn"),
     savedBoardBtn: document.getElementById("saved-board-btn"),
     savedCount: document.getElementById("saved-count"),
-    supportBtn: document.getElementById("support-btn"),
     footerUpdated: document.getElementById("footer-updated"),
     footerLegendHeading: document.getElementById("footer-legend-heading"),
     footerLegendList: document.getElementById("footer-legend-list"),
@@ -335,9 +335,6 @@
     bmCopyPack: document.getElementById("bm-copy-pack"),
     bmClear: document.getElementById("bm-clear"),
     bmGrid: document.getElementById("bm-grid"),
-    sm: document.getElementById("support-modal"),
-    smBackdrop: document.getElementById("sm-backdrop"),
-    smClose: document.getElementById("sm-close"),
   };
 
   function t(key) {
@@ -547,6 +544,7 @@
       added = true;
     }
     persistSaved();
+    if (insideWorkbench) window.parent.postMessage({type:"treasure-stars",id:figId,add:added},"*");
     // Sync visible card star buttons + lightbox button cleanly
     els.gallery.querySelectorAll(`.card-save-btn[data-fid="${CSS.escape ? CSS.escape(figId) : figId}"]`).forEach((btn) => {
       btn.classList.toggle("saved", added);
@@ -2098,6 +2096,7 @@
     }
     if (els.bmClear) {
       els.bmClear.addEventListener("click", () => {
+        if (insideWorkbench) window.parent.postMessage({type:"treasure-stars",clear:true},"*");
         savedSet.clear();
         savedOrder = [];
         persistSaved();
@@ -2105,12 +2104,6 @@
         applyFilters(true);
       });
     }
-  }
-
-  if (els.supportBtn && els.sm) {
-    els.supportBtn.addEventListener("click", () => (els.sm.hidden = false));
-    if (els.smClose) els.smClose.addEventListener("click", () => (els.sm.hidden = true));
-    if (els.smBackdrop) els.smBackdrop.addEventListener("click", () => (els.sm.hidden = true));
   }
 
   document.addEventListener("keydown", (e) => {
@@ -2122,8 +2115,6 @@
       els.pm.hidden = true;
     } else if (els.bm && !els.bm.hidden && e.key === "Escape") {
       els.bm.hidden = true;
-    } else if (els.sm && !els.sm.hidden && e.key === "Escape") {
-      els.sm.hidden = true;
     } else if (
       e.key === "/" &&
       document.activeElement !== els.search &&
@@ -2159,6 +2150,42 @@
     },
     { passive: true }
   );
+
+  // The embedded site uses a different localhost port after each launch.
+  // In the app, use the portable store as the source of truth across ports.
+  window.addEventListener("message", event => {
+    if (window.parent === window || event.source !== window.parent || event.origin !== "file://") return;
+    const data = event.data;
+    if (data?.type === "treasure-connect") {
+      if (insideWorkbench) return;
+      insideWorkbench = true;
+      const ids = safeLsGet("wb-stars-migrated","") ? [] : savedOrder;
+      window.parent.postMessage({type:"treasure-stars",init:true,ids},"*");
+      return;
+    }
+    if (!insideWorkbench || data?.type !== "treasure-state" || !Array.isArray(data.ids)) return;
+    safeLsSet("wb-stars-migrated","1");
+    savedSet.clear();
+    data.ids.forEach(id=>savedSet.add(id));
+    savedOrder = [...savedSet];
+    updateSavedBadge();
+    for (const btn of els.gallery.querySelectorAll(".card-save-btn[data-fid]")) {
+      const on = savedSet.has(btn.dataset.fid);
+      btn.classList.toggle("saved",on);
+      btn.textContent = on ? "★" : "☆";
+    }
+    if (state.lbActiveFig && els.lbSaveBtn) {
+      const on = savedSet.has(state.lbActiveFig.id);
+      els.lbSaveBtn.classList.toggle("saved",on);
+      els.lbSaveBtn.textContent = on ? t("lb.saveAdded") : t("lb.saveAdd");
+    }
+    if (els.bm && !els.bm.hidden) renderSavedBoard();
+    if (data.openId) {
+      if (els.bm && !els.bm.hidden) els.bm.hidden = true;
+      openFigureById(data.openId);
+    }
+  });
+  if (window.parent !== window) window.parent.postMessage({type:"treasure-ready"},"*");
 
   // Instant Boot (<50ms) from BOOT (~80KB), then progressively hydrate full index in background
   applyTheme();

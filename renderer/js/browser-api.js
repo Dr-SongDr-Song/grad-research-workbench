@@ -10,7 +10,7 @@
   if (window.api && window.api.store) return;
 
   const STORAGE_KEY = 'research-workbench.browser-preview.v2';
-  const DOMAINS = ['recycleBin', 'workspaceState', 'figurePlots', 'figureLayouts', 'originStyles', 'experiments', 'revisions', 'tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'submissions', 'graduation', 'dailyFinances', 'monthlyFinances'];
+  const DOMAINS = ['recycleBin', 'workspaceState', 'figurePlots', 'figureLayouts', 'originStyles', 'experiments', 'revisions', 'tasks', 'projects', 'literature', 'inspirations', 'treasures', 'treasureFolders', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'honorGoals', 'pmProjects', 'pmFiles', 'submissions', 'graduation', 'dailyFinances', 'monthlyFinances'];
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const iso = () => new Date().toISOString();
   const day = (offset = 0) => {
@@ -42,6 +42,7 @@
       litCollections: [],
       litRelations: [],
       achievements: [],
+      honorGoals: [],
       pmProjects: [],
       pmFiles: [],
       submissions: [], graduation: [],

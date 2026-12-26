@@ -44,3 +44,12 @@ tunnel.json
 *.opj
 *.zip
 .venv/
+
+# Optional compiled resource monitor
+main/ResourceMeter.exe
+*.jsonl
+*.bak.*
+*.pfx
+*.pem
+*.log.*
+renderer/assets/journal-covers/

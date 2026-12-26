@@ -28,6 +28,10 @@ root.querySelector('h1').after(board);board.prepend(size);el('stage').append(pap
 const rules=document.createElement('fieldset');rules.id='rules';
 const grid=el('fields'),countLabel=el('count').parentElement,patternBox=el('pattern').closest('section');
 grid.before(rules);rules.append(grid,countLabel,patternBox);
+// Values are in cm. Preserve the actual 178 mm template width, including the repeating third.
+grid.querySelectorAll('input')[2].step='any';
+size.insertAdjacentHTML('afterend','<div class="actions" id="paperLayouts" style="margin:8px 0;display:flex;gap:8px;align-items:center"><b>常用排版</b><button type="button" data-paper="2" title="宽 178 mm，高 120 mm">3 × 2</button><button type="button" data-paper="3" title="宽 178 mm，高 170 mm">3 × 3</button></div>');
+
 rules.insertAdjacentHTML('beforebegin','<div style="color:#975118">修改下方参数会按规则重新排版，可在画布上方撤销。删除仅移除布局框，剩余图层连续编号。</div>');
 el('rulesLink').onclick=()=>rules.scrollIntoView({behavior:'smooth',block:'center'});
 el('quick').onclick=async()=>{await el('copy').onclick();el('hint').textContent=el('msg').textContent};
@@ -52,6 +56,16 @@ const snapshot=()=>JSON.stringify([free.value,binding.value,...ruleFields.map(f=
 let last=snapshot();
 function remember(){past.push(last);if(past.length>60)past.shift();future=[]}
 function reflow(){if(el('lt').value)remember();free.value='';change()}
+for(const button of root.querySelectorAll('[data-paper]'))button.onclick=()=>{
+ const n=Number(button.dataset.paper);
+ if(refs().slice(n*3).some(Boolean)){
+   el('hint').textContent='后面的图层已关联单图，请先移出这些图层再切换排版。';return;
+ }
+ const template=[3,n,5.3333,n===2?5.25:5,.4,.5,.5,.5,.5,.5];
+ grid.querySelectorAll('input').forEach((field,i)=>field.value=template[i]);
+ el('count').value=n*3;el('pattern').value='';sel=[0];reflow();
+};
+
 function removeBoxes(){
  if(drag||!el('lt').value||sel.length>=boxes.length)return;
  const next=boxes.filter((_,i)=>!sel.includes(i));

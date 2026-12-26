@@ -98,6 +98,7 @@ const Settings = {
     const map = (s && s.navVisible) || {};
     const pages = App.navPages();
     const grouped = s?.navGrouped !== false;
+    document.getElementById('setNavCompact').checked = s?.navCompact !== false;
     const option = document.getElementById('setNavGrouped');
     if (option) option.checked = grouped;
     const sections = pages.map(n => grouped ? window.WorkbenchFlow.category(n.page) : '');
@@ -520,6 +521,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!r || !r.ok) { App.toast((r && r.error) || '操作失败', 'error'); return; }
     App.toast(`已切回默认目录：${r.dir}，即将刷新…`, 'ok', 5000);
     await window.DataCare.afterChange();
+  });
+  document.getElementById('setNavCompact')?.addEventListener('change', async (e) => {
+    const option = e.target;
+    option.disabled = true;
+    try {
+      App.state.settings = await window.api.store.saveSettings({ navCompact: option.checked });
+      App.applyNavVisibility();
+      Settings.renderNavVisibility(App.state.settings);
+    } catch (error) {
+      option.checked = App.state.settings?.navCompact !== false;
+      App.toast('合并设置保存失败。' + error.message, 'error');
+    } finally { option.disabled = false; }
   });
   document.getElementById('setNavGrouped')?.addEventListener('change', async (e) => {
     const option = e.target;

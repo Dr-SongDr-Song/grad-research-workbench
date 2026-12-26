@@ -316,6 +316,7 @@
     'board': 'board',
     'reader': 'reader',
     'gallery': 'gallery',
+    'treasures': 'gallery',
     'realspace': 'realspace',
     'projects': 'projects',
     'pm': 'thesis',

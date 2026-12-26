@@ -30,6 +30,14 @@
           <button class="fg-main" id="osApply"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.7a1 1 0 0 1 1.52-.85l10 6.3a1 1 0 0 1 0 1.7l-10 6.3A1 1 0 0 1 5 16.3Z"/></svg><span>一键应用到 Origin</span></button>
         </div>
       </div>
+      <div class="os-row" id="osColors" style="padding-top:10px;margin-top:10px;border-top:1px solid #e4ebf1">
+        <b>曲线配色</b>
+        <select id="os-palette" data-key="palette" aria-label="选择曲线配色" style="max-width:216px"></select>
+        <span id="osPaletteStrip" style="display:flex;border-radius:5px;overflow:hidden;min-width:116px;height:23px"></span>
+        <button type="button" id="osPalette" title="打开配色库，识别当前图层的样品并推荐配色">配色库 · 样品推荐 ↗</button>
+        <label class="os-toggle" id="osColorToggle"><input type="checkbox" id="osOnly">只换配色</label>
+        <span id="osMap" style="font-size:12px;color:#537186"></span>
+      </div>
       <div id="osInfo" role="status" aria-live="polite"></div>
     </div>
     <div id="osBody">
@@ -46,7 +54,8 @@
               </div>
               <label class="os-wide">刻度字重${pick('axisBold','刻度字重',[['','保留原字重'],['1','加粗'],['0','常规']])}</label>
             </fieldset>
-            <p>字号留空时保持原值。子图题号只作用于已有的 plabel 对象。原标题、图例文字和数据保持不变。</p>
+            <label class="os-wide">图例位置${pick('legendPos','图例位置',[['','保持原位'],['tl','左上'],['tr','右上'],['bl','左下'],['br','右下']])}</label>
+            <p>字号留空时保持原值。图例定位适用于普通线性坐标，可选择曲线稀疏的一角。子图题号只作用于已有的 plabel 对象。</p>
           </div>
           <div data-pane="axes" hidden>
             <div class="os-row os-legend">${box('lines','修改轴线与刻度')}<span>粗细和长度均为 pt</span></div>
@@ -99,7 +108,7 @@
     </div>`;
  }
  // A physical-size example, independent of the user's actual graph and data.
- function illustrate(el,o){
+ function illustrate(el,o,xrd=false){
    const val=(flag,k,normal)=>o[flag]&&o[k]!==''?o[k]:normal;
    const pt=72/2.54;
    const w=o.usePage?o.pageW:8.5,h=o.usePage?o.pageH:6;
@@ -119,6 +128,33 @@
    const svg=[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" aria-label="样式预览"><rect width="100%" height="100%" fill="white"/>`];
    const stroke=(x1,y1,x2,y2,d,c=ink)=>svg.push(`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${d}"/>`);
    const label=(s,a,b,size,font,anchor='middle',rot=false,bold=false)=>svg.push(`<text x="${a}" y="${b}" text-anchor="${anchor}" font-size="${size}" font-family="${f(font)},sans-serif" fill="${ink}" font-weight="${bold?700:400}" ${rot?'transform="rotate(-90 '+a+' '+b+')"':''}>${s}</text>`);
+   if(xrd){
+     const colors=o.palette?o.palette.split(','):['#25568f','#c75b43','#32917c'];
+     const n=Math.min(5,colors.length);
+     const width=right-left,height=bottom-top;
+     stroke(left,top,left,bottom,ax);stroke(left,bottom,right,bottom,ax);
+     for(let j=0;j<8;j++){
+       const u=x((j+.1)/7.2);
+       stroke(u,bottom,u,bottom-4,ax);
+       label(10+10*j,u,bottom+tw+3,tw,'tickFont');
+     }
+     label('2θ (°)',x(.5),H-3,lw,'labelFont');
+     label('Intensity (a.u.)',lw+3,y(.5),lw,'labelFont','middle',true);
+     for(let j=0;j<n;j++){
+       const base=top+height*(j+.91)/n;
+       const coords=[];
+       for(let i=0;i<=720;i++){
+         const a=10+i*70/720;
+         let h=.009*Math.sin(i*3+j)+.004*Math.cos(i*7.3+j);
+         for(const [peak,strength] of [[28.6,.74-.04*j],[33,.32],[37.3,.12+.04*j],[43.3,.18+.07*j],[47.5,.31],[56.3,.22],[62.9,.09+j*.03],[69.4,.11],[76.8,.08]])h+=strength*Math.exp(-.5*((a-peak)/(.30+j*.04))**2);
+         coords.push((left+width*(i/720*7+.1)/7.2).toFixed(2)+','+(base-height*h/n).toFixed(2));
+       }
+       svg.push(`<polyline points="${coords.join(' ')}" fill="none" stroke="${colors[j]}" stroke-linejoin="round" stroke-width="${line}"/>`);
+       label('S'+(j+1),right-2,base-height*.31/n,Math.min(leg,height*.42/n),'legendFont','end');
+     }
+     el.style.setProperty('--preview-ratio',String(W/H));el.innerHTML=svg.join('')+'</svg>';return;
+   }
+
    const tick=(a,b,hor,i)=>{
      const minor=!!(i%2),d=minor?val('lines','minorWidth',.45):val('lines','tickWidth',.8);
      const len=minor?val('lines','minorLength',2):val('lines','tickLength',4);
@@ -135,7 +171,7 @@
    label('(a)',3,tag+1,tag,'tagFont','start');
    const series=[[8,14,28,48,62,75,81,86,88],[4,10,16,25,38,48,53,57,60]];
    series.forEach((v,j)=>{
-     const color=j?'#c95c3d':'#215fa4';
+     const color=o.palette?o.palette.split(',')[j]:(j?'#c95c3d':'#215fa4');
      const coords=v.map((s,i)=>[x((i+1)/10),y(s/100)]);
      svg.push(`<polyline points="${coords.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${line}"/>`);
      const marker=(a,b)=>svg.push(j?`<rect x="${a-sy/2}" y="${b-sy/2}" width="${sy}" height="${sy}" fill="${color}"/>`:`<circle cx="${a}" cy="${b}" r="${sy/2}" fill="white" stroke="${color}" stroke-width="${sy*val('plots','symbolEdge',30)/200}"/>`);
@@ -158,7 +194,24 @@
    const css=document.createElement('link');css.rel='stylesheet';css.href='css/origin-style.css';root.append(css);
    el.innerHTML=panel();
    const controls=[...el.querySelectorAll('[data-key]')];
+   if(!window.OriginPalette)await App.loadScript('js/origin-palette.js');
+   const op=window.OriginPalette;
+   const colors=$('os-palette'),only=$('osOnly');
+   let target=null;
+   function options(value='',name=''){
+     const last=op.pref();
+     const opts=[new Option('保留原色',''),...op.quick.map(p=>new Option(p.name,p.colors.join(',')))];
+     for(const [v,t] of [[value,name||'已存配色'],[last.value,last.name]]){
+       if(op.valid(v)&&!opts.some(item=>item.value===v))opts.splice(1,0,new Option(t,v));
+     }
+     colors.replaceChildren(...opts);
+     colors.value=op.valid(value)?value:'';
+   }
+   options();
+   const paper={text:true,font:'Arial',fixed:true,tickSize:7.5,labelSize:8.5,legendSize:7.5,tagSize:9,lines:true,axisWidth:.9,tickWidth:.8,minorWidth:.6,direction:'5',plots:true,symbolSize:3.5,usePage:true,pageW:5.3,pageH:5.2,useBox:true,boxW:3.7,boxH:3.6,boxL:1.3,boxT:.4};
    const builtins=[
+     ['论文单图 · 53 × 52 mm',{...paper,lineWidth:1.3,legendPos:'br'}],
+     ['XRD 单图 · 53 × 52 mm',{...paper,lineWidth:1.1}],
      ['常用样式',{}],['单栏图 · 8.5 × 6 cm',{usePage:true,font:'Times New Roman',tickSize:8,labelSize:9,legendSize:8,lineWidth:1.2}],
      ['双栏图 · 17.5 × 11 cm',{usePage:true,pageW:17.5,pageH:11,tickSize:9,labelSize:10,legendSize:9,tagSize:12,lineWidth:1.5}],
      ['只改文字',{fixed:false,lines:false,plots:false}],['只改线宽',{fixed:false,text:false}],['只改画布',{text:false,lines:false,plots:false,usePage:true}]
@@ -168,6 +221,9 @@
    const values=()=>Object.fromEntries(controls.map(f=>[f.dataset.key,f.type==='checkbox'?f.checked:f.value]));
    function hydrate(obj){
      const v={...lib.initial,...obj};
+     options(v.palette,v.palette===colors.value?colors.selectedOptions[0]?.text:v.palette===op.pref().value?op.pref().name:'');
+     only.checked=!!v.palette&&!v.text&&!v.lines&&!v.plots&&!v.useBox&&!v.usePage;
+
      for(const f of controls){
        const k=f.dataset.key;
        if(f.type==='checkbox')f.checked=v[k]===true;
@@ -187,20 +243,34 @@
    }
    function sync(store=false){
      clearTimeout(flash);result=null;
-     const v=values();opt('layers').hidden=v.scope!=='pick';
+     const raw=values(),has=!!raw.palette;
+     if(!has)only.checked=false;
+     $('osColorToggle').style.display=has?'':'none';
+     $('osPaletteStrip').style.display=has?'flex':'none';
+     $('osPaletteStrip').replaceChildren(...(has?raw.palette.split(','):[]).map(value=>{
+       const sw=document.createElement('i');sw.style.cssText='background:'+value+';flex:1;min-width:10px';sw.title=value;return sw;
+     }));
+     $('osMap').textContent=has?(op.pref().match?'同名样品同色':'按曲线顺序')+' · 组内独立配色':'';
+     opt('legendPos').disabled=!raw.text;
+     opt('independent').closest('label').style.display=has?'none':'';
+     $('osSettings').inert=only.checked;
+     $('osSettings').style.opacity=only.checked?'.48':'';
+     opt('fixed').disabled=only.checked;
+     const v=only.checked?{...raw,...op.only(raw.palette,raw.duplicate),scope:raw.scope}:raw;
+     opt('layers').hidden=v.scope!=='pick';
      for(const set of el.querySelectorAll('[data-en]'))set.disabled=!v[set.dataset.en];
      $('osRemove').disabled=!savedId;
      $('osGuideEnd').textContent=v.duplicate?'每次应用都会新建图窗副本。':'已关闭复制，将直接修改原图。';
      try{
-       const bad=controls.find(f=>f.validity?.badInput&&!f.matches(':disabled'));
+       const bad=!only.checked&&controls.find(f=>f.validity?.badInput&&!f.matches(':disabled'));
        if(bad)throw Error('请检查'+bad.getAttribute('aria-label')+'的数值。');
        result=lib.build(v);
        $('osScript').value=result.code;
-       $('osNotes').textContent=result.notes.join(' ')||'预览用示例曲线展示字体和线条，原图中的文字、颜色和数据会保留。';
+       $('osNotes').textContent=(v.palette?'预览为示意。直接应用可匹配列长名称，复制代码按曲线顺序。 ':'')+result.notes.join(' ')||'预览用示例曲线展示字体和线条，原图中的文字、颜色和数据会保留。';
        $('osNotes').classList.toggle('os-caution',result.notes.length>0);
        $('osSize').textContent=v.usePage?result.settings.pageW+' × '+result.settings.pageH+' cm':'8.5 × 6 cm';
        $('osSize').classList.toggle('os-demo',!v.usePage);
-       illustrate($('osIllustration'),result.settings);summary();
+       illustrate($('osIllustration'),result.settings,$('osPreset').value==='preset-1'&&!only.checked);summary();
        if(store)try{
          localStorage.setItem(draftKey,JSON.stringify({...v,duplicate:true}));
          window.DataCare?.flush().catch(()=>{});
@@ -249,12 +319,21 @@
    }
    for(const btn of el.querySelectorAll('[data-tab]'))btn.onclick=()=>tab(btn.dataset.tab);
    for(const f of controls)f.oninput=()=>sync(true);
+   only.onchange=()=>sync(true);
+   $('osPalette').onclick=()=>App.navigate('palette');
+   $('osPalette').addEventListener('chosen',ev=>{
+     if(!op.valid(ev.detail?.value))return;
+     options(ev.detail.value,ev.detail.name);
+     opt('scope').value='active';opt('duplicate').checked=true;only.checked=false;
+     target=ev.detail.expected||null;sync(true);
+   });
+
    $('osShow').onclick=()=>toggleCode($('osScript').hidden);
    $('osReset').onclick=()=>{detach();hydrate({});tab('type');toggleCode(false);sync(true);};
    $('osPreset').onchange=()=>{
      const val=$('osPreset').value,rec=records.find(r=>r.id===val);
      if(!val){detach();sync();return;}
-     const opts=rec?rec.options:builtins[Number(val.slice(7))][1];
+     const opts=rec?rec.options:{...builtins[Number(val.slice(7))][1],palette:colors.value};
      savedId=rec?.id||'';$('osName').value=rec?.name||'';
      hydrate({...opts,duplicate:true});sync(true);
      tab(opts.usePage||opts.useBox?'size':opts.text===false?'axes':'type');
@@ -302,24 +381,33 @@
      if(!bridge?.apply)return say('请从托盘退出并重启 Windows 工作台，或使用“复制 LabTalk”。',true);
      if(!inspect){
        sync();if(!result)return;
-       if(!result.settings.duplicate&&!confirm('将直接修改 Origin 当前图窗的'+result.scope+'。'+(result.settings.usePage?'画布尺寸会影响整页。':'')+'\n不会自动保存工程。确定直接修改原图？'))return;
+       if(!result.settings.duplicate&&!confirm('将直接修改 Origin 当前图窗的'+result.scope+'。'+(result.settings.palette?'将启用组内独立配色，样式递增可能改变。':'')+(result.settings.usePage?'画布尺寸会影响整页。':'')+'\n不会自动保存工程。确定直接修改原图？'))return;
      }
      const sent=result;
      connecting=true;
      $('osApply').disabled=$('osInspect').disabled=true;
      const label=$('osApply').querySelector('span');
      if(!inspect)label.textContent='正在应用…';
-     const areas=[el.querySelector('.os-preset'),el.querySelector('.os-target .os-row'),$('osBody')];
+     const areas=[$('osColors'),el.querySelector('.os-preset'),el.querySelector('.os-target .os-row'),$('osBody')];
      for(const area of areas)area.inert=true;
      say(inspect?'正在检测当前图窗…':'正在连接 Origin，请暂时不要切换图窗…');
      try{
-       const reply=await (inspect?bridge.inspect():bridge.apply(sent.settings));
+       const usePalette=!!colors.value;
+       const styleOnly={...sent?.settings};delete styleOnly.palette;
+       const reply=inspect?(usePalette?await op.inspect():await bridge.inspect()):usePalette?
+         await op.apply(sent.settings,{expected:target,name:colors.selectedOptions[0].text}):await bridge.apply(styleOnly);
        if(!reply?.ok)return say(reply?.error||'未收到 Origin 的执行结果，请先核对图窗。',true);
+       if(inspect&&usePalette){
+         target=reply;
+         const p=op.plan(reply,colors.value,op.pref().match);
+         return say(op.info(reply)+' · '+p.note+' · '+p.names.map((n,j)=>(n||'系列 '+(j+1))+' '+p.ordered[j]).join('，'),false,true);
+       }
+       target=null;
        if(inspect)return say('当前图窗 '+reply.source+'　·　选中第 '+reply.layer+' 层，共 '+reply.layers+' 层。应用时会重新检测。',false,true);
        const title=sent.settings.duplicate?'已生成副本 '+reply.target+'，原图 '+reply.source+' 保留':'已修改原图 '+reply.target;
        const scope=reply.pageOnly?'整页画布':sent.settings.scope==='active'?'第 '+reply.layer+' 层':reply.count+' 个二维图层';
-       say(title+'　·　'+scope+'　·　'+(reply.warning||'请在 Origin 核对后保存工程。'),false,!reply.warning);
-     }catch{say('工作台未收到执行结果。请先核对 Origin 图窗，再决定是否重试。',true);}
+       say(title+(usePalette?' · 已核对 '+reply.colored+' 个系列 · '+reply.order:'')+'　·　'+scope+'　·　'+(reply.warning||'请在 Origin 核对后保存工程。'),false,!reply.warning);
+     }catch(e){target=null;say(e.message||'工作台未收到执行结果。请先核对 Origin 图窗，再决定是否重试。',true);}
      finally{
        connecting=false;
        for(const area of areas)area.inert=false;
@@ -341,7 +429,9 @@
    let last={};
    try{last=JSON.parse(localStorage.getItem(draftKey)||'{}');lib.build(last);}catch{last={};}
    hydrate({...last,duplicate:true});tab('type');sync();await refresh();
-   return {sync:()=>sync(),usePlot,useLayers,refresh};
+   return {sync:()=>sync(),usePlot,useLayers,refresh:async()=>{
+     options(colors.value,colors.selectedOptions[0]?.text);sync();await refresh();
+   }};
  }
  window.OriginStyleUI={install};
 })();

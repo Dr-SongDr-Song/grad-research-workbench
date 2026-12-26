@@ -11,7 +11,7 @@ const path = require('path');
 const crypto = require('crypto');
 const assets = require('./asset-storage');
 
-const DOMAINS = ['recycleBin', 'workspaceState', 'figurePlots', 'figureLayouts', 'originStyles', 'experiments', 'revisions', 'tasks', 'projects', 'literature', 'inspirations', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'pmProjects', 'pmFiles', 'monthlyFinances', 'dailyFinances', 'submissions', 'graduation'];
+const DOMAINS = ['recycleBin', 'workspaceState', 'figurePlots', 'figureLayouts', 'originStyles', 'experiments', 'revisions', 'tasks', 'projects', 'literature', 'inspirations', 'treasures', 'treasureFolders', 'reports', 'githubSubs', 'agentTasks', 'activity', 'settings', 'timeLogs', 'dailyPlans', 'dailyTemplates', 'weeklyTemplates', 'fitnessPlans', 'fitnessLogs', 'assistantSessions', 'assistantMessages', 'litCollections', 'litRelations', 'achievements', 'honorGoals', 'pmProjects', 'pmFiles', 'monthlyFinances', 'dailyFinances', 'submissions', 'graduation'];
 
 const memoryCache = {};
 let dirCache = null;
@@ -182,6 +182,32 @@ function remove(domain,id,expected) {
   return bin.remove(domain,id,expected);
 }
 
+// A star may arrive while the collection is being edited. Merge on the main
+// process's current list, preserving the user's categories, notes and links.
+function syncTreasureStars(added, removed) {
+  const domain = 'treasures', rows = load(domain);
+  const pending = new Map(added.map(row => [row.galleryId, row]));
+  const now = new Date().toISOString();
+  let changed = false;
+  const next = rows.map(row => {
+    if (!row.galleryId) return row;
+    const add = pending.delete(row.galleryId);
+    if (!add && removed !== '*' && removed !== row.galleryId) return row;
+    if (add === !!row.starredAt) return row;
+    changed = true;
+    return { ...row, starredAt: add ? now : '' };
+  });
+  const fresh = [...pending.values()].map(r => ({ ...r, id:newId(), createdAt:now, starredAt:now }));
+  if (changed || fresh.length) {
+    const items = fresh.concat(next);
+    persist(domain, items);
+    memoryCache[domain] = items;
+    emitWrite(domain,'batch',fresh);
+  }
+  return load(domain).filter(r=>r.galleryId && r.starredAt)
+    .sort((a,b)=>b.starredAt.localeCompare(a.starredAt)).map(r=>r.galleryId);
+}
+
 function batchCreate(domain, records) {
   const listRef = load(domain);
   const created = (records || []).map(r => ({ id:newId(), createdAt:new Date().toISOString(), ...r }));
@@ -340,6 +366,7 @@ function syncPowerMonitorPointer(dir) {
 function copyAttachments(srcRoot, destRoot, { replace = true } = {}) {
   const attachments = copyFileDirectory(srcRoot, destRoot, ATTACH_DIR, replace);
   copyFileDirectory(srcRoot, destRoot, 'experiment-images', replace);
+  copyFileDirectory(srcRoot, destRoot, 'treasure-files', replace);
   copyFileDirectory(srcRoot, destRoot, 'project-versions', replace);
   copyFileDirectory(srcRoot, destRoot, 'power-monitor', replace);
   return attachments;
@@ -379,7 +406,7 @@ function backupInventory(dir) {
     const relative = d + '.json', fp = path.join(dir, relative);
     if (fs.existsSync(fp)) files[relative] = fs.statSync(fp).size;
   }
-  for (const name of [ATTACH_DIR, 'experiment-images', 'project-versions', 'power-monitor']) {
+  for (const name of [ATTACH_DIR, 'treasure-files', 'experiment-images', 'project-versions', 'power-monitor']) {
     const folder = path.join(dir, name);
     if (!fs.existsSync(folder)) continue;
     for (const f of fs.readdirSync(folder, { withFileTypes: true })) {
@@ -460,7 +487,7 @@ function setDataDir(targetDir) {
   const cur = dataDir();
   if (path.relative(fs.realpathSync(cur), fs.realpathSync(dir)) !== '') {
     validateCollections(dir, DOMAINS.filter(d => fs.existsSync(path.join(dir, d+'.json'))));
-    const hasData = fs.existsSync(path.join(dir, 'experiment-images')) || DOMAINS.some((d) => fs.existsSync(path.join(dir, `${d}.json`))) ||
+    const hasData = fs.existsSync(path.join(dir, 'treasure-files')) || fs.existsSync(path.join(dir, 'experiment-images')) || DOMAINS.some((d) => fs.existsSync(path.join(dir, `${d}.json`))) ||
       fs.existsSync(path.join(assets.rootFor(dir), 'asset-history.sqlite'));
     let mode = 'mount';
     if (!hasData) {
@@ -535,7 +562,7 @@ function restoreFromFolder(sourceDir) {
   validateCollections(dir, found);
   checkBackupInventory(dir);
   const sourceRoot = fs.realpathSync(dir), destRoot = fs.realpathSync(dest);
-  const folders = [ATTACH_DIR, 'experiment-images', 'project-versions', 'power-monitor', 'asset-center'];
+  const folders = [ATTACH_DIR, 'treasure-files', 'experiment-images', 'project-versions', 'power-monitor', 'asset-center'];
   for (const folder of folders) {
     if (sameOrInside(path.join(sourceRoot, folder), destRoot) || sameOrInside(path.join(destRoot, folder), sourceRoot)) {
       throw new Error('不能从当前正在使用的资料子目录还原。请先将副本放在独立目录。');
@@ -641,7 +668,7 @@ module.exports = {
   DOMAINS,
   onWrite,
   notifySync(domain) { ensureDomain(domain); emitWrite(domain,'sync',null); },
-  list, get, create, update, remove, bin, batchCreate, importZotero, upsertBy,
+  list, get, create, update, remove, bin, syncTreasureStars, batchCreate, importZotero, upsertBy,
   getSettings, saveSettings,
   getDataDirPath, backupAll,
   setDataDir, resetDataDir, copyToFolder, restoreFromFolder,

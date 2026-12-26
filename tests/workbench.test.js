@@ -5,6 +5,41 @@ const {randomUUID} = require('node:crypto');
 const origin = require('../renderer/js/origin-style');
 const {makeRequest, result} = require('../main/origin-connect');
 const {create} = require('../renderer/js/recycle-core');
+const {detectOrder,recommend} = require('../renderer/js/origin-recommend');
+
+test('grouped colors use independent editing before writing lines or bars', () => {
+  for (const duplicate of [false,true]) {
+    const input={duplicate,scope:'active',palette:'#0072b2,#E69F00',fixed:false,plots:false,usePage:false,useBox:false,text:false,lines:false};
+    const {code,colors}=makeRequest(input,'snapshot');
+    assert.deepEqual(colors,['#0072B2','#E69F00']);
+    assert.ok(code.indexOf('set wbaRef -gm 1;')>0);
+    assert.ok(code.indexOf('set wbaRef -gm 1;')<code.indexOf('set wpcData -pfb'));
+    for(const type of [200,201,202,203,215])assert.match(code,new RegExp('wbaT=='+type+'\\b'));
+    assert.doesNotMatch(code,/layer -gu|page\.width=|legend\.x=|\.line\.width=/);
+    assert.equal(code.includes('win -d;'),duplicate);
+    assert.throws(()=>makeRequest(input,''));
+    assert.throws(()=>makeRequest({...input,scope:'all'},'snapshot'));
+  }
+  assert.equal(result({ok:false,reason:'reverted'}).ok,false);
+});
+
+test('legend positioning stays opt-in, limited to known corners and linear axes',()=>{
+  const make=legendPos=>origin.build({legendPos}).code;
+  assert.doesNotMatch(make(''),/legend\.x=/);
+  assert.match(make('br'),/legend\.y=layer\.y\.from/);
+  assert.match(make('tl'),/legend\.x=layer\.x\.from/);
+  assert.match(make('br'),/layer\.x\.type==1 && layer\.y\.type==1/);
+  assert.throws(()=>make('br;'));
+  assert.doesNotMatch(origin.build({text:false,legendPos:'br'}).code,/legend\.x=/);
+});
+
+test('concentration ranks preserve plot order and ignore numeric sample IDs',()=>{
+  assert.deepEqual(detectOrder(['5%','0%','1%']).ranks,[2,0,1]);
+  assert.equal(detectOrder(['Sample-10','Sample-2']),null);
+  assert.equal(detectOrder(['2%','3 h']),null);
+  assert.equal(detectOrder(['1%','1%']),null);
+  assert.equal(recommend({plots:Array.from({length:13},(_,i)=>({name:'Sample '+i,type:202}))},[]).items.length,0);
+});
 
 function memory(records) {
   return create({

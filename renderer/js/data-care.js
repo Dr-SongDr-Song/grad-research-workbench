@@ -1,9 +1,9 @@
 'use strict';
 (()=>{
   const $=id=>document.getElementById(id), api=window.api, {names,managed}=window.RecycleCore;
-  const groups=[['figurePlots','figureLayouts','originStyles'],['projects','pmProjects','pmFiles'],['literature','litCollections','litRelations'],['dailyPlans','dailyTemplates','weeklyTemplates'],['assistantSessions','assistantMessages'],['dailyFinances','monthlyFinances'],['fitnessPlans','fitnessLogs']];
+  const groups=[['treasures','treasureFolders'],['achievements','honorGoals'],['figurePlots','figureLayouts','originStyles'],['projects','pmProjects','pmFiles'],['literature','litCollections','litRelations'],['dailyPlans','dailyTemplates','weeklyTemplates'],['assistantSessions','assistantMessages'],['dailyFinances','monthlyFinances'],['fitnessPlans','fitnessLogs']];
   const group=d=>groups.find(g=>g.includes(d))||[d];
-  const groupLabel={figurePlots:'Origin 与科研作图',projects:'项目与科研条目',literature:'文献与分类',dailyPlans:'日程与模板',assistantSessions:'对话与消息',dailyFinances:'收支记录',fitnessPlans:'运动与计划',revisions:'返修工作台'};
+  const groupLabel={treasures:'宝藏库与分类',achievements:'个人成果与目标',figurePlots:'Origin 与科研作图',projects:'项目与科研条目',literature:'文献与分类',dailyPlans:'日程与模板',assistantSessions:'对话与消息',dailyFinances:'收支记录',fitnessPlans:'运动与计划',revisions:'返修工作台'};
   const sections=Object.keys(names).filter(d=>group(d)[0]===d);
   const message=e=>String(e?.message||e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/,'');
   const pretty=t=>t&&!isNaN(Date.parse(t))?new Date(t).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'';
@@ -71,6 +71,7 @@
       if(active)await api.bin.move({domain:r.domain,kind:'record',id:r.id,expected:r.expected});
       else await api.bin.restore(r.id);
       changed.add(r.domain);
+      if(r.domain==='treasures') window.Gallery?.syncStars?.();
       await load((active?'已移入回收站 · ':'已恢复 · ')+(r.title||r.type).slice(0,48));
     }catch(e){notice(message(e),true);button.disabled=false;}
     finally{
@@ -124,6 +125,8 @@
   // Only app-owned preferences and local models belong in the data directory.
   // An isolated browser preview has no file system and never runs this mirror.
   const keys=new Set(['wb.familyCost.v1','rw.origin.layout.v1','rw.origin.style.v1','workbench.assetTrends.preferences','research-workbench.finance-range','research-workbench.finance-ai-cache.v1','research-workbench.watermark-prefs.v1','research-workbench.pm-order','workbench.nav-labels','researchWB.tasks.view','researchWB.tasks.anchor','researchWB.tasks.ganttSpan','researchWB.board.chartsCollapsed','research-workbench.last-entry','research-workbench.last-project','research-workbench.money-tab']);
+  keys.add('rw.origin.colors.v1');
+  keys.add('research.pal.offline.v1');
   keys.add('wb_power_price_yuan');keys.add('wb_usage_app_categories_v1');
   const allowed=k=>keys.has(k)||k.startsWith('research-workbench.progress-draft.')||k.startsWith('research-workbench.open-folders.');
   const readKeys=()=>Object.fromEntries(Object.keys(localStorage).filter(allowed).sort().map(k=>[k,localStorage.getItem(k)]));

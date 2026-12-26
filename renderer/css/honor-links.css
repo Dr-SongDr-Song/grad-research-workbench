@@ -1,0 +1,64 @@
+/* Keep submissions visually distinct from completed achievements. */
+#honorWall .hl-panel{
+  border-top:1px solid var(--rule);padding:clamp(16px,1.1cqw,25px) clamp(19px,2cqw,40px);
+  font-size:clamp(13px,.73cqw,15px);line-height:1.55;color:#25455a;
+}
+#honorWall .hl-head,#honorWall .hl-head strong,#honorWall .hl-filters{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap
+}
+#honorWall .hl-head{margin-bottom:14px;gap:10px 22px}
+#honorWall .hl-head strong{font-size:1.2em;color:#143e50}
+#honorWall .hl-head strong svg{color:#157573}
+#honorWall .hl-head>.hl-link{margin-left:auto}
+#honorWall .hl-filters{gap:3px}
+#honorWall .hl-filters button{border-radius:8px;color:#516a80;padding:4px 10px}
+#honorWall .hl-filters button:hover{background:#f2f7f9}
+#honorWall .hl-filters button[aria-pressed=true]{background:#e3f3f0;color:#13665c;font-weight:620}
+#honorWall .hl-panel p{display:flex;align-items:center;gap:8px;color:#66798d;margin:0 0 6px}
+#honorWall .hl-cards{
+  --columns:4;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));
+  gap:clamp(10px,1cqw,20px);max-height:33em;overflow:auto;overscroll-behavior-y:contain;
+}
+#honorWall .hl-card,#honorDialog .hl-detail{
+  min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  border:1px solid #dbe9ea;border-radius:12px;padding:1em 1.1em;background:linear-gradient(125deg,#fbfefe,#f6fafb)
+}
+#honorDialog[data-mode=detail] #honorPortrait{flex-wrap:wrap}
+#honorDialog .hl-detail{width:100%;font-size:13px;line-height:1.5;padding:10px 12px}
+:is(#honorWall,#honorDialog) .hl-link{
+  display:inline-flex;align-items:center;gap:5px;padding:0;background:none;border:0;cursor:pointer;
+  min-width:0;max-width:100%;text-align:left;color:#136967;font:inherit;line-height:1.55;white-space:nowrap;
+}
+:is(#honorWall,#honorDialog) .hl-link svg{width:15px;height:15px;flex:none}
+:is(#honorWall,#honorDialog) .hl-link:hover{color:#0a569f;text-decoration:underline}
+:is(#honorWall,#honorDialog) .hl-link:focus-visible{outline-offset:-1px!important}
+:is(#honorWall,#honorDialog) .hl-summary{width:100%;gap:12px;margin-bottom:3px}
+:is(#honorWall,#honorDialog) .hl-summary .jc-cover{width:3em;flex:none}
+:is(#honorWall,#honorDialog) .hl-summary .jc-cover:not(:has(img)){display:none}
+:is(#honorWall,#honorDialog) .hl-caption{display:block;min-width:0}
+:is(#honorWall,#honorDialog) .hl-truncate{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#honorWall,#honorDialog) .hl-caption b{font-size:1.075em;color:#173a51}
+:is(#honorWall,#honorDialog) .hl-meta{display:flex;align-items:center;gap:6px;color:#556e84;margin-top:3px}
+:is(#honorWall,#honorDialog) .hl-label{padding:1px 6px;font-size:.93em;border-radius:5px;flex:none;color:#275c95;background:#e7f1fc}
+:is(#honorWall,#honorDialog) [data-hl-stage=review]{color:#59499e;background:#eeeafa}
+:is(#honorWall,#honorDialog) [data-hl-stage=revision]{color:#a5500b;background:#ffefdc}
+:is(#honorWall,#honorDialog) [data-hl-stage=accepted]{color:#146b54;background:#e0f4ec}
+:is(#honorWall,#honorDialog) [data-hl-stage=rejected]{color:#a44c48;background:#fae9e6}
+:is(#honorWall,#honorDialog) .hl-project{color:#516c82}
+:is(#honorWall,#honorDialog) .hl-project svg{color:#62839a}
+:is(#honorWall,#honorDialog) .hl-bottom{display:flex;justify-content:space-between;gap:5px;align-items:center;width:100%;flex-wrap:wrap}
+#honorWall .hl-bottom{margin-top:auto;border-top:1px solid #e2ebee;padding-top:7px}
+#honorWall .hl-deadline{font-size:.92em;color:#9e5624}
+#honorWall .hl-card [data-hl=record],#honorDialog .hl-detail [data-hl=edit]{font-weight:580}
+#honorDialog #hlEditor select{text-overflow:ellipsis}
+@container (min-width:1850px){#honorWall .hl-cards:has(.hl-card:nth-child(5)){--columns:5}}
+@container (max-width:1370px){#honorWall .hl-cards{--columns:3}}
+@container (max-width:1010px){
+  #honorWall .hl-cards{--columns:2}
+  #honorWall .hl-head{column-gap:12px}
+  #honorWall .hl-filters button{padding:4px 7px}
+}
+@container (max-width:690px){
+  #honorWall .hl-cards{--columns:1}
+  #honorWall .hl-filters{order:3;flex-basis:100%}
+}

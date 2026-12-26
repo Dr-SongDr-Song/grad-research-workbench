@@ -1,0 +1,69 @@
+/* Compact groups keep the original routes. Only the path area becomes a tab strip. */
+#wb-root #flowTop.has-family :is(#flowGroup,.flow-slash,#flowName),
+#wb-root #flowTop #familyTabs[hidden], #wb-root #familyMenu[hidden],
+#wb-root.family-money :is(#page-assetTrends,#page-financeRecords) .finance-page-tabs,
+#wb-root .app #sidebar.sidebar.collapsed:not(.rail-wide) #nav .nav-item .family-open {display:none!important}
+#wb-root #flowTop .flow-path #familyTabs {
+  position:relative;display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;
+  padding:2px;margin-left:7px;border:1px solid #e2e9f2;background:#f3f6fa;border-radius:9px
+}
+#wb-root #flowTop .flow-path #familyTabs button {
+  height:27px;width:auto;color:#536a85;padding:0 13px;border-radius:6px;font-size:13px;
+  transition:background .12s,color .12s
+}
+#wb-root #flowTop .flow-path #familyTabs button:hover {color:#174fa7;background:#e6eefb}
+#wb-root #flowTop .flow-path #familyTabs button[aria-current] {
+  color:#1259ba;background:white;box-shadow:0 1px 4px #213f691f;font-weight:650
+}
+#wb-root #flowTop .flow-path #familyTabs button:focus-visible {outline-offset:-2px}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav.compact-nav .nav-item[data-family] {position:relative!important}
+#wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav.compact-nav .nav-item[data-family]:not(.nav-hidden):not([hidden]) > span.family-open:not(.nav-ico) {
+  position:absolute!important;display:grid!important;place-items:center;right:1px;top:1px;bottom:1px;
+  width:30px!important;height:auto!important;cursor:pointer;border-radius:7px
+}
+#wb-root #nav .family-open::after {
+  content:"";width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:1.5px 1.5px 0 0;
+  opacity:.57;margin-right:3px
+}
+#wb-root #nav .family-open:hover,#wb-root #nav .nav-item[aria-expanded=true] .family-open {background:#2563dc18}
+#wb-root #familyMenu {
+  position:fixed;z-index:1050;width:177px;display:grid;padding:5px;gap:2px;border-radius:12px;
+  box-sizing:border-box;border:1px solid #dbe4ef;box-shadow:0 6px 24px #16365320,0 1px 3px #16365310;background:white
+}
+#wb-root #familyMenu button {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;text-align:left;height:35px;
+  border:0;box-shadow:none;border-radius:7px;padding:0 11px;color:#2c4665;background:transparent;
+  font:inherit;font-size:13px;cursor:pointer
+}
+#wb-root #familyMenu button[aria-current] {color:#1259ba;font-weight:650}
+#wb-root #familyMenu button[aria-current]::after {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#wb-root #familyMenu button:is(:hover,:focus-visible) {background:#eaf2ff;color:#1259ba;outline:none}
+@media (min-height:830px) {
+  #wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav.compact-nav .nav-item:not(.nav-hidden):not([hidden]) {
+    height:38px!important;flex-basis:38px!important
+  }
+  #wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav.compact-nav {gap:3px!important}
+  #wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav.compact-nav .flow-group:not(:first-child) {padding-top:13px}
+}
+@media (max-height:680px) {
+  #wb-root .app #sidebar.sidebar.collapsed.rail-wide #nav.compact-nav .nav-item:not(.nav-hidden):not([hidden]) {
+    height:27px!important;min-height:27px!important;flex-basis:27px!important
+  }
+}
+@media (max-width:1160px) {
+  #wb-root #flowTop.has-family #flowSearch kbd {display:none}
+  #wb-root #flowTop.has-family .flow-actions {gap:3px}
+  #wb-root #flowTop.has-family .flow-path #familyTabs {margin-left:2px}
+  #wb-root #flowTop.has-family .flow-path #familyTabs button {padding:0 8px}
+}
+@media (max-width:1010px) {
+  #wb-root #flowTop.has-family .flow-actions :is(#flowRecent,#flowSearch,#flowBin) {
+    font-size:0;width:30px;height:30px;padding:0;gap:0
+  }
+  #wb-root #flowTop.has-family .flow-actions :is(#flowRecent,#flowSearch,#flowBin) svg {display:block}
+  #wb-root #flowTop.has-family #flowBin span {display:none}
+}
+@media (max-width:850px) {
+  #wb-root #flowTop.has-family #flowHome {display:none}
+  #wb-root #flowTop.has-family .flow-path #familyTabs button {font-size:12px;padding:0 6px}
+}

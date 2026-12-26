@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 APP = "grad-research-workbench"
 MANAGED = ".workbench-auto-v1"
 NAME = re.compile(r"auto-\d{8}-\d{9}-[0-9a-f]{16}")
-FLAT = ("achievements-files", "experiment-images", "project-versions", "power-monitor")
+FLAT = ("treasure-files", "achievements-files", "experiment-images", "project-versions", "power-monitor")
 ASSETS = "asset-center"
 DB = "asset-history.sqlite"
 # Same application-owned files as workbench_mobile.copy_assets. The live SQLite
