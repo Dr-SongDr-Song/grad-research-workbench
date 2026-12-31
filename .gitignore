@@ -53,3 +53,12 @@ main/ResourceMeter.exe
 *.pem
 *.log.*
 renderer/assets/journal-covers/
+
+# Desktop build artifacts and local health summaries
+desktop/bin/
+main/TrayBand.exe
+main/DeskStacks.exe
+evening.json
+DeskStacksData/
+glass-layout.json
+workbench.json

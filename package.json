@@ -1,6 +1,6 @@
 {
   "name": "grad-research-workbench",
-  "version": "3.12.0",
+  "version": "3.13.0",
   "description": "面向工科研究生的个人智能工作台（本地数据 + AI Agent 集成）",
   "main": "main/index.js",
   "author": "rison",
@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
-    "test": "node --test tests/workbench.test.js"
+    "test": "node --test tests/workbench.test.js tests/desktop.test.js"
   },
   "devDependencies": {
     "electron": "31.7.7"

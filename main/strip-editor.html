@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>监控与排列 · 科研工作台</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<link rel="stylesheet" href="./strip-view.css"><link rel="stylesheet" href="./strip-editor.css"></head>
+<body>
+<header>
+ <div class="mark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 16h5l4-10 7 20 4-10h6"/></svg></div>
+ <div><h1>监控与排列</h1><p id="stats">正在读取本机指标…</p></div>
+ <div class="tools"><span>快速布局</span><select id="preset" aria-label="快速布局"><option value="">选择预设…</option></select>
+ <button id="undo">撤销</button><button id="reset">还原已保存</button></div>
+</header>
+<section class="preview"><div class="spread"><h2>任务栏预览</h2><span id="summary"></span><label class="density"><input id="compact" type="checkbox">紧凑间距</label></div>
+ <div class="rail"><div class="band" id="live"></div></div>
+</section>
+<div class="workspace">
+ <section class="library">
+  <div class="spread"><h2>全部指标</h2><label class="picked"><input type="checkbox" id="only">仅看已选</label></div>
+  <input type="search" placeholder="搜索指标" id="search" aria-label="搜索指标">
+  <div class="listarea"><nav id="cats"></nav><div id="choices"></div></div>
+ </section>
+ <section class="layout">
+  <div class="spread"><h2>排列顺序</h2><span id="target"></span><button id="add">＋ 新增列</button></div>
+  <p class="instructions">先点选一格，再勾选指标。拖动指标换位，或拖动左侧列号调整整列顺序。</p>
+  <div class="labels"><span>列</span><span>上行</span><span>下行</span><span>调整</span></div>
+  <div id="slots"></div>
+ </section>
+</div>
+<footer><div id="message" role="status">每格可放 3 项，超出任务栏空间时按整列轮换。</div><button id="cancel">关闭</button><button id="apply">保存并应用</button></footer>
+<script src="./strip-view.js"></script><script src="./strip-editor.js"></script>
+</body></html>

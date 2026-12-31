@@ -19,6 +19,15 @@ contextBridge.exposeInMainWorld('api', {
     enabled: (flag) => ipcRenderer.invoke('resources:enabled', flag),
     folder: () => ipcRenderer.invoke('resources:folder')
   },
+  desktop: {
+    supported: process.platform === 'win32',
+    state: () => ipcRenderer.invoke('desk:state'),
+    stacks: patch => ipcRenderer.invoke('desk:stacks:set', patch),
+    manage: () => ipcRenderer.invoke('desk:stacks:manage'),
+    strip: patch => ipcRenderer.invoke('desk:strip:set', patch),
+    edit: () => ipcRenderer.invoke('desk:strip:edit'),
+    onNavigate: fn => ipcRenderer.on('desk:navigate', (_, page) => fn(page))
+  },
   figureExport: {
     save: payload => ipcRenderer.invoke('figure:saveImage', payload)
   },

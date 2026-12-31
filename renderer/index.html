@@ -930,6 +930,7 @@
         <div class="wb-settings-tools">
           <nav id="settingsTabs" aria-label="设置分组">
             <button type="button" data-area="general" aria-pressed="true">常规</button>
+            <button type="button" data-area="desktop" aria-pressed="false">桌面</button>
             <button type="button" data-area="nav" aria-pressed="false">侧栏</button>
             <button type="button" data-area="sync" aria-pressed="false">手机同步</button>
             <button type="button" data-area="data" aria-pressed="false">本地数据</button>
@@ -941,6 +942,40 @@
         </div>
         <p id="settingsNoResults" role="status" hidden>没有找到相关设置，请换一个关键词。</p>
         <div class="settings-grid">
+          <div data-section="desktop" class="settings-card" id="desktopStacks" hidden>
+            <div class="chart-title">桌面叠放</div>
+            <p class="hint">在 Windows 桌面按组显示文件。开启后随工作台恢复，关闭叠放或退出工作台即可还原。开关不会移动文件。</p>
+            <label class="check"><input type="checkbox" id="deskEnabled" disabled> 启用桌面叠放</label>
+            <p id="deskStatus" class="hint" role="status">正在检查桌面组件…</p>
+            <button type="button" class="btn" id="deskManage" disabled>搜索与管理分区</button>
+            <label class="field-label" for="deskOpacity">背景透明度 · <output id="deskPercent" for="deskOpacity"></output></label>
+            <input type="range" min="0" max="100" id="deskOpacity" style="width:100%" disabled>
+            <label class="check"><input type="checkbox" id="deskLiquid" disabled> 液态玻璃</label>
+            <label class="field-label" for="deskEdge">玻璃边缘</label>
+            <select class="input" id="deskEdge" disabled>
+              <option value="0">轻柔</option><option value="1">标准</option><option value="2">鲜明</option>
+            </select>
+            <label class="check" style="margin-top:12px"><input type="checkbox" id="deskVisible" disabled> 显示科研总览、事务、任务日历和倒计时</label>
+            <p class="hint">开启后，工作台会将指标、任务标题和日期写入本机桌面摘要，并显示在桌面上。关闭可清空这份摘要。右键卡片选择数据和底色，拖动标题移动，拖动右下角缩放。</p>
+            <p class="hint">右键总览可选 12 项内容，右键事务可设未来 7、30 或 90 天。倒计时点「＋ 添加」，点已有条目可编辑或删除。隐藏后可从任一卡片右键菜单的「桌面倒计时」恢复。</p>
+            <p class="hint">睡眠信息仅支持用户自行提供的本地兼容摘要 Profile/DeskStacks/evening.json，未连接小米健康服务。</p>
+          </div>
+          <div data-section="desktop" class="settings-card" id="desktopStrip" hidden>
+            <div class="chart-title">任务栏常驻条</div>
+            <p class="hint">开启后在主屏任务栏托盘左侧显示所选数据。空间不足时分列轮播或自动隐藏，留出图标位置。关闭后停止显示，保留排列。</p>
+            <label class="check"><input type="checkbox" id="stripEnabled" disabled> 启用任务栏常驻条</label>
+            <p class="hint" role="status" id="stripStatus">正在检查任务栏组件…</p>
+            <button class="btn" type="button" id="stripEdit" disabled>选择指标与排列</button>
+            <p class="hint">可先预览再开启。单击指标打开对应模块，右键调整排列，滚轮切换页面。</p>
+            <label class="field-label" for="stripOpacity">背景透明度 · <output id="stripPercent" for="stripOpacity"></output></label>
+            <input type="range" min="0" max="100" id="stripOpacity" style="width:100%" disabled>
+            <label class="field-label" for="stripTheme">文字与背景</label>
+            <select class="input" id="stripTheme" disabled>
+              <option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option>
+            </select>
+            <label class="check" style="margin-top:12px"><input type="checkbox" id="stripCompact" disabled> 紧凑排列</label>
+            <p class="hint">两项功能独立开启。工作台缩到托盘时继续刷新，右键托盘图标选择「桌面与任务栏设置」可回到这里。</p>
+          </div>
           <div data-section="ai" class="settings-card">
             <div class="chart-title">AI 服务配置</div>
             <label class="field-label">模型服务商（预设模板）</label>
@@ -2501,6 +2536,7 @@
   <script src="js/reports.js"></script>
   <script src="js/github.js"></script>
   <script src="js/settings.js"></script>
+  <script src="js/desktop-settings.js"></script>
   <script src="js/time.js"></script>
   <script src="js/daily-plan.js"></script>
   <script src="js/fitness.js"></script>

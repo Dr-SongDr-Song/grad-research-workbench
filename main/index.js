@@ -18,6 +18,7 @@ const realspaceService = require('./realspace-service');
 let mainWindow = null;
 let isQuitting = false;
 let tray = null;
+let desktopControls = null;
 
 /* ---------- 最小化到托盘（右下角常驻） ---------- */
 function trayIcon() {
@@ -47,6 +48,7 @@ function ensureTray() {
   tray.setToolTip('科研工作台');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: '显示主窗口', click: () => showMainWindow() },
+    ...(desktopControls ? [{ label: '桌面与任务栏设置', click: desktopControls.open }] : []),
     { label: '重启科研工作台', click: () => { isQuitting = true; app.relaunch(); app.quit(); } },
     { type: 'separator' },
     { label: '退出科研工作台', click: () => { isQuitting = true; app.quit(); } }
@@ -200,6 +202,8 @@ if (gotLock) {
     if (process.platform === 'win32') {
       try { require('./resource-meter').install(app, () => mainWindow); }
       catch (error) { console.error('[resource-meter]', error.message); }
+      try { desktopControls = require('./desk-control').install(() => mainWindow, showMainWindow); }
+      catch (error) { console.error('[desktop]', error.message); }
     }
     backupService=backup;
     workbenchSync.start().catch(() => {});

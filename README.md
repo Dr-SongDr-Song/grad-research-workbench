@@ -1,17 +1,23 @@
 <h1 align="center">科研工作台 · Grad Research Workbench</h1>
 
-<p align="center"><strong>给做实验、画 Origin 图、写论文和回审稿意见的你。</strong></p>
-<p align="center">A local-first Windows workbench for lab notes, Origin figures and manuscript revisions.</p>
+<p align="center"><strong>从实验记录、论文绘图到逐条返修，课题资料和今天的计划都在手边。</strong></p>
+<p align="center">A local-first Windows app for lab notes, research figures, peer review and desktop planning.</p>
 
 <p align="center">
-  <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Portable-Windows-x64-v3.12.0.zip"><img alt="下载 Windows x64 便携版 v3.12.0" src="https://img.shields.io/badge/Windows_x64-Download_v3.12.0-087E78?style=for-the-badge"></a>
+  <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.13.0/Research-Workbench-Portable-Windows-x64-v3.13.0.zip"><img alt="下载 Windows x64 便携版 v3.13.0" src="https://img.shields.io/badge/Windows_x64-Download_v3.13.0-087E78?style=for-the-badge"></a>
   <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Mobile-4.1.21.apk"><img alt="Android 配套应用 4.1.21" src="https://img.shields.io/badge/Android-APK_4.1.21-315DA2?style=for-the-badge"></a>
 </p>
 <p align="center">
-  <a href="docs/Features.md"><strong>完整功能手册</strong></a> · <a href="#features">功能一览</a> · <a href="#start">快速开始</a> · <a href="#origin">试一张图</a> · <a href="#revision">看看返修</a> · <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.12.0">更新记录与校验值</a> · <a href="docs/English.md">English</a>
+  <a href="docs/User-Guide.md"><strong>使用教程</strong></a> · <a href="docs/Features.md">图文手册</a> · <a href="#features">功能一览</a> · <a href="#start">快速开始</a> · <a href="#origin">试一张图</a> · <a href="#revision">看看返修</a> · <a href="https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/tag/v3.13.0">发布页</a> · <a href="docs/Release-3.13.0.md">更新说明</a> · <a href="docs/English.md">English</a>
 </p>
 
 从第一次实验到最后一轮返修，用一个科研条目把文件、实验、待办和稿件串起来。你可以只用本地记录和绘图，也可以按需接入 Origin、Zotero 和模型服务。
+
+**Windows v3.13.0** 新增桌面叠放和任务栏常驻条。写论文时看当天计划和番茄专注时长，做返修时核对已回复的意见，临近组会时把日期设成独立的桌面倒计时。[看看新版怎么用](docs/User-Guide.md#desktop) · [查看更新说明](docs/Release-3.13.0.md)
+
+![桌面科研总览、倒计时、事务与任务日历](docs/desktop-overview.png)
+
+<sub>桌面卡片由 Windows 组件实际渲染，使用示例数据与自绘壁纸。每张卡片都可以单独移动、缩放。</sub>
 
 同一个样品，在图 2 是蓝色，到图 5 又变成了红色？在配色库里打开「同名样品同色」，工作台会读取 Origin 当前图层的系列名，推荐三套配色。选中一套，先在图窗副本上看效果。
 
@@ -22,9 +28,23 @@
 <a id="start"></a>
 ## 下载与启动
 
-**[Windows x64 便携版](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Portable-Windows-x64-v3.12.0.zip)**　把 ZIP 完整解压到可写的新文件夹，双击 `启动科研工作台.cmd`。首次启动会创建空白工作区。更新前请从托盘退出旧版并备份，详见[数据迁移](#backup)。
+**[Windows x64 便携版](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.13.0/Research-Workbench-Portable-Windows-x64-v3.13.0.zip)**　把 ZIP 完整解压到可写的新文件夹，双击 `启动科研工作台.cmd`。首次启动会创建空白工作区。更新前请从托盘退出旧版并备份，详见[数据迁移](#backup)。
 
 **[Android 配套应用 4.1.21](https://github.com/Dr-SongDr-Song/grad-research-workbench/releases/download/v3.12.0/Research-Workbench-Mobile-4.1.21.apk)**　Android 8.0+，支持日程、资产和桌面小组件。需要同步时在 Windows 的「设置 → 手机同步」中配对。科研绘图与论文工作流在 Windows 端使用。
+
+### 把当天要看的内容放到桌面
+
+从 **设置 → 桌面** 或托盘菜单「桌面与任务栏设置」进入。新工作区默认关闭这些功能，按需要单独开启。
+
+| 想看到什么 | 操作 |
+| --- | --- |
+| 桌面文件、今天的安排和月历 | 启用[桌面叠放](docs/User-Guide.md#desktop)，再勾选「显示科研总览、事务、任务日历和倒计时」。右键选择总览内容，拖标题移动，拖右下角调整大小 |
+| 组会或答辩还剩多少天 | 在倒计时点「＋ 添加」，填名称和目标日期。单击已有条目可修改或删除，右键任一卡片可隐藏或恢复倒计时 |
+| 计划进度、CPU 和网速 | 在[任务栏常驻条](docs/User-Guide.md#strip)点「选择指标与排列」。可以先预览「科研日程」或「精简」布局，保存后再开启 |
+
+总览可从 12 个栏目中勾选内容，包括近 7 天专注趋势、今日用时分类、睡眠、磁盘和网络。事务默认只预告未来 30 天内的前 6 项，右键可改 7 天、90 天或不限期。完整日程保留在任务日历中。
+
+液态玻璃有轻柔、标准、鲜明三档边缘效果。喜欢看清壁纸时选「清透」，壁纸明暗变化大时试「自动明暗」，投屏时可换「浅色高对比」。背景透明度和文字显示分开调节。
 
 <a id="features"></a>
 
@@ -121,11 +141,13 @@ Time_min	5%	0%	1%
 ![使用虚构奖项和目标展示的荣誉墙](docs/award-wall.png)
 </details>
 
-**[打开完整功能手册](docs/Features.md)**　查看每个入口、操作步骤、支持格式、外部依赖和恢复方法。
+**[跟着示例从建档到返修](docs/User-Guide.md)** · **[打开完整功能手册](docs/Features.md)**　查看每个入口、操作步骤、支持格式、外部依赖和恢复方法。
 
 ## 数据如何使用
 
 实验记录、样品匹配和配色推荐都可在本机处理。使用外部 AI、在线内容或同步服务时，相关内容可能发送给配置的服务。公开版不附带个人工作区、账号配置、工程文件、期刊封面或论文原图。图库和配色库保留公开文献索引和色值。
+
+打开桌面数据卡片后，任务标题、日期和指标会写入本机的桌面摘要。公开版没有个人健康数据，也不会登录手环账户。只有手动提供兼容的 `Workbench\Profile\DeskStacks\evening.json` 时，[健康页](docs/User-Guide.md#health)才有相应记录。
 
 <a id="backup"></a>
 ## 工作区与备份
@@ -149,6 +171,8 @@ npm start
 
 可用 `npm run dev` 开启开发模式。`main/` 为主进程和本地服务，`renderer/` 为界面，`preload.js` 为桌面端接口。`tests/` 中的单元测试无需连接 Origin。
 
+需要从源码使用 Windows 桌面叠放和任务栏常驻条时，在仓库根目录执行 `.\scripts\build-desktop.ps1` 编译辅助程序。构建便携 ZIP 请参阅 [Windows 打包说明](scripts/BUILD-WINDOWS.md)。
+
 ### 按需配置的外部组件
 
 | 功能 | 配置方法 |
@@ -159,7 +183,7 @@ npm start
 | 独立论文阅读助手 | 设置 `WORKBENCH_READER_DIR` 和 `WORKBENCH_READER_PYTHON` |
 | RealSpace | 用 `REALSPACE_HOME` 指向已准备好 Python 虚拟环境的 RealSpace 目录 |
 
-这些外部组件和个人账号配置均未打入 Windows 压缩包。修改环境变量后请重启工作台。
+Windows 便携包已包含资源监控组件。ngrok、基金采集工具、独立阅读助手、RealSpace 和个人账号配置需要自行准备。修改环境变量后请重启工作台。
 
 ## 构建 Android 应用
 
